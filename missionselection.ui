@@ -47,12 +47,22 @@
       </layout>
      </item>
      <item>
-      <widget class="QListWidget" name="listMission"/>
+      <widget class="QTableWidget" name="tableMission">
+       <property name="editTriggers">
+        <set>QAbstractItemView::NoEditTriggers</set>
+       </property>
+       <property name="selectionMode">
+        <enum>QAbstractItemView::SingleSelection</enum>
+       </property>
+       <property name="selectionBehavior">
+        <enum>QAbstractItemView::SelectRows</enum>
+       </property>
+      </widget>
      </item>
      <item>
       <widget class="QPushButton" name="btnSelect">
        <property name="text">
-        <string>PushButton</string>
+        <string>加载任务</string>
        </property>
       </widget>
      </item>

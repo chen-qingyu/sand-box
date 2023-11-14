@@ -15,6 +15,9 @@ public:
     explicit ParameterCheck(QWidget *parent = nullptr);
     ~ParameterCheck();
 
+public slots:
+    void display(int row);
+
 private:
     Ui::ParameterCheck *ui;
 };

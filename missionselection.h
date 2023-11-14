@@ -1,6 +1,7 @@
 #ifndef MISSIONSELECTION_H
 #define MISSIONSELECTION_H
 
+#include <QList>
 #include <QWidget>
 
 namespace Ui {
@@ -14,6 +15,9 @@ class MissionSelection : public QWidget
 public:
     explicit MissionSelection(QWidget *parent = nullptr);
     ~MissionSelection();
+
+signals:
+    void selectMission(int row);
 
 private:
     Ui::MissionSelection *ui;

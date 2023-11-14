@@ -28,7 +28,11 @@
        </widget>
       </item>
       <item>
-       <widget class="QTableWidget" name="tableCurrentMission"/>
+       <widget class="QTableWidget" name="tableCurrentMission">
+        <property name="editTriggers">
+         <set>QAbstractItemView::NoEditTriggers</set>
+        </property>
+       </widget>
       </item>
      </layout>
     </widget>
@@ -43,7 +47,11 @@
        <widget class="QComboBox" name="comboSelectMission"/>
       </item>
       <item>
-       <widget class="QTableWidget" name="tableSelectMission"/>
+       <widget class="QTableWidget" name="tableSelectMission">
+        <property name="editTriggers">
+         <set>QAbstractItemView::NoEditTriggers</set>
+        </property>
+       </widget>
       </item>
      </layout>
     </widget>

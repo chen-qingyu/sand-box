@@ -1,7 +1,6 @@
 #ifndef MISSIONSELECTION_H
 #define MISSIONSELECTION_H
 
-#include <QList>
 #include <QWidget>
 
 namespace Ui {
@@ -17,7 +16,7 @@ public:
     ~MissionSelection();
 
 signals:
-    void selectMission(int row);
+    void selected(int row);
 
 private:
     Ui::MissionSelection *ui;

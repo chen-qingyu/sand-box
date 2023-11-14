@@ -12,8 +12,8 @@ MissionSelection::MissionSelection(QWidget *parent) :
     ui(new Ui::MissionSelection)
 {
     ui->setupUi(this);
-    
-    connect(ui->btnSelect, &QPushButton::clicked, this, [&]() { emit selectMission(ui->tableMission->currentRow()); });
+
+    connect(ui->btnSelect, &QPushButton::clicked, this, [&]() { emit selected(ui->tableMission->currentRow()); });
 
     Utility::setTableHeaders(ui->tableMission, {"任务代号", "任务标志", "火箭型号", "坐标系", "通信方式", "发射点", "发射方位角", "发射时间"});
 

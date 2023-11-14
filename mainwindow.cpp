@@ -30,7 +30,6 @@ MainWindow::MainWindow(QWidget *parent)
     connect(ui->btn_1, &QPushButton::clicked, this, [&]() { ui->display->setCurrentIndex(0); });
     connect(ui->btn_2, &QPushButton::clicked, this, [&]() { ui->display->setCurrentIndex(1); });
 
-    //    connect(static_cast<MissionSelection *>(ui->display->widget(0)), &MissionSelection::selectMission, this, [&]() { ui->display->widget(1) });
     connect(static_cast<MissionSelection *>(ui->display->widget(0)), &MissionSelection::selectMission, this, [&]() { ui->display->setCurrentIndex(1); });
     connect(static_cast<MissionSelection *>(ui->display->widget(0)), &MissionSelection::selectMission, static_cast<ParameterCheck *>(ui->display->widget(1)), &ParameterCheck::display);
 }

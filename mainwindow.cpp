@@ -17,7 +17,7 @@ MainWindow::MainWindow(QWidget *parent)
 {
     ui->setupUi(this);
 
-    this->showFullScreen();
+    //    this->showFullScreen();
 
     timer_->start(1000);
     connect(timer_, &QTimer::timeout, this, [&]() { ui->labelDatetime->setText(QDateTime::currentDateTime().toString("yyyy.MM.dd hh:mm:ss")); });
@@ -74,7 +74,7 @@ bool MainWindow::loadMissions()
                                  query.value(7).toDouble(),
                                  query.value(8).toDouble(),
                                  query.value(9).toDouble(),
-                                 query.value(0).toDouble(),
+                                 query.value(10).toDouble(),
 
                                  query.value(11).toLongLong()));
     }

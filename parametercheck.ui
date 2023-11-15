@@ -21,14 +21,14 @@
      </property>
      <layout class="QVBoxLayout" name="verticalLayout">
       <item>
-       <widget class="QComboBox" name="comboCurrentMission">
+       <widget class="QComboBox" name="comboThis">
         <property name="enabled">
          <bool>false</bool>
         </property>
        </widget>
       </item>
       <item>
-       <widget class="QTableWidget" name="tableCurrentMission">
+       <widget class="QTableWidget" name="tableThis">
         <property name="editTriggers">
          <set>QAbstractItemView::NoEditTriggers</set>
         </property>
@@ -44,10 +44,10 @@
      </property>
      <layout class="QVBoxLayout" name="verticalLayout_2">
       <item>
-       <widget class="QComboBox" name="comboSelectMission"/>
+       <widget class="QComboBox" name="comboThat"/>
       </item>
       <item>
-       <widget class="QTableWidget" name="tableSelectMission">
+       <widget class="QTableWidget" name="tableThat">
         <property name="editTriggers">
          <set>QAbstractItemView::NoEditTriggers</set>
         </property>

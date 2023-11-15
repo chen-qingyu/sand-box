@@ -2,6 +2,7 @@
 #include "ui_missionselection.h"
 
 #include <QDateTime>
+#include <QSet>
 
 #include "mainwindow.h"
 
@@ -15,9 +16,9 @@ MissionSelection::MissionSelection(QWidget *parent) :
 
     connect(ui->btnSelect, &QPushButton::clicked, this, [&]() { emit selected(ui->tableMission->currentRow()); });
     connect(ui->lineSearch, &QLineEdit::textChanged, this, &MissionSelection::search);
+    connect(ui->comboModel, &QComboBox::currentTextChanged, this, &MissionSelection::refresh);
 
     Utility::setTableHeaders(ui->tableMission, {"任务代号", "任务标志", "火箭型号", "坐标系", "通信方式", "发射点", "发射方位角", "发射时间"});
-
     for (const auto &mission : MainWindow::missions_) {
         Utility::appendTableRow(ui->tableMission,
                                 {
@@ -31,6 +32,13 @@ MissionSelection::MissionSelection(QWidget *parent) :
                                     QDateTime::fromSecsSinceEpoch(mission.launch_time).toString("yyyy-MM-dd hh:mm:ss"),
                                 });
     }
+
+    QStringList rocket_models;
+    for (int i = 0; i < MainWindow::missions_.size(); ++i) {
+        rocket_models << QString::fromStdString(MainWindow::missions_[i].rocket_model);
+    }
+    QSet<QString> unique(rocket_models.begin(), rocket_models.end());
+    ui->comboModel->addItems(unique.values());
 }
 
 MissionSelection::~MissionSelection()
@@ -40,7 +48,16 @@ MissionSelection::~MissionSelection()
 
 void MissionSelection::search(const QString &str)
 {
+    ui->comboModel->setCurrentIndex(0);
     for (int r = 0; r < ui->tableMission->rowCount(); ++r) {
-        ui->tableMission->setRowHidden(r, ui->tableMission->item(r, 0)->text().contains(str, Qt::CaseInsensitive) == false);
+        ui->tableMission->setRowHidden(r, ui->tableMission->item(r, Mission::COL_CODE)->text().contains(str, Qt::CaseInsensitive) == false);
+    }
+}
+
+void MissionSelection::refresh(const QString &str)
+{
+    ui->lineSearch->clear();
+    for (int r = 0; r < ui->tableMission->rowCount(); ++r) {
+        ui->tableMission->setRowHidden(r, str != "全部" && ui->tableMission->item(r, Mission::COL_ROCKET_MODEL)->text() != str);
     }
 }

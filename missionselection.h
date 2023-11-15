@@ -17,6 +17,7 @@ public:
 
 public slots:
     void search(const QString &str);
+    void refresh(const QString &str);
 
 signals:
     void selected(int row);

@@ -41,6 +41,6 @@ MissionSelection::~MissionSelection()
 void MissionSelection::search(const QString &str)
 {
     for (int r = 0; r < ui->tableMission->rowCount(); ++r) {
-        ui->tableMission->setRowHidden(r, ui->tableMission->item(r, 0)->text().contains(str) == false);
+        ui->tableMission->setRowHidden(r, ui->tableMission->item(r, 0)->text().contains(str, Qt::CaseInsensitive) == false);
     }
 }

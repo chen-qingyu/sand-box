@@ -3,6 +3,8 @@
 
 #include <QDateTime>
 #include <QPushButton>
+#include <QSqlDatabase>
+#include <QSqlQuery>
 #include <QTimer>
 
 #include "missionselection.h"
@@ -43,35 +45,37 @@ QList<Mission> MainWindow::missions_ = {};
 
 bool MainWindow::loadMissions()
 {
-    missions_.append(Mission("这是任务简介1",
-                             "15-273",
-                             "21A8H",
-                             "DF-37",
-                             "CGCS2000",
-                             "密文",
-                             "火星发射场",
-                             284.5,
-                             111.111,
-                             222.222,
-                             333.333,
-                             QDateTime(QDateTime::currentDateTime()).toSecsSinceEpoch(),
-                             {{"一二级分离", 79.55}, {"二三级分离", 141.5}},
-                             {{"38#", "LD-3702", 50, 185}, {"沙湖", "XL-3207", 75, 245}}));
+    QSqlDatabase db = QSqlDatabase::addDatabase("QPSQL"); // psql (PostgreSQL) 16.1
+    db.setHostName("127.0.0.1");
+    db.setDatabaseName("SandBox");
+    db.setPort(5432);
+    db.setUserName("postgres");
+    db.setPassword("1234,abcd");
+    if (db.open()) {
+        qInfo() << "Opened database.";
+    } else {
+        qWarning() << "Open database failed.";
+    }
 
-    missions_.append(Mission("这是任务简介2",
-                             "15-118",
-                             "1470h",
-                             "CZ-2D",
-                             "CGCS2000",
-                             "密文",
-                             "海王星发射场",
-                             185.424,
-                             444.444,
-                             555.555,
-                             666.666,
-                             QDateTime(QDateTime::currentDateTime().addYears(1)).toSecsSinceEpoch(),
-                             {{"一二级分离", 154.122}, {"整流罩分离", 201.122}},
-                             {{"38#", "LD-3702", 60, 450}, {"离石", "LD-3703", 97, 450}}));
+    QSqlQuery query;
+    query.exec("select * from missions order by launch_time;");
+
+    while (query.next()) {
+        missions_.append(Mission(query.value(0).toString().toStdString(),
+                                 query.value(1).toString().toStdString(),
+                                 query.value(2).toString().toStdString(),
+                                 query.value(3).toString().toStdString(),
+                                 query.value(4).toString().toStdString(),
+                                 query.value(5).toString().toStdString(),
+                                 query.value(6).toString().toStdString(),
+
+                                 query.value(7).toDouble(),
+                                 query.value(8).toDouble(),
+                                 query.value(9).toDouble(),
+                                 query.value(0).toDouble(),
+
+                                 query.value(11).toLongLong()));
+    }
 
     return true;
 }

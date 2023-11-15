@@ -48,16 +48,20 @@ MissionSelection::~MissionSelection()
 
 void MissionSelection::search(const QString &str)
 {
+    disconnect(ui->comboModel, &QComboBox::currentTextChanged, this, &MissionSelection::refresh);
     ui->comboModel->setCurrentIndex(0);
+    connect(ui->comboModel, &QComboBox::currentTextChanged, this, &MissionSelection::refresh);
     for (int r = 0; r < ui->tableMission->rowCount(); ++r) {
-        ui->tableMission->setRowHidden(r, ui->tableMission->item(r, Mission::COL_CODE)->text().contains(str, Qt::CaseInsensitive) == false);
+        ui->tableMission->setRowHidden(r, ui->tableMission->item(r, COL_CODE)->text().contains(str, Qt::CaseInsensitive) == false);
     }
 }
 
 void MissionSelection::refresh(const QString &str)
 {
+    disconnect(ui->lineSearch, &QLineEdit::textChanged, this, &MissionSelection::search);
     ui->lineSearch->clear();
+    connect(ui->lineSearch, &QLineEdit::textChanged, this, &MissionSelection::search);
     for (int r = 0; r < ui->tableMission->rowCount(); ++r) {
-        ui->tableMission->setRowHidden(r, str != "全部" && ui->tableMission->item(r, Mission::COL_ROCKET_MODEL)->text() != str);
+        ui->tableMission->setRowHidden(r, str != "全部" && ui->tableMission->item(r, COL_ROCKET_MODEL)->text() != str);
     }
 }

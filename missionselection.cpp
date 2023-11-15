@@ -14,6 +14,7 @@ MissionSelection::MissionSelection(QWidget *parent) :
     ui->setupUi(this);
 
     connect(ui->btnSelect, &QPushButton::clicked, this, [&]() { emit selected(ui->tableMission->currentRow()); });
+    connect(ui->lineSearch, &QLineEdit::textChanged, this, &MissionSelection::search);
 
     Utility::setTableHeaders(ui->tableMission, {"任务代号", "任务标志", "火箭型号", "坐标系", "通信方式", "发射点", "发射方位角", "发射时间"});
 
@@ -35,4 +36,11 @@ MissionSelection::MissionSelection(QWidget *parent) :
 MissionSelection::~MissionSelection()
 {
     delete ui;
+}
+
+void MissionSelection::search(const QString &str)
+{
+    for (int r = 0; r < ui->tableMission->rowCount(); ++r) {
+        ui->tableMission->setRowHidden(r, ui->tableMission->item(r, 0)->text().contains(str) == false);
+    }
 }

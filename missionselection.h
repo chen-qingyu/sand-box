@@ -15,6 +15,9 @@ public:
     explicit MissionSelection(QWidget *parent = nullptr);
     ~MissionSelection();
 
+public slots:
+    void search(const QString &str);
+
 signals:
     void selected(int row);
 

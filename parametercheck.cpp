@@ -13,16 +13,7 @@ ParameterCheck::ParameterCheck(QWidget *parent)
 {
     ui->setupUi(this);
 
-    connect(ui->comboThat, &QComboBox::currentTextChanged, this, [&](const QString &code) {
-        int idxThat = 0;
-        for (int i = 0; i < MainWindow::missions_.size(); ++i) {
-            if (QString::fromStdString(MainWindow::missions_[i].code) == code) {
-                idxThat = i;
-                break;
-            }
-        }
-        displayTable(ui->tableThat, idxThat);
-    });
+    connect(ui->comboThat, &QComboBox::currentTextChanged, this, [&]() { displayTable(ui->tableThat, ui->comboThat->currentData().toInt()); });
 }
 
 ParameterCheck::~ParameterCheck()
@@ -33,20 +24,18 @@ ParameterCheck::~ParameterCheck()
 void ParameterCheck::display(int idxThis) const
 {
     ui->comboThis->setPlaceholderText(QString::fromStdString(MainWindow::missions_[idxThis].code));
+    ui->comboThat->clear();
 
     displayTable(ui->tableThis, idxThis);
 
-    QStringList list;
     for (int i = 0; i < MainWindow::missions_.size(); ++i) {
         if ((i != idxThis) && (MainWindow::missions_[i].rocket_model == MainWindow::missions_[idxThis].rocket_model)) {
-            if (!list.contains(QString::fromStdString(MainWindow::missions_[i].code))) {
-                list << QString::fromStdString(MainWindow::missions_[i].code);
+            if (ui->comboThat->findText(QString::fromStdString(MainWindow::missions_[i].code)) == -1) {
+                ui->comboThat->addItem(QString::fromStdString(MainWindow::missions_[i].code), i);
             }
         }
     }
-    //        list.prepend(MainWindow::missions_);
-    ui->comboThat->clear();
-    ui->comboThat->addItems(list); // TODO 加最近的
+    // TODO 加最近的
 }
 
 void ParameterCheck::displayTable(QTableWidget *table, int index) const

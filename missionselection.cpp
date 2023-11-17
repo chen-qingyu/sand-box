@@ -2,19 +2,20 @@
 #include "ui_missionselection.h"
 
 #include <QDateTime>
+#include <QMessageBox>
 #include <QSet>
 
 #include "mainwindow.h"
 
 #include "utility.h"
 
-MissionSelection::MissionSelection(QWidget *parent) :
-    QWidget(parent),
-    ui(new Ui::MissionSelection)
+MissionSelection::MissionSelection(QWidget *parent)
+    : QWidget(parent)
+    , ui(new Ui::MissionSelection)
 {
     ui->setupUi(this);
 
-    connect(ui->btnSelect, &QPushButton::clicked, this, [&]() { emit selected(ui->tableMission->currentRow()); });
+    connect(ui->btnSelect, &QPushButton::clicked, this, &MissionSelection::jump);
     connect(ui->lineSearch, &QLineEdit::textChanged, this, &MissionSelection::search);
     connect(ui->comboModel, &QComboBox::currentTextChanged, this, &MissionSelection::refresh);
 
@@ -64,4 +65,13 @@ void MissionSelection::refresh(const QString &str)
     for (int r = 0; r < ui->tableMission->rowCount(); ++r) {
         ui->tableMission->setRowHidden(r, str != "全部" && ui->tableMission->item(r, COL_ROCKET_MODEL)->text() != str);
     }
+}
+
+void MissionSelection::jump()
+{
+    if (ui->tableMission->currentRow() == -1) {
+        QMessageBox::warning(this, "温馨提示", "请选择一个任务");
+        return;
+    }
+    emit selected(ui->tableMission->currentRow());
 }

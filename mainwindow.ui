@@ -55,6 +55,13 @@
          </widget>
         </item>
         <item>
+         <widget class="Line" name="line_5">
+          <property name="orientation">
+           <enum>Qt::Vertical</enum>
+          </property>
+         </widget>
+        </item>
+        <item>
          <widget class="QPushButton" name="btn_2">
           <property name="text">
            <string>参数查询</string>
@@ -136,7 +143,7 @@
      <x>0</x>
      <y>0</y>
      <width>949</width>
-     <height>22</height>
+     <height>20</height>
     </rect>
    </property>
   </widget>

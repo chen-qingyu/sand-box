@@ -2,7 +2,6 @@
 #include "ui_mainwindow.h"
 
 #include <QDateTime>
-#include <QDir>
 #include <QPushButton>
 #include <QSqlDatabase>
 #include <QSqlQuery>
@@ -54,11 +53,7 @@ void MainWindow::loadMissions()
     db.setPassword("1234,abcd");
 #else
     QSqlDatabase db = QSqlDatabase::addDatabase("QSQLITE"); // SQLite 3.36.0
-    QString path = "../database/";
-    if (!QDir(path).exists()) {
-        QDir().mkdir(path);
-    }
-    db.setDatabaseName("../database/SandBox.db");
+    db.setDatabaseName("../TestSandBox.db");
 #endif
     if (db.open()) {
         qInfo() << "INFO: Opened database.";

@@ -45,14 +45,14 @@ QList<Mission> MainWindow::missions_ = {};
 void MainWindow::loadMissions()
 {
 #ifdef QT_NO_DEBUG
-    QSqlDatabase db = QSqlDatabase::addDatabase("QPSQL"); // psql (PostgreSQL) 16.1
+    QSqlDatabase db = QSqlDatabase::addDatabase("QPSQL"); // PostgreSQL 16.1
     db.setHostName("127.0.0.1");
     db.setDatabaseName("SandBox");
     db.setPort(5432);
     db.setUserName("postgres");
     db.setPassword("1234,abcd");
 #else
-    QSqlDatabase db = QSqlDatabase::addDatabase("QSQLITE");
+    QSqlDatabase db = QSqlDatabase::addDatabase("QSQLITE"); // SQLite 3.36.0
     QString path = "../database/";
     if (!QDir(path).exists()) {
         QDir().mkdir(path);
@@ -70,19 +70,19 @@ void MainWindow::loadMissions()
     query.exec("select * from missions order by launch_time;");
 
     while (query.next()) {
-        missions_.append(Mission(query.value(0).toString().toStdString(),
-                                 query.value(1).toString().toStdString(),
-                                 query.value(2).toString().toStdString(),
-                                 query.value(3).toString().toStdString(),
-                                 query.value(4).toString().toStdString(),
-                                 query.value(5).toString().toStdString(),
-                                 query.value(6).toString().toStdString(),
+        missions_.append(Mission(query.value("brief").toString().toStdString(),
+                                 query.value("code").toString().toStdString(),
+                                 query.value("mark").toString().toStdString(),
+                                 query.value("rocket_model").toString().toStdString(),
+                                 query.value("coordinate").toString().toStdString(),
+                                 query.value("method").toString().toStdString(),
+                                 query.value("launch_point").toString().toStdString(),
 
-                                 query.value(7).toDouble(),
-                                 query.value(8).toDouble(),
-                                 query.value(9).toDouble(),
-                                 query.value(10).toDouble(),
+                                 query.value("launch_azimuth").toDouble(),
+                                 query.value("launch_longitude").toDouble(),
+                                 query.value("launch_latitude").toDouble(),
+                                 query.value("launch_altitude").toDouble(),
 
-                                 query.value(11).toLongLong()));
+                                 query.value("launch_time").toLongLong()));
     }
 }

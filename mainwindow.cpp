@@ -2,6 +2,7 @@
 #include "ui_mainwindow.h"
 
 #include <QDateTime>
+#include <QDir>
 #include <QPushButton>
 #include <QSqlDatabase>
 #include <QSqlQuery>
@@ -22,11 +23,7 @@ MainWindow::MainWindow(QWidget *parent)
     timer_->start(1000);
     connect(timer_, &QTimer::timeout, this, [&]() { ui->labelDatetime->setText(QDateTime::currentDateTime().toString("yyyy.MM.dd hh:mm:ss")); });
 
-    if (loadMissions()) {
-        qInfo() << "Loaded missions.";
-    } else {
-        qWarning() << "Warning: Load missions failed.";
-    }
+    loadMissions();
 
     ui->display->addWidget(new MissionSelection());
     ui->display->addWidget(new ParameterCheck());
@@ -45,18 +42,28 @@ MainWindow::~MainWindow()
 
 QList<Mission> MainWindow::missions_ = {};
 
-bool MainWindow::loadMissions()
+void MainWindow::loadMissions()
 {
+#ifdef QT_NO_DEBUG
     QSqlDatabase db = QSqlDatabase::addDatabase("QPSQL"); // psql (PostgreSQL) 16.1
     db.setHostName("127.0.0.1");
     db.setDatabaseName("SandBox");
     db.setPort(5432);
     db.setUserName("postgres");
     db.setPassword("1234,abcd");
+#else
+    QSqlDatabase db = QSqlDatabase::addDatabase("QSQLITE");
+    QString path = "../database/";
+    if (!QDir(path).exists()) {
+        QDir().mkdir(path);
+    }
+    db.setDatabaseName("../database/SandBox.db");
+#endif
     if (db.open()) {
-        qInfo() << "Opened database.";
+        qInfo() << "INFO: Opened database.";
     } else {
-        qWarning() << "Open database failed.";
+        qWarning() << "WARNING: Open database failed.";
+        return;
     }
 
     QSqlQuery query;
@@ -78,6 +85,4 @@ bool MainWindow::loadMissions()
 
                                  query.value(11).toLongLong()));
     }
-
-    return true;
 }

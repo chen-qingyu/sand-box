@@ -19,7 +19,7 @@ public:
     MainWindow(QWidget *parent = nullptr);
     ~MainWindow();
 
-    bool loadMissions();
+    void loadMissions();
 
     static QList<Mission> missions_;
 

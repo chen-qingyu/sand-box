@@ -21,3 +21,5 @@ FORMS += \
     mainwindow.ui \
     missionselection.ui \
     parametercheck.ui
+
+DESTDIR = $$PWD/bin

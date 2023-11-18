@@ -3,7 +3,6 @@
 
 #include <QDateTime>
 #include <QMessageBox>
-#include <QSet>
 
 #include "mainwindow.h"
 
@@ -17,7 +16,7 @@ MissionSelection::MissionSelection(QWidget *parent)
 
     connect(ui->btnSelect, &QPushButton::clicked, this, &MissionSelection::jump);
     connect(ui->lineSearch, &QLineEdit::textChanged, this, &MissionSelection::search);
-    connect(ui->comboModel, &QComboBox::currentTextChanged, this, &MissionSelection::refresh);
+    connect(ui->comboModel, &QComboBox::currentTextChanged, this, &MissionSelection::search);
 
     Utility::setTableHeaders(ui->tableMission, {"任务代号", "任务标志", "火箭型号", "坐标系", "通信方式", "发射点", "发射方位角", "发射时间"});
     for (const auto &mission : MainWindow::missions_) {
@@ -34,12 +33,11 @@ MissionSelection::MissionSelection(QWidget *parent)
                                 });
     }
 
-    QStringList rocket_models;
     for (int i = 0; i < MainWindow::missions_.size(); ++i) {
-        rocket_models << MainWindow::missions_[i].rocket_model;
+        if (ui->comboModel->findText(MainWindow::missions_[i].rocket_model) == -1) {
+            ui->comboModel->addItem(MainWindow::missions_[i].rocket_model);
+        }
     }
-    QSet<QString> unique(rocket_models.begin(), rocket_models.end());
-    ui->comboModel->addItems(unique.values());
 }
 
 MissionSelection::~MissionSelection()
@@ -47,23 +45,14 @@ MissionSelection::~MissionSelection()
     delete ui;
 }
 
-void MissionSelection::search(const QString &str)
+void MissionSelection::search()
 {
-    disconnect(ui->comboModel, &QComboBox::currentTextChanged, this, &MissionSelection::refresh);
-    ui->comboModel->setCurrentIndex(0);
-    connect(ui->comboModel, &QComboBox::currentTextChanged, this, &MissionSelection::refresh);
+    QString line = ui->lineSearch->text();
+    QString combo = ui->comboModel->currentText();
     for (int r = 0; r < ui->tableMission->rowCount(); ++r) {
-        ui->tableMission->setRowHidden(r, ui->tableMission->item(r, COL_CODE)->text().contains(str, Qt::CaseInsensitive) == false);
-    }
-}
-
-void MissionSelection::refresh(const QString &str)
-{
-    disconnect(ui->lineSearch, &QLineEdit::textChanged, this, &MissionSelection::search);
-    ui->lineSearch->clear();
-    connect(ui->lineSearch, &QLineEdit::textChanged, this, &MissionSelection::search);
-    for (int r = 0; r < ui->tableMission->rowCount(); ++r) {
-        ui->tableMission->setRowHidden(r, str != "全部" && ui->tableMission->item(r, COL_ROCKET_MODEL)->text() != str);
+        ui->tableMission->setRowHidden(r,
+                                       (ui->tableMission->item(r, COL_CODE)->text().contains(line, Qt::CaseInsensitive) == false)
+                                           || (combo != "全部" && ui->tableMission->item(r, COL_ROCKET_MODEL)->text() != combo));
     }
 }
 

@@ -31,8 +31,7 @@ public:
     ~MissionSelection();
 
 public slots:
-    void search(const QString &str);
-    void refresh(const QString &str);
+    void search();
     void jump();
 
 signals:

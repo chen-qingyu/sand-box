@@ -2,8 +2,8 @@
 #define MISSION_H
 
 #include <QDateTime>
-#include <QList>
 #include <QMap>
+#include <QPair>
 #include <QString>
 
 struct Mission

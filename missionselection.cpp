@@ -23,20 +23,20 @@ MissionSelection::MissionSelection(QWidget *parent)
     for (const auto &mission : MainWindow::missions_) {
         Utility::appendTableRow(ui->tableMission,
                                 {
-                                    QString::fromStdString(mission.code),
-                                    QString::fromStdString(mission.mark),
-                                    QString::fromStdString(mission.rocket_model),
-                                    QString::fromStdString(mission.coordinate),
-                                    QString::fromStdString(mission.method),
-                                    QString::fromStdString(mission.launch_point),
+                                    mission.code,
+                                    mission.mark,
+                                    mission.rocket_model,
+                                    mission.coordinate,
+                                    mission.method,
+                                    mission.launch_point,
                                     QString::number(mission.launch_azimuth),
-                                    QDateTime::fromSecsSinceEpoch(mission.launch_time).toString("yyyy-MM-dd hh:mm:ss"),
+                                    mission.launch_time.toString("yyyy.MM.dd hh:mm:ss"),
                                 });
     }
 
     QStringList rocket_models;
     for (int i = 0; i < MainWindow::missions_.size(); ++i) {
-        rocket_models << QString::fromStdString(MainWindow::missions_[i].rocket_model);
+        rocket_models << MainWindow::missions_[i].rocket_model;
     }
     QSet<QString> unique(rocket_models.begin(), rocket_models.end());
     ui->comboModel->addItems(unique.values());

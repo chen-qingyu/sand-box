@@ -67,22 +67,22 @@ void MainWindow::loadMissions()
     }
 
     QSqlQuery query;
-    query.exec("select * from missions order by launch_time;");
+    query.exec("SELECT * FROM missions ORDER BY launch_time DESC;");
 
     while (query.next()) {
-        missions_.append(Mission(query.value("brief").toString().toStdString(),
-                                 query.value("code").toString().toStdString(),
-                                 query.value("mark").toString().toStdString(),
-                                 query.value("rocket_model").toString().toStdString(),
-                                 query.value("coordinate").toString().toStdString(),
-                                 query.value("method").toString().toStdString(),
-                                 query.value("launch_point").toString().toStdString(),
+        missions_.append(Mission(query.value("brief").toString(),
+                                 query.value("code").toString(),
+                                 query.value("mark").toString(),
+                                 query.value("rocket_model").toString(),
+                                 query.value("coordinate").toString(),
+                                 query.value("method").toString(),
+                                 query.value("launch_point").toString(),
 
                                  query.value("launch_azimuth").toDouble(),
                                  query.value("launch_longitude").toDouble(),
                                  query.value("launch_latitude").toDouble(),
                                  query.value("launch_altitude").toDouble(),
 
-                                 query.value("launch_time").toLongLong()));
+                                 QDateTime::fromSecsSinceEpoch(query.value("launch_time").toLongLong())));
     }
 }

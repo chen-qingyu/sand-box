@@ -1,19 +1,19 @@
 #include "mission.h"
 
-Mission::Mission(const string &brief,
-                 const string &code,
-                 const string &mark,
-                 const string &rocket_model,
-                 const string &coordinate,
-                 const string &method,
-                 const string &launch_point,
+Mission::Mission(const QString &brief,
+                 const QString &code,
+                 const QString &mark,
+                 const QString &rocket_model,
+                 const QString &coordinate,
+                 const QString &method,
+                 const QString &launch_point,
                  double launch_azimuth,
                  double launch_longitude,
                  double launch_latitude,
                  double launch_altitude,
-                 std::time_t launch_time,
-                 const vector<tuple<string, double>> &unique_point,
-                 const vector<tuple<string, string, double, double>> &task_segment)
+                 QDateTime launch_time,
+                 const QMap<QString, double> &unique_point,
+                 const QMap<QPair<QString, QString>, QPair<double, double>> &task_segment)
     : brief(brief)
     , code(code)
     , mark(mark)

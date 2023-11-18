@@ -1,14 +1,16 @@
-#ifndef UTILITY_H
-#define UTILITY_H
+#ifndef TOOL_H
+#define TOOL_H
 
+#include <QString>
 #include <QStringList>
 #include <QTableWidget>
 
-class Utility
+class Tool
 {
 public:
+    static const QString datetimeFormat;
     static void setTableHeaders(QTableWidget* table, const QStringList& headers);
     static void appendTableRow(QTableWidget* table, const QStringList& items);
 };
 
-#endif // UTILITY_H
+#endif // TOOL_H

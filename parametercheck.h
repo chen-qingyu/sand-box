@@ -21,6 +21,7 @@ public slots:
 
 private:
     Ui::ParameterCheck *ui;
+
     void displayTable(QTableWidget *table, int index) const;
 };
 

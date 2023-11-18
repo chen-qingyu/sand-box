@@ -1,15 +1,17 @@
-#include "utility.h"
+#include "tool.h"
 
 #include <QHeaderView>
 
-void Utility::setTableHeaders(QTableWidget *table, const QStringList &headers)
+const QString Tool::datetimeFormat = "yyyy.MM.dd HH:mm:ss";
+
+void Tool::setTableHeaders(QTableWidget *table, const QStringList &headers)
 {
     table->setColumnCount(headers.size());
     table->setHorizontalHeaderLabels(headers);
     table->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
 }
 
-void Utility::appendTableRow(QTableWidget *table, const QStringList &items)
+void Tool::appendTableRow(QTableWidget *table, const QStringList &items)
 {
     int row = table->rowCount();
     table->insertRow(row);

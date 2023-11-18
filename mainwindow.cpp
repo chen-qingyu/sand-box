@@ -8,6 +8,9 @@
 #include <QSqlQuery>
 #include <QTimer>
 
+#include "data.h"
+#include "tool.h"
+
 #include "missionselection.h"
 #include "parametercheck.h"
 
@@ -21,7 +24,7 @@ MainWindow::MainWindow(QWidget *parent)
     this->showFullScreen();
 
     timer_->start(1000);
-    connect(timer_, &QTimer::timeout, this, [&]() { ui->labelDatetime->setText(QDateTime::currentDateTime().toString("yyyy.MM.dd hh:mm:ss")); });
+    connect(timer_, &QTimer::timeout, this, [&]() { ui->labelDatetime->setText(QDateTime::currentDateTime().toString(Tool::datetimeFormat)); });
 
     loadMissions();
 
@@ -39,8 +42,6 @@ MainWindow::~MainWindow()
 {
     delete ui;
 }
-
-QList<Mission> MainWindow::missions_ = {};
 
 void MainWindow::loadMissions()
 {
@@ -70,19 +71,19 @@ void MainWindow::loadMissions()
     query.exec("SELECT * FROM missions ORDER BY launch_time DESC;");
 
     while (query.next()) {
-        missions_.append(Mission(query.value("brief").toString(),
-                                 query.value("code").toString(),
-                                 query.value("mark").toString(),
-                                 query.value("rocket_model").toString(),
-                                 query.value("coordinate").toString(),
-                                 query.value("method").toString(),
-                                 query.value("launch_point").toString(),
+        Data::missions.append(Mission(query.value("brief").toString(),
+                                      query.value("code").toString(),
+                                      query.value("mark").toString(),
+                                      query.value("rocket_model").toString(),
+                                      query.value("coordinate").toString(),
+                                      query.value("method").toString(),
+                                      query.value("launch_point").toString(),
 
-                                 query.value("launch_azimuth").toDouble(),
-                                 query.value("launch_longitude").toDouble(),
-                                 query.value("launch_latitude").toDouble(),
-                                 query.value("launch_altitude").toDouble(),
+                                      query.value("launch_azimuth").toDouble(),
+                                      query.value("launch_longitude").toDouble(),
+                                      query.value("launch_latitude").toDouble(),
+                                      query.value("launch_altitude").toDouble(),
 
-                                 QDateTime::fromSecsSinceEpoch(query.value("launch_time").toLongLong())));
+                                      QDateTime::fromSecsSinceEpoch(query.value("launch_time").toLongLong())));
     }
 }

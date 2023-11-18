@@ -1,11 +1,10 @@
 #include "parametercheck.h"
 #include "ui_parametercheck.h"
 
-#include "mainwindow.h"
-
-#include "utility.h"
-
 #include <QDateTime>
+
+#include "data.h"
+#include "tool.h"
 
 ParameterCheck::ParameterCheck(QWidget *parent)
     : QWidget(parent)
@@ -23,15 +22,15 @@ ParameterCheck::~ParameterCheck()
 
 void ParameterCheck::display(int idxThis) const
 {
-    ui->comboThis->setPlaceholderText(MainWindow::missions_[idxThis].code);
+    ui->comboThis->setPlaceholderText(Data::missions[idxThis].code);
     ui->comboThat->clear();
 
     displayTable(ui->tableThis, idxThis);
 
-    for (int i = 0; i < MainWindow::missions_.size(); ++i) {
-        if ((i != idxThis) && (MainWindow::missions_[i].rocket_model == MainWindow::missions_[idxThis].rocket_model)) {
-            if (ui->comboThat->findText(MainWindow::missions_[i].code) == -1) {
-                ui->comboThat->addItem(MainWindow::missions_[i].code, i);
+    for (int i = 0; i < Data::missions.size(); ++i) {
+        if ((i != idxThis) && (Data::missions[i].rocket_model == Data::missions[idxThis].rocket_model)) {
+            if (ui->comboThat->findText(Data::missions[i].code) == -1) {
+                ui->comboThat->addItem(Data::missions[i].code, i);
             }
         }
     }
@@ -42,20 +41,20 @@ void ParameterCheck::displayTable(QTableWidget *table, int index) const
 {
     table->clear();
     table->setRowCount(0);
-
-    Utility::setTableHeaders(table, {"参数名称", "参数值"});
-    Utility::appendTableRow(table, {"任务简介", MainWindow::missions_[index].brief});
-    Utility::appendTableRow(table, {"任务标志", MainWindow::missions_[index].mark});
-    Utility::appendTableRow(table, {"火箭型号", MainWindow::missions_[index].rocket_model});
-    Utility::appendTableRow(table, {"坐标系", MainWindow::missions_[index].coordinate});
-    Utility::appendTableRow(table, {"通信方式", MainWindow::missions_[index].method});
-    Utility::appendTableRow(table,
+    
+    Tool::setTableHeaders(table, {"参数名称", "参数值"});
+    Tool::appendTableRow(table, {"任务简介", Data::missions[index].brief});
+    Tool::appendTableRow(table, {"任务标志", Data::missions[index].mark});
+    Tool::appendTableRow(table, {"火箭型号", Data::missions[index].rocket_model});
+    Tool::appendTableRow(table, {"坐标系", Data::missions[index].coordinate});
+    Tool::appendTableRow(table, {"通信方式", Data::missions[index].method});
+    Tool::appendTableRow(table,
                             {"发射点参数",
                              QString("%1 (经度：%2, 纬度：%3, 高程：%4)")
-                                 .arg(MainWindow::missions_[index].launch_point)
-                                 .arg(MainWindow::missions_[index].launch_longitude)
-                                 .arg(MainWindow::missions_[index].launch_latitude)
-                                 .arg(MainWindow::missions_[index].launch_altitude)});
-    Utility::appendTableRow(table, {"发射方位角", QString::number(MainWindow::missions_[index].launch_azimuth)});
-    Utility::appendTableRow(table, {"发射时间", MainWindow::missions_[index].launch_time.toString("yyyy.MM.dd hh:mm:ss")});
+                                 .arg(Data::missions[index].launch_point)
+                                 .arg(Data::missions[index].launch_longitude)
+                                 .arg(Data::missions[index].launch_latitude)
+                                 .arg(Data::missions[index].launch_altitude)});
+    Tool::appendTableRow(table, {"发射方位角", QString::number(Data::missions[index].launch_azimuth)});
+    Tool::appendTableRow(table, {"发射时间", Data::missions[index].launch_time.toString(Tool::datetimeFormat)});
 }

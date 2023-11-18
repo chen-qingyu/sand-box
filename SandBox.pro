@@ -3,19 +3,19 @@ QT += core gui widgets sql
 CONFIG += c++17
 
 SOURCES += \
+    data.cpp \
     main.cpp \
     mainwindow.cpp \
-    mission.cpp \
     missionselection.cpp \
     parametercheck.cpp \
-    utility.cpp
+    tool.cpp
 
 HEADERS += \
+    data.h \
     mainwindow.h \
-    mission.h \
     missionselection.h \
     parametercheck.h \
-    utility.h
+    tool.h
 
 FORMS += \
     mainwindow.ui \

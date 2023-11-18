@@ -4,9 +4,8 @@
 #include <QDateTime>
 #include <QMessageBox>
 
-#include "mainwindow.h"
-
-#include "utility.h"
+#include "data.h"
+#include "tool.h"
 
 MissionSelection::MissionSelection(QWidget *parent)
     : QWidget(parent)
@@ -17,25 +16,25 @@ MissionSelection::MissionSelection(QWidget *parent)
     connect(ui->btnSelect, &QPushButton::clicked, this, &MissionSelection::jump);
     connect(ui->lineSearch, &QLineEdit::textChanged, this, &MissionSelection::search);
     connect(ui->comboModel, &QComboBox::currentTextChanged, this, &MissionSelection::search);
-
-    Utility::setTableHeaders(ui->tableMission, {"任务代号", "任务标志", "火箭型号", "坐标系", "通信方式", "发射点", "发射方位角", "发射时间"});
-    for (const auto &mission : MainWindow::missions_) {
-        Utility::appendTableRow(ui->tableMission,
-                                {
-                                    mission.code,
-                                    mission.mark,
-                                    mission.rocket_model,
-                                    mission.coordinate,
-                                    mission.method,
-                                    mission.launch_point,
-                                    QString::number(mission.launch_azimuth),
-                                    mission.launch_time.toString("yyyy.MM.dd hh:mm:ss"),
-                                });
+    
+    Tool::setTableHeaders(ui->tableMission, {"任务代号", "任务标志", "火箭型号", "坐标系", "通信方式", "发射点", "发射方位角", "发射时间"});
+    for (const auto &mission : Data::missions) {
+        Tool::appendTableRow(ui->tableMission,
+                             {
+                                 mission.code,
+                                 mission.mark,
+                                 mission.rocket_model,
+                                 mission.coordinate,
+                                 mission.method,
+                                 mission.launch_point,
+                                 QString::number(mission.launch_azimuth),
+                                 mission.launch_time.toString(Tool::datetimeFormat),
+                             });
     }
 
-    for (int i = 0; i < MainWindow::missions_.size(); ++i) {
-        if (ui->comboModel->findText(MainWindow::missions_[i].rocket_model) == -1) {
-            ui->comboModel->addItem(MainWindow::missions_[i].rocket_model);
+    for (int i = 0; i < Data::missions.size(); ++i) {
+        if (ui->comboModel->findText(Data::missions[i].rocket_model) == -1) {
+            ui->comboModel->addItem(Data::missions[i].rocket_model);
         }
     }
 }

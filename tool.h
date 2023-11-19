@@ -8,7 +8,8 @@
 class Tool
 {
 public:
-    static const QString datetimeFormat;
+    static const QString DATETIME_FORMAT;
+
     static void setTableHeaders(QTableWidget* table, const QStringList& headers);
     static void appendTableRow(QTableWidget* table, const QStringList& items);
 };

@@ -56,5 +56,5 @@ void ParameterCheck::displayTable(QTableWidget *table, int index) const
                                  .arg(Data::missions[index].launch_latitude)
                                  .arg(Data::missions[index].launch_altitude)});
     Tool::appendTableRow(table, {"发射方位角", QString::number(Data::missions[index].launch_azimuth)});
-    Tool::appendTableRow(table, {"发射时间", Data::missions[index].launch_time.toString(Tool::datetimeFormat)});
+    Tool::appendTableRow(table, {"发射时间", Data::missions[index].launch_time.toString(Tool::DATETIME_FORMAT)});
 }

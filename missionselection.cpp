@@ -28,7 +28,7 @@ MissionSelection::MissionSelection(QWidget *parent)
                                  mission.method,
                                  mission.launch_point,
                                  QString::number(mission.launch_azimuth),
-                                 mission.launch_time.toString(Tool::datetimeFormat),
+                                 mission.launch_time.toString(Tool::DATETIME_FORMAT),
                              });
     }
 

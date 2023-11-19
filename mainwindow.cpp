@@ -23,7 +23,7 @@ MainWindow::MainWindow(QWidget *parent)
     this->showFullScreen();
 
     timer_->start(1000);
-    connect(timer_, &QTimer::timeout, this, [&]() { ui->labelDatetime->setText(QDateTime::currentDateTime().toString(Tool::datetimeFormat)); });
+    connect(timer_, &QTimer::timeout, this, [&]() { ui->labelDatetime->setText(QDateTime::currentDateTime().toString(Tool::DATETIME_FORMAT)); });
 
     loadMissions();
 

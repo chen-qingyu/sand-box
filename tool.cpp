@@ -2,7 +2,7 @@
 
 #include <QHeaderView>
 
-const QString Tool::datetimeFormat = "yyyy.MM.dd HH:mm:ss";
+const QString Tool::DATETIME_FORMAT = "yyyy.MM.dd HH:mm:ss";
 
 void Tool::setTableHeaders(QTableWidget *table, const QStringList &headers)
 {

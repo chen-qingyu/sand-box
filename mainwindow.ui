@@ -6,7 +6,7 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>949</width>
+    <width>955</width>
     <height>600</height>
    </rect>
   </property>
@@ -104,6 +104,20 @@
          </widget>
         </item>
         <item>
+         <widget class="QPushButton" name="btn_8">
+          <property name="text">
+           <string>预测评估</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QPushButton" name="btn_9">
+          <property name="text">
+           <string>卫星推演</string>
+          </property>
+         </widget>
+        </item>
+        <item>
          <widget class="Line" name="line_3">
           <property name="orientation">
            <enum>Qt::Vertical</enum>
@@ -142,8 +156,8 @@
     <rect>
      <x>0</x>
      <y>0</y>
-     <width>949</width>
-     <height>20</height>
+     <width>955</width>
+     <height>22</height>
     </rect>
    </property>
   </widget>

@@ -10,8 +10,15 @@
 #include "data.h"
 #include "tool.h"
 
+#include "dataquery.h"
 #include "missionselection.h"
-#include "parametercheck.h"
+#include "missionsimulation.h"
+#include "parameterquery.h"
+#include "predictiveevaluation.h"
+#include "riskanalysis.h"
+#include "satellitesimulation.h"
+#include "stationinformation.h"
+#include "voltageprediction.h"
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -20,21 +27,52 @@ MainWindow::MainWindow(QWidget *parent)
 {
     ui->setupUi(this);
 
-    this->showFullScreen();
+    //    this->showFullScreen();
 
     timer_->start(1000);
     connect(timer_, &QTimer::timeout, this, [&]() { ui->labelDatetime->setText(QDateTime::currentDateTime().toString(Tool::DATETIME_FORMAT)); });
 
     loadMissions();
 
-    ui->display->addWidget(new MissionSelection());
-    ui->display->addWidget(new ParameterCheck());
+    //    QList<QPair<QPushButton *, QWidget *>> displays = {
+    //        {ui->btn_1, new MissionSelection()},
+    //        {ui->btn_2, new ParameterQuery()},
+    //        {ui->btn_3, new DataQuery()},
+    //        {ui->btn_4, new RiskAnalysis()},
+    //        {ui->btn_5, new VoltagePrediction()},
+    //        {ui->btn_6, new StationInformation()},
+    //        {ui->btn_7, new MissionSimulation()},
+    //        {ui->btn_8, new PredictiveEvaluation()},
+    //        {ui->btn_9, new SatelliteSimulation()},
+    //    };
 
+    //    for (int i = 0; i < displays.size(); i++) {
+    //        ui->display->addWidget(displays[i].second);
+    //        connect(displays[i].first, &QPushButton::clicked, this, [&]() { ui->display->setCurrentIndex(i); });
+    //        qDebug() << displays[i].first << displays[i].second;
+    //    }
+
+    ui->display->addWidget(new MissionSelection());
     connect(ui->btn_1, &QPushButton::clicked, this, [&]() { ui->display->setCurrentIndex(0); });
+    ui->display->addWidget(new ParameterQuery());
     connect(ui->btn_2, &QPushButton::clicked, this, [&]() { ui->display->setCurrentIndex(1); });
-    
+    ui->display->addWidget(new DataQuery());
+    connect(ui->btn_3, &QPushButton::clicked, this, [&]() { ui->display->setCurrentIndex(2); });
+    ui->display->addWidget(new RiskAnalysis());
+    connect(ui->btn_4, &QPushButton::clicked, this, [&]() { ui->display->setCurrentIndex(3); });
+    ui->display->addWidget(new VoltagePrediction());
+    connect(ui->btn_5, &QPushButton::clicked, this, [&]() { ui->display->setCurrentIndex(4); });
+    ui->display->addWidget(new StationInformation());
+    connect(ui->btn_6, &QPushButton::clicked, this, [&]() { ui->display->setCurrentIndex(5); });
+    ui->display->addWidget(new MissionSimulation());
+    connect(ui->btn_7, &QPushButton::clicked, this, [&]() { ui->display->setCurrentIndex(6); });
+    ui->display->addWidget(new PredictiveEvaluation());
+    connect(ui->btn_8, &QPushButton::clicked, this, [&]() { ui->display->setCurrentIndex(7); });
+    ui->display->addWidget(new SatelliteSimulation());
+    connect(ui->btn_9, &QPushButton::clicked, this, [&]() { ui->display->setCurrentIndex(8); });
+
     connect(static_cast<MissionSelection *>(ui->display->widget(0)), &MissionSelection::selected, this, [&]() { ui->display->setCurrentIndex(1); });
-    connect(static_cast<MissionSelection *>(ui->display->widget(0)), &MissionSelection::selected, static_cast<ParameterCheck *>(ui->display->widget(1)), &ParameterCheck::display);
+    connect(static_cast<MissionSelection *>(ui->display->widget(0)), &MissionSelection::selected, static_cast<ParameterQuery *>(ui->display->widget(1)), &ParameterQuery::display);
 }
 
 MainWindow::~MainWindow()

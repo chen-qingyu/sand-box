@@ -1,26 +1,26 @@
-#include "parametercheck.h"
-#include "ui_parametercheck.h"
+#include "parameterquery.h"
+#include "ui_parameterquery.h"
 
 #include <QDateTime>
 
 #include "data.h"
 #include "tool.h"
 
-ParameterCheck::ParameterCheck(QWidget *parent)
+ParameterQuery::ParameterQuery(QWidget *parent)
     : QWidget(parent)
-    , ui(new Ui::ParameterCheck)
+    , ui(new Ui::ParameterQuery)
 {
     ui->setupUi(this);
 
     connect(ui->comboThat, &QComboBox::currentTextChanged, this, [&]() { displayTable(ui->tableThat, ui->comboThat->currentData().toInt()); });
 }
 
-ParameterCheck::~ParameterCheck()
+ParameterQuery::~ParameterQuery()
 {
     delete ui;
 }
 
-void ParameterCheck::display(int idxThis) const
+void ParameterQuery::display(int idxThis) const
 {
     ui->comboThis->setPlaceholderText(Data::missions[idxThis].code);
     ui->comboThat->clear();
@@ -37,7 +37,7 @@ void ParameterCheck::display(int idxThis) const
     // TODO 加最近的
 }
 
-void ParameterCheck::displayTable(QTableWidget *table, int index) const
+void ParameterQuery::displayTable(QTableWidget *table, int index) const
 {
     table->clear();
     table->setRowCount(0);

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <ui version="4.0">
- <class>ParameterCheck</class>
- <widget class="QWidget" name="ParameterCheck">
+ <class>ParameterQuery</class>
+ <widget class="QWidget" name="ParameterQuery">
   <property name="geometry">
    <rect>
     <x>0</x>

@@ -12,7 +12,7 @@ SOURCES += \
     parameterquery.cpp \
     predictiveevaluation.cpp \
     riskanalysis.cpp \
-    satellitesimulation.cpp \
+    satellitetrack.cpp \
     stationinformation.cpp \
     tool.cpp \
     voltageprediction.cpp
@@ -26,7 +26,7 @@ HEADERS += \
     parameterquery.h \
     predictiveevaluation.h \
     riskanalysis.h \
-    satellitesimulation.h \
+    satellitetrack.h \
     stationinformation.h \
     tool.h \
     voltageprediction.h
@@ -39,7 +39,7 @@ FORMS += \
     parameterquery.ui \
     predictiveevaluation.ui \
     riskanalysis.ui \
-    satellitesimulation.ui \
+    satellitetrack.ui \
     stationinformation.ui \
     voltageprediction.ui
 

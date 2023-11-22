@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <ui version="4.0">
- <class>SatelliteSimulation</class>
- <widget class="QWidget" name="SatelliteSimulation">
+ <class>SatelliteTrack</class>
+ <widget class="QWidget" name="SatelliteTrack">
   <property name="geometry">
    <rect>
     <x>0</x>

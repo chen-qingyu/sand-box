@@ -16,7 +16,7 @@
 #include "parameterquery.h"
 #include "predictiveevaluation.h"
 #include "riskanalysis.h"
-#include "satellitesimulation.h"
+#include "satellitetrack.h"
 #include "stationinformation.h"
 #include "voltageprediction.h"
 
@@ -43,7 +43,7 @@ MainWindow::MainWindow(QWidget *parent)
         {new StationInformation(), ui->btn_6},
         {new MissionSimulation(), ui->btn_7},
         {new PredictiveEvaluation(), ui->btn_8},
-        {new SatelliteSimulation(), ui->btn_9},
+        {new SatelliteTrack(), ui->btn_9},
     };
 
     for (int i = 0; i < scenes.size(); i++) {

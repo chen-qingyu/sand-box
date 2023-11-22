@@ -1,5 +1,5 @@
-#include "satellitesimulation.h"
-#include "ui_satellitesimulation.h"
+#include "satellitetrack.h"
+#include "ui_satellitetrack.h"
 
 #include <Python.h>
 
@@ -8,9 +8,9 @@
 
 #include "tool.h"
 
-SatelliteSimulation::SatelliteSimulation(QWidget *parent)
+SatelliteTrack::SatelliteTrack(QWidget *parent)
     : QWidget(parent)
-    , ui(new Ui::SatelliteSimulation)
+    , ui(new Ui::SatelliteTrack)
     , timer_(new QTimer(this))
 {
     ui->setupUi(this);
@@ -18,16 +18,16 @@ SatelliteSimulation::SatelliteSimulation(QWidget *parent)
     Py_Initialize();
 
     timer_->start(1000);
-    connect(timer_, &QTimer::timeout, this, &SatelliteSimulation::displayPosition);
+    connect(timer_, &QTimer::timeout, this, &SatelliteTrack::displayPosition);
 }
 
-SatelliteSimulation::~SatelliteSimulation()
+SatelliteTrack::~SatelliteTrack()
 {
     Py_Finalize();
     delete ui;
 }
 
-void SatelliteSimulation::displayPosition()
+void SatelliteTrack::displayPosition()
 {
     double stationLon = 112.566;           // 站点经度
     double stationLat = 37.779;            // 站点纬度

@@ -16,7 +16,7 @@ MissionSelection::MissionSelection(QWidget *parent)
     connect(ui->btnSelect, &QPushButton::clicked, this, &MissionSelection::jump);
     connect(ui->lineSearch, &QLineEdit::textChanged, this, &MissionSelection::search);
     connect(ui->comboModel, &QComboBox::currentTextChanged, this, &MissionSelection::search);
-    
+
     Tool::setTableHeaders(ui->tableMission, {"任务代号", "任务标志", "火箭型号", "坐标系", "通信方式", "发射点", "发射方位角", "发射时间"});
     for (const auto &mission : Data::missions) {
         Tool::appendTableRow(ui->tableMission,

@@ -10,7 +10,7 @@ class Tool
 public:
     static const QString DATETIME_FORMAT;
 
-    static void setTableHeaders(QTableWidget* table, const QStringList& headers);
+    static void setTableHeaders(QTableWidget* table, const QStringList& horizontalLabels);
     static void appendTableRow(QTableWidget* table, const QStringList& items);
 };
 

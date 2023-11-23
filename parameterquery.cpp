@@ -12,9 +12,6 @@ ParameterQuery::ParameterQuery(QWidget *parent)
 {
     ui->setupUi(this);
 
-    ui->tableThis->verticalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
-    ui->tableThat->verticalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
-
     connect(ui->comboThat, &QComboBox::currentTextChanged, this, [&]() { displayTable(ui->tableThat, ui->comboThat->currentData().toInt()); });
 }
 
@@ -47,20 +44,22 @@ void ParameterQuery::displayTable(QTableWidget *table, int index) const
 {
     table->clearContents();
     table->setRowCount(0);
+    table->horizontalHeader()->hide();
 
-    Tool::setTableHeaders(table, {"参数名称", "参数值"});
-    Tool::appendTableRow(table, {"任务简介", Data::missions[index].brief});
-    Tool::appendTableRow(table, {"任务标志", Data::missions[index].mark});
-    Tool::appendTableRow(table, {"火箭型号", Data::missions[index].rocket_model});
-    Tool::appendTableRow(table, {"坐标系", Data::missions[index].coordinate});
-    Tool::appendTableRow(table, {"通信方式", Data::missions[index].method});
+    Tool::setTableHeaders(table, {"参数值"});
+    Tool::appendTableRow(table, {Data::missions[index].brief});
+    Tool::appendTableRow(table, {Data::missions[index].mark});
+    Tool::appendTableRow(table, {Data::missions[index].rocket_model});
+    Tool::appendTableRow(table, {Data::missions[index].coordinate});
+    Tool::appendTableRow(table, {Data::missions[index].method});
     Tool::appendTableRow(table,
-                            {"发射点参数",
-                             QString("%1 (经度：%2, 纬度：%3, 高程：%4)")
-                                 .arg(Data::missions[index].launch_point)
-                                 .arg(Data::missions[index].launch_longitude)
-                                 .arg(Data::missions[index].launch_latitude)
-                                 .arg(Data::missions[index].launch_altitude)});
-    Tool::appendTableRow(table, {"发射方位角", QString::number(Data::missions[index].launch_azimuth)});
-    Tool::appendTableRow(table, {"发射时间", Data::missions[index].launch_time.toString(Tool::DATETIME_FORMAT)});
+                         {QString("%1 (经度：%2, 纬度：%3, 高程：%4)")
+                              .arg(Data::missions[index].launch_point)
+                              .arg(Data::missions[index].launch_longitude)
+                              .arg(Data::missions[index].launch_latitude)
+                              .arg(Data::missions[index].launch_altitude)});
+    Tool::appendTableRow(table, {QString::number(Data::missions[index].launch_azimuth)});
+    Tool::appendTableRow(table, {Data::missions[index].launch_time.toString(Tool::DATETIME_FORMAT)});
+
+    table->setVerticalHeaderLabels({"任务简介", "任务标志", "火箭型号", "坐标系", "通信方式", "发射点参数", "发射方位角", "发射时间"});
 }

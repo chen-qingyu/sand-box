@@ -4,11 +4,13 @@
 
 const QString Tool::DATETIME_FORMAT = "yyyy.MM.dd HH:mm:ss";
 
-void Tool::setTableHeaders(QTableWidget *table, const QStringList &headers)
+void Tool::setTableHeaders(QTableWidget *table, const QStringList &horizontalLabels)
 {
-    table->setColumnCount(headers.size());
-    table->setHorizontalHeaderLabels(headers);
+    table->setColumnCount(horizontalLabels.size());
+    table->setHorizontalHeaderLabels(horizontalLabels);
     table->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
+
+    table->verticalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
 }
 
 void Tool::appendTableRow(QTableWidget *table, const QStringList &items)

@@ -12,6 +12,9 @@ ParameterQuery::ParameterQuery(QWidget *parent)
 {
     ui->setupUi(this);
 
+    ui->tableThis->verticalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
+    ui->tableThat->verticalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
+
     connect(ui->comboThat, &QComboBox::currentTextChanged, this, [&]() { displayTable(ui->tableThat, ui->comboThat->currentData().toInt()); });
 }
 
@@ -24,6 +27,9 @@ void ParameterQuery::display(int idxThis) const
 {
     ui->comboThis->setPlaceholderText(Data::missions[idxThis].code);
     ui->comboThat->clear();
+
+    ui->tableThat->clearContents();
+    ui->tableThat->setRowCount(0);
 
     displayTable(ui->tableThis, idxThis);
 
@@ -39,9 +45,9 @@ void ParameterQuery::display(int idxThis) const
 
 void ParameterQuery::displayTable(QTableWidget *table, int index) const
 {
-    table->clear();
+    table->clearContents();
     table->setRowCount(0);
-    
+
     Tool::setTableHeaders(table, {"参数名称", "参数值"});
     Tool::appendTableRow(table, {"任务简介", Data::missions[index].brief});
     Tool::appendTableRow(table, {"任务标志", Data::missions[index].mark});

@@ -1,6 +1,7 @@
 #include "satellitetrack.h"
 #include "ui_satellitetrack.h"
 
+// To Avoid conflicts with qt macro definition, you need `#undef slots` and `#define slots Q_SLOTS` around L355 in object.h
 #include <Python.h>
 
 #include <QDateTime>
@@ -17,7 +18,17 @@ SatelliteTrack::SatelliteTrack(QWidget *parent)
 
     Py_Initialize();
 
-    timer_->start(1000);
+    connect(ui->btnStart, &QPushButton::clicked, this, [&]() {
+        timer_->start(1000);
+        ui->btnStart->setEnabled(false);
+        ui->btnStop->setEnabled(true);
+    });
+    connect(ui->btnStop, &QPushButton::clicked, this, [&]() {
+        timer_->stop();
+        ui->btnStart->setEnabled(true);
+        ui->btnStop->setEnabled(false);
+    });
+    connect(ui->btnClear, &QPushButton::clicked, ui->plainText, &QPlainTextEdit::clear);
     connect(timer_, &QTimer::timeout, this, &SatelliteTrack::displayPosition);
 }
 
@@ -45,11 +56,12 @@ void SatelliteTrack::displayPosition()
 
     QFile file("data.txt");
     file.open(QIODevice::ReadOnly);
-    auto s = QString(file.readLine()).split(", ");
+    QStringList s = QString(file.readLine()).split(", ");
     file.close();
 
-    qDebug() << "当前时刻： " << QDateTime::currentDateTime().toString(Tool::DATETIME_FORMAT);
-    qDebug() << "站点经度:" << stationLon << ", 站点纬度:" << stationLat;
-    qDebug() << "卫星名称:" << satelliteName << ", 卫星经度:" << s[0] << ", 卫星纬度:" << s[1] << ", 卫星高度:" << s[2] << " km";
-    qDebug() << "站点对卫星方位角:" << s[3] << ", 站点对卫星俯仰角:" << s[4] << ", 站点对卫星距离:" << s[5] << " km\n";
+    ui->plainText->appendPlainText(QString("当前时刻： %1").arg(QDateTime::currentDateTime().toString(Tool::DATETIME_FORMAT)));
+    ui->plainText->appendPlainText(QString("站点经度: %1, 站点纬度: %2").arg(stationLon).arg(stationLat));
+    ui->plainText->appendPlainText(QString("卫星名称: %1, 卫星经度: %2, 卫星纬度: %3, 卫星高度: %4 km").arg(satelliteName, s[0], s[1], s[2]));
+    ui->plainText->appendPlainText(QString("站点对卫星方位角: %1, 站点对卫星俯仰角: %2, 站点对卫星距离: %3 km").arg(s[3], s[4], s[5]));
+    ui->plainText->appendPlainText("\n");
 }

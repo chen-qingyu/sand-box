@@ -20,6 +20,7 @@ SatelliteTrack::SatelliteTrack(QWidget *parent)
 
     connect(ui->btnStart, &QPushButton::clicked, this, [&]() {
         timer_->start(1000);
+        displayPosition();
         ui->btnStart->setEnabled(false);
         ui->btnStop->setEnabled(true);
     });

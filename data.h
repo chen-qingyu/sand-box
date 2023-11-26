@@ -40,9 +40,19 @@ struct Mission
                      const QMap<QPair<QString, QString>, QPair<double, double>>& task_segment = {});
 };
 
+struct Station
+{
+    QString name;     // 站点名称
+    double longitude; // 站点经度
+    double latitude;  // 站点纬度
+
+    explicit Station(const QString& name, double longitude, double latitude);
+};
+
 struct Data
 {
     static QList<Mission> missions;
+    static QList<Station> stations;
 };
 
 #endif // DATA_H

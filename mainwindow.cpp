@@ -99,4 +99,10 @@ void MainWindow::loadMissions()
 
                                       QDateTime::fromSecsSinceEpoch(query.value("launch_time").toLongLong())));
     }
+
+    query.exec("SELECT * FROM stations;");
+
+    while (query.next()) {
+        Data::stations.append(Station(query.value("name").toString(), query.value("longitude").toDouble(), query.value("latitude").toDouble()));
+    }
 }

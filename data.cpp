@@ -30,4 +30,11 @@ Mission::Mission(const QString &brief,
     , task_segment(task_segment)
 {}
 
+Station::Station(const QString &name, double longitude, double latitude)
+    : name(name)
+    , longitude(longitude)
+    , latitude(latitude)
+{}
+
 QList<Mission> Data::missions = {};
+QList<Station> Data::stations = {};

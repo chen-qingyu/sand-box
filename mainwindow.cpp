@@ -86,10 +86,19 @@ void MainWindow::loadMissions()
     while (query.next()) {
         int missionId = query.value("id").toInt();
 
-        QSqlQuery queryUniquePoint(QString("SELECT * FROM unique_point WHERE id == %1 ORDER BY time;").arg(missionId));
-        QList<std::tuple<QString, double>> unique_point;
+        QSqlQuery queryUniquePoint(QString("SELECT * FROM unique_point WHERE mission_id == %1 ORDER BY time;").arg(missionId));
+        QList<std::tuple<QString, double>> uniquePoint;
         while (queryUniquePoint.next()) {
-            unique_point.append(std::make_tuple(queryUniquePoint.value("name").toString(), queryUniquePoint.value("time").toDouble()));
+            uniquePoint.append(std::make_tuple(queryUniquePoint.value("name").toString(), queryUniquePoint.value("time").toDouble()));
+        }
+
+        QSqlQuery queryTaskSegment(QString("SELECT * FROM task_segment WHERE mission_id == %1 ORDER BY start_time;").arg(missionId));
+        QList<std::tuple<QString, QString, double, double>> taskSegment;
+        while (queryTaskSegment.next()) {
+            taskSegment.append(std::make_tuple(queryTaskSegment.value("station_name").toString(),
+                                               queryTaskSegment.value("equipment_name").toString(),
+                                               queryTaskSegment.value("start_time").toDouble(),
+                                               queryTaskSegment.value("stop_time").toDouble()));
         }
 
         Data::missions.append(Mission(query.value("brief").toString(),
@@ -106,7 +115,8 @@ void MainWindow::loadMissions()
                                       query.value("launch_altitude").toDouble(),
 
                                       QDateTime::fromSecsSinceEpoch(query.value("launch_time").toLongLong()),
-                                      unique_point));
+                                      uniquePoint,
+                                      taskSegment));
     }
 
     query.exec("SELECT * FROM stations;");

@@ -61,6 +61,7 @@ void ParameterQuery::displayTable(QTableWidget *table, int index) const
     Tool::appendTableRow(table, {QString::number(Data::missions[index].launch_azimuth)});
     Tool::appendTableRow(table, {Data::missions[index].launch_time.toString(Tool::DATETIME_FORMAT)});
 
+    // 特征点
     QTableWidget *tableUniquePoint = new QTableWidget;
     Tool::setTableHeaders(tableUniquePoint, {"参数名称", "装订值"});
     tableUniquePoint->verticalHeader()->hide();
@@ -74,5 +75,19 @@ void ParameterQuery::displayTable(QTableWidget *table, int index) const
     table->insertRow(row);
     table->setCellWidget(row, 0, tableUniquePoint);
 
-    table->setVerticalHeaderLabels({"任务简介", "任务标志", "火箭型号", "坐标系", "通信方式", "发射点参数", "发射方位角", "发射时间", "特征点"});
+    // 任务段
+    QTableWidget *tableTaskSegment = new QTableWidget;
+    Tool::setTableHeaders(tableTaskSegment, {"站点", "设备", "开始时间", "结束时间"});
+    tableTaskSegment->verticalHeader()->hide();
+    tableTaskSegment->setEditTriggers(QAbstractItemView::NoEditTriggers);
+
+    for (const auto &t : Data::missions[index].task_segment) {
+        Tool::appendTableRow(tableTaskSegment, {std::get<0>(t), std::get<1>(t), QString::number(std::get<2>(t)), QString::number(std::get<3>(t))});
+    }
+
+    row = table->rowCount();
+    table->insertRow(row);
+    table->setCellWidget(row, 0, tableTaskSegment);
+
+    table->setVerticalHeaderLabels({"任务简介", "任务标志", "火箭型号", "坐标系", "通信方式", "发射点参数", "发射方位角", "发射时间", "特征点", "任务段"});
 }

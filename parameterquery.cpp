@@ -31,13 +31,10 @@ void ParameterQuery::display(int idxThis) const
     displayTable(ui->tableThis, idxThis);
 
     for (int i = 0; i < Data::missions.size(); ++i) {
-        if ((i != idxThis) && (Data::missions[i].rocket_model == Data::missions[idxThis].rocket_model)) {
-            if (ui->comboThat->findText(Data::missions[i].code) == -1) {
-                ui->comboThat->addItem(Data::missions[i].code, i);
-            }
+        if ((i != idxThis) && (Data::missions[i].rocket_model == Data::missions[idxThis].rocket_model) && (ui->comboThat->findText(Data::missions[i].code) == -1)) {
+            ui->comboThat->addItem(Data::missions[i].code, i);
         }
     }
-    // TODO 加最近的
 }
 
 void ParameterQuery::displayTable(QTableWidget *table, int index) const

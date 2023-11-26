@@ -61,5 +61,18 @@ void ParameterQuery::displayTable(QTableWidget *table, int index) const
     Tool::appendTableRow(table, {QString::number(Data::missions[index].launch_azimuth)});
     Tool::appendTableRow(table, {Data::missions[index].launch_time.toString(Tool::DATETIME_FORMAT)});
 
-    table->setVerticalHeaderLabels({"任务简介", "任务标志", "火箭型号", "坐标系", "通信方式", "发射点参数", "发射方位角", "发射时间"});
+    QTableWidget *tableUniquePoint = new QTableWidget;
+    Tool::setTableHeaders(tableUniquePoint, {"参数名称", "装订值"});
+    tableUniquePoint->verticalHeader()->hide();
+    tableUniquePoint->setEditTriggers(QAbstractItemView::NoEditTriggers);
+
+    for (auto &t : Data::missions[index].unique_point) {
+        Tool::appendTableRow(tableUniquePoint, {std::get<0>(t), QString::number(std::get<1>(t))});
+    }
+
+    int row = table->rowCount();
+    table->insertRow(row);
+    table->setCellWidget(row, 0, tableUniquePoint);
+
+    table->setVerticalHeaderLabels({"任务简介", "任务标志", "火箭型号", "坐标系", "通信方式", "发射点参数", "发射方位角", "发射时间", "特征点"});
 }

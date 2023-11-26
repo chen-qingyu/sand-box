@@ -12,8 +12,8 @@ Mission::Mission(const QString &brief,
                  double launch_latitude,
                  double launch_altitude,
                  QDateTime launch_time,
-                 const QMap<QString, double> &unique_point,
-                 const QMap<QPair<QString, QString>, QPair<double, double>> &task_segment)
+                 const QList<std::tuple<QString, double>> &unique_point,
+                 const QList<std::tuple<QString, QString, double, double>> &task_segment)
     : brief(brief)
     , code(code)
     , mark(mark)

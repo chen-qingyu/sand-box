@@ -3,9 +3,8 @@
 
 #include <QDateTime>
 #include <QList>
-#include <QMap>
-#include <QPair>
 #include <QString>
+#include <tuple>
 
 struct Mission
 {
@@ -21,8 +20,8 @@ struct Mission
     double launch_latitude;                                            // 发射点纬度
     double launch_altitude;                                            // 发射点高度（海拔）
     QDateTime launch_time;                                             // 发射时间
-    QMap<QString, double> unique_point;                                // 特征点 [{参数名称, 装订值}, ...]
-    QMap<QPair<QString, QString>, QPair<double, double>> task_segment; // 任务段 [{设备站点, 设备名称, 开始时间, 结束时间}, ...]
+    QList<std::tuple<QString, double>> unique_point;                   // 特征点 [{参数名称, 装订值}, ...]
+    QList<std::tuple<QString, QString, double, double>> task_segment;  // 任务段 [{设备站点, 设备名称, 开始时间, 结束时间}, ...]
 
     explicit Mission(const QString& brief,
                      const QString& code,
@@ -36,8 +35,8 @@ struct Mission
                      double launch_latitude,
                      double launch_altitude,
                      QDateTime launch_time,
-                     const QMap<QString, double>& unique_point = {},
-                     const QMap<QPair<QString, QString>, QPair<double, double>>& task_segment = {});
+                     const QList<std::tuple<QString, double>>& unique_point = {},
+                     const QList<std::tuple<QString, QString, double, double>>& task_segment = {});
 };
 
 struct Station

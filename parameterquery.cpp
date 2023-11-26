@@ -65,12 +65,9 @@ void ParameterQuery::displayTable(QTableWidget *table, int index) const
     QTableWidget *tableUniquePoint = new QTableWidget;
     Tool::setTableHeaders(tableUniquePoint, {"参数名称", "装订值"});
     tableUniquePoint->verticalHeader()->hide();
-    tableUniquePoint->setEditTriggers(QAbstractItemView::NoEditTriggers);
-
     for (auto &t : Data::missions[index].unique_point) {
         Tool::appendTableRow(tableUniquePoint, {std::get<0>(t), QString::number(std::get<1>(t))});
     }
-
     int row = table->rowCount();
     table->insertRow(row);
     table->setCellWidget(row, 0, tableUniquePoint);
@@ -79,12 +76,9 @@ void ParameterQuery::displayTable(QTableWidget *table, int index) const
     QTableWidget *tableTaskSegment = new QTableWidget;
     Tool::setTableHeaders(tableTaskSegment, {"站点", "设备", "开始时间", "结束时间"});
     tableTaskSegment->verticalHeader()->hide();
-    tableTaskSegment->setEditTriggers(QAbstractItemView::NoEditTriggers);
-
     for (const auto &t : Data::missions[index].task_segment) {
         Tool::appendTableRow(tableTaskSegment, {std::get<0>(t), std::get<1>(t), QString::number(std::get<2>(t)), QString::number(std::get<3>(t))});
     }
-
     row = table->rowCount();
     table->insertRow(row);
     table->setCellWidget(row, 0, tableTaskSegment);

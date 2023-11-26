@@ -11,6 +11,8 @@ void Tool::setTableHeaders(QTableWidget *table, const QStringList &horizontalLab
     table->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
 
     table->verticalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
+
+    table->setEditTriggers(QAbstractItemView::NoEditTriggers);
 }
 
 void Tool::appendTableRow(QTableWidget *table, const QStringList &items)

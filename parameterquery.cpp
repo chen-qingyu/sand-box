@@ -82,3 +82,5 @@ void ParameterQuery::displayTable(QTableWidget *table, int index) const
 
     table->setVerticalHeaderLabels({"任务简介", "任务标志", "火箭型号", "坐标系", "通信方式", "发射点参数", "发射方位角", "发射时间", "特征点", "任务段"});
 }
+
+void ParameterQuery::compare() const {}

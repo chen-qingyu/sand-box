@@ -23,6 +23,7 @@ private:
     Ui::ParameterQuery *ui;
 
     void displayTable(QTableWidget *table, int index) const;
+    void compare() const;
 };
 
 #endif // PARAMETERQUERY_H

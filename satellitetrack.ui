@@ -19,7 +19,7 @@
      <item>
       <widget class="QLabel" name="labelStation">
        <property name="text">
-        <string>选择站点</string>
+        <string>选择站点：</string>
        </property>
       </widget>
      </item>
@@ -36,7 +36,7 @@
      <item>
       <widget class="QLabel" name="labelSatellite">
        <property name="text">
-        <string>选择卫星</string>
+        <string>选择卫星：</string>
        </property>
       </widget>
      </item>

@@ -75,10 +75,9 @@ void SatelliteTrack::displayPosition()
     QStringList geo_info = QString(file.readLine()).split(", ");
     file.close();
 
-    ui->plainText->appendPlainText(QString("当前时刻： %1").arg(QDateTime::currentDateTime().toString(Tool::DATETIME_FORMAT)));
-    ui->plainText->appendPlainText(
-        QString("站点名称: %1, 站点经度: %2, 站点纬度: %3").arg(Data::stations[stationId].name).arg(Data::stations[stationId].longitude).arg(Data::stations[stationId].latitude));
-    ui->plainText->appendPlainText(QString("卫星名称: %1, 卫星经度: %2, 卫星纬度: %3, 卫星高度: %4 km").arg(satelliteName, geo_info[0], geo_info[1], geo_info[2]));
-    ui->plainText->appendPlainText(QString("站点对卫星方位角: %1, 站点对卫星俯仰角: %2, 站点对卫星距离: %3 km").arg(geo_info[3], geo_info[4], geo_info[5]));
+    ui->plainText->appendPlainText(QString("【当前时刻】%1").arg(QDateTime::currentDateTime().toString(Tool::DATETIME_FORMAT)));
+    ui->plainText->appendPlainText(QString("【站点】名称：%1，经度：%2，纬度：%3").arg(Data::stations[stationId].name).arg(Data::stations[stationId].longitude).arg(Data::stations[stationId].latitude));
+    ui->plainText->appendPlainText(QString("【卫星】名称：%1，经度：%2，纬度：%3，高度：%4 km").arg(satelliteName, geo_info[0], geo_info[1], geo_info[2]));
+    ui->plainText->appendPlainText(QString("【站点对卫星】方位角：%1，俯仰角：%2，距离：%3 km").arg(geo_info[3], geo_info[4], geo_info[5]));
     ui->plainText->appendPlainText("\n");
 }

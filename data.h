@@ -50,8 +50,10 @@ struct Station
 
 struct Data
 {
-    static QList<Mission> missions;
-    static QList<Station> stations;
+    const static QList<Mission> missions;
+    const static QList<Station> stations;
+
+    static void loadData();
 };
 
 #endif // DATA_H

@@ -17,8 +17,6 @@ public:
     MainWindow(QWidget *parent = nullptr);
     ~MainWindow();
 
-    void loadMissions();
-
 private:
     Ui::MainWindow *ui;
 

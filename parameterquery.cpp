@@ -14,12 +14,15 @@ ParameterQuery::ParameterQuery(QWidget *parent)
 
     connect(ui->comboThat, &QComboBox::currentTextChanged, this, [&]() {
         showTable(ui->tableThat, ui->comboThat->currentData().toInt());
+        // 基本信息
         showCompare(ui->tableThis, ui->tableThat, ui->tableThat->rowCount() - 2, 1);
+        // 特征点
         showCompare(static_cast<QTableWidget *>(ui->tableThis->cellWidget(ui->tableThis->rowCount() - 2, 0)),
                     static_cast<QTableWidget *>(ui->tableThat->cellWidget(ui->tableThat->rowCount() - 2, 0)),
                     std::min(static_cast<QTableWidget *>(ui->tableThis->cellWidget(ui->tableThis->rowCount() - 2, 0))->rowCount(),
                              static_cast<QTableWidget *>(ui->tableThat->cellWidget(ui->tableThat->rowCount() - 2, 0))->rowCount()),
                     2);
+        // 任务段
         showCompare(static_cast<QTableWidget *>(ui->tableThis->cellWidget(ui->tableThis->rowCount() - 1, 0)),
                     static_cast<QTableWidget *>(ui->tableThat->cellWidget(ui->tableThat->rowCount() - 1, 0)),
                     std::min(static_cast<QTableWidget *>(ui->tableThis->cellWidget(ui->tableThis->rowCount() - 1, 0))->rowCount(),

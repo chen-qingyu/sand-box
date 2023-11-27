@@ -22,8 +22,8 @@ public slots:
 private:
     Ui::ParameterQuery *ui;
 
-    void displayTable(QTableWidget *table, int index) const;
-    void compare() const;
+    void showTable(QTableWidget *table, int index) const;
+    void showCompare(QTableWidget *thisTable, QTableWidget *thatTable, int rowCnt, int colCnt) const;
 };
 
 #endif // PARAMETERQUERY_H

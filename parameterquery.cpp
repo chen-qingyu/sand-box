@@ -12,7 +12,20 @@ ParameterQuery::ParameterQuery(QWidget *parent)
 {
     ui->setupUi(this);
 
-    connect(ui->comboThat, &QComboBox::currentTextChanged, this, [&]() { displayTable(ui->tableThat, ui->comboThat->currentData().toInt()); });
+    connect(ui->comboThat, &QComboBox::currentTextChanged, this, [&]() {
+        showTable(ui->tableThat, ui->comboThat->currentData().toInt());
+        showCompare(ui->tableThis, ui->tableThat, ui->tableThat->rowCount() - 2, 1);
+        showCompare(static_cast<QTableWidget *>(ui->tableThis->cellWidget(ui->tableThis->rowCount() - 2, 0)),
+                    static_cast<QTableWidget *>(ui->tableThat->cellWidget(ui->tableThat->rowCount() - 2, 0)),
+                    std::min(static_cast<QTableWidget *>(ui->tableThis->cellWidget(ui->tableThis->rowCount() - 2, 0))->rowCount(),
+                             static_cast<QTableWidget *>(ui->tableThat->cellWidget(ui->tableThat->rowCount() - 2, 0))->rowCount()),
+                    2);
+        showCompare(static_cast<QTableWidget *>(ui->tableThis->cellWidget(ui->tableThis->rowCount() - 1, 0)),
+                    static_cast<QTableWidget *>(ui->tableThat->cellWidget(ui->tableThat->rowCount() - 1, 0)),
+                    std::min(static_cast<QTableWidget *>(ui->tableThis->cellWidget(ui->tableThis->rowCount() - 1, 0))->rowCount(),
+                             static_cast<QTableWidget *>(ui->tableThat->cellWidget(ui->tableThat->rowCount() - 1, 0))->rowCount()),
+                    4);
+    });
 }
 
 ParameterQuery::~ParameterQuery()
@@ -28,7 +41,7 @@ void ParameterQuery::display(int idxThis) const
     ui->tableThat->clearContents();
     ui->tableThat->setRowCount(0);
 
-    displayTable(ui->tableThis, idxThis);
+    showTable(ui->tableThis, idxThis);
 
     for (int i = 0; i < Data::missions.size(); ++i) {
         if ((i != idxThis) && (Data::missions[i].rocket_model == Data::missions[idxThis].rocket_model) && (ui->comboThat->findText(Data::missions[i].code) == -1)) {
@@ -37,7 +50,7 @@ void ParameterQuery::display(int idxThis) const
     }
 }
 
-void ParameterQuery::displayTable(QTableWidget *table, int index) const
+void ParameterQuery::showTable(QTableWidget *table, int index) const
 {
     table->clearContents();
     table->setRowCount(0);
@@ -83,4 +96,21 @@ void ParameterQuery::displayTable(QTableWidget *table, int index) const
     table->setVerticalHeaderLabels({"任务简介", "任务标志", "火箭型号", "坐标系", "通信方式", "发射点参数", "发射方位角", "发射时间", "特征点", "任务段"});
 }
 
-void ParameterQuery::compare() const {}
+void ParameterQuery::showCompare(QTableWidget *thisTable, QTableWidget *thatTable, int rowCnt, int colCnt) const
+{
+    for (int r = 0; r < rowCnt; ++r) {
+        QString thisInfo;
+        for (int c = 0; c < colCnt; ++c) {
+            thisInfo += thisTable->item(r, c)->text();
+        }
+        QString thatInfo;
+        for (int c = 0; c < colCnt; ++c) {
+            thatInfo += thatTable->item(r, c)->text();
+        }
+        if (thisInfo != thatInfo) {
+            for (int c = 0; c < colCnt; ++c) {
+                thatTable->item(r, c)->setForeground(QColor(Qt::red));
+            }
+        }
+    }
+}

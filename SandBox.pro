@@ -2,6 +2,8 @@ QT += core gui widgets sql
 
 CONFIG += c++17
 
+PYTHON_PATH = D:/Python
+
 SOURCES += \
     data.cpp \
     dataquery.cpp \
@@ -45,6 +47,6 @@ FORMS += \
 
 DESTDIR = $$PWD/bin
 
-INCLUDEPATH += "C:\Users\txwx\AppData\Local\Programs\Python\Python312\include"
-
-LIBS += "C:\Users\txwx\AppData\Local\Programs\Python\Python312\libs\python312_d.lib"
+INCLUDEPATH += $$PYTHON_PATH/include
+LIBS += $$PYTHON_PATH/libs/python312.lib # for release mode
+LIBS += $$PYTHON_PATH/libs/python312_d.lib # for debug mode

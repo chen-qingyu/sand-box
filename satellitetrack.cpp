@@ -1,7 +1,7 @@
 #include "satellitetrack.h"
 #include "ui_satellitetrack.h"
 
-// To Avoid conflicts with qt macro definition, you need `#undef slots` and `#define slots Q_SLOTS` around L355 in object.h
+// To Avoid conflicts with qt macro definition, you need `#undef slots` and `#define slots Q_SLOTS` around L353 in object.h
 #include <Python.h>
 
 #include <QDateTime>

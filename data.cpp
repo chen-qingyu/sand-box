@@ -68,13 +68,34 @@ void Data::loadData()
     while (query.next()) {
         int missionId = query.value("id").toInt();
 
-        QSqlQuery queryUniquePoint(QString("SELECT * FROM unique_point WHERE mission_id == %1 ORDER BY time;").arg(missionId));
+        QSqlQuery queryUniquePoint;
+        queryUniquePoint.prepare("SELECT name,"
+                                 "       time"
+                                 "  FROM unique_point"
+                                 " WHERE mission_id == :id"
+                                 " ORDER BY time;");
+        queryUniquePoint.bindValue(":id", missionId);
+        queryUniquePoint.exec();
         QList<std::tuple<QString, double>> uniquePoint;
         while (queryUniquePoint.next()) {
-            uniquePoint.append(std::make_tuple(queryUniquePoint.value("name").toString(), queryUniquePoint.value("time").toDouble()));
+            uniquePoint.append(std::make_tuple(queryUniquePoint.value("name").toString(),
+                                               queryUniquePoint.value("time").toDouble()));
         }
 
-        QSqlQuery queryTaskSegment(QString("SELECT * FROM task_segment WHERE mission_id == %1 ORDER BY start_time;").arg(missionId));
+        QSqlQuery queryTaskSegment;
+        queryTaskSegment.prepare("SELECT stations.name AS station_name,"
+                                 "       equipments.name AS equipment_name,"
+                                 "       start_time,"
+                                 "       stop_time"
+                                 "  FROM task_segment,"
+                                 "       stations,"
+                                 "       equipments"
+                                 " WHERE mission_id == :id AND "
+                                 "       stations.id == task_segment.station_id AND "
+                                 "       equipments.id == task_segment.equipment_id"
+                                 " ORDER BY start_time;");
+        queryTaskSegment.bindValue(":id", missionId);
+        queryTaskSegment.exec();
         QList<std::tuple<QString, QString, double, double>> taskSegment;
         while (queryTaskSegment.next()) {
             taskSegment.append(std::make_tuple(queryTaskSegment.value("station_name").toString(),
@@ -105,6 +126,9 @@ void Data::loadData()
     query.exec("SELECT * FROM stations;");
 
     while (query.next()) {
-        const_cast<QList<Station> &>(Data::stations).append(Station(query.value("name").toString(), query.value("longitude").toDouble(), query.value("latitude").toDouble()));
+        const_cast<QList<Station> &>(Data::stations)
+            .append(Station(query.value("name").toString(),
+                            query.value("longitude").toDouble(),
+                            query.value("latitude").toDouble()));
     }
 }

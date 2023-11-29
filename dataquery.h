@@ -17,6 +17,9 @@ public:
 
 private:
     Ui::DataQuery *ui;
+
+private slots:
+    void showEquipmentData();
 };
 
 #endif // DATAQUERY_H

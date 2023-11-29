@@ -97,7 +97,8 @@ void Tool::loadMissions()
         }
 
         const_cast<QList<Mission> &>(Data::missions)
-            .append(Mission(query.value("brief").toString(),
+            .append(Mission(query.value("id").toInt(),
+                            query.value("brief").toString(),
                             query.value("code").toString(),
                             query.value("mark").toString(),
                             query.value("rocket_model").toString(),
@@ -128,4 +129,27 @@ void Tool::loadStations()
     }
 }
 
-void Tool::loadEquipmentData() {}
+void Tool::loadEquipmentData(int missionId)
+{
+    const_cast<QList<EquipmentData> &>(Data::equipmentData).clear();
+
+    QSqlQuery queryEquipmentData;
+    queryEquipmentData.prepare("SELECT *"
+                               "  FROM equipment_data,"
+                               "       equipments"
+                               " WHERE equipment_data.mission_id == :id AND "
+                               "       equipment_data.equipment_id == equipments.id"
+                               " ORDER BY equipment_data.equipment_id;");
+    queryEquipmentData.bindValue(":id", missionId);
+    queryEquipmentData.exec();
+
+    while (queryEquipmentData.next()) {
+        const_cast<QList<EquipmentData> &>(Data::equipmentData)
+            .append(EquipmentData(queryEquipmentData.value("name").toString(),
+                                  queryEquipmentData.value("T").toDouble(),
+                                  queryEquipmentData.value("A").toDouble(),
+                                  queryEquipmentData.value("AGC").toDouble(),
+                                  queryEquipmentData.value("SNR").toDouble(),
+                                  queryEquipmentData.value("E").toDouble()));
+    }
+}

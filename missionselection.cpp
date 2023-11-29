@@ -18,24 +18,35 @@ MissionSelection::MissionSelection(QWidget *parent)
     connect(ui->comboModel, &QComboBox::currentTextChanged, this, &MissionSelection::search);
 
     Tool::loadMissions();
-    Tool::setTableHeaders(ui->tableMission, {"任务代号", "任务标志", "火箭型号", "坐标系", "通信方式", "发射点", "发射方位角", "发射时间"});
+    Tool::setTableHeaders(ui->tableMission,
+                          {"ID",
+                           "任务代号",
+                           "任务标志",
+                           "火箭型号",
+                           "坐标系",
+                           "通信方式",
+                           "发射点",
+                           "发射方位角",
+                           "发射时间"});
+    ui->tableMission->hideColumn(0);
     for (const auto &mission : Data::missions) {
         Tool::appendTableRow(ui->tableMission,
                              {
+                                 QString::number(mission.id),
                                  mission.code,
                                  mission.mark,
-                                 mission.rocket_model,
+                                 mission.rocketModel,
                                  mission.coordinate,
                                  mission.method,
-                                 mission.launch_point,
-                                 QString::number(mission.launch_azimuth),
-                                 mission.launch_time.toString(Tool::DATETIME_FORMAT),
+                                 mission.launchPoint,
+                                 QString::number(mission.launchAzimuth),
+                                 mission.launchTime.toString(Tool::DATETIME_FORMAT),
                              });
     }
 
     for (int i = 0; i < Data::missions.size(); ++i) {
-        if (ui->comboModel->findText(Data::missions[i].rocket_model) == -1) {
-            ui->comboModel->addItem(Data::missions[i].rocket_model);
+        if (ui->comboModel->findText(Data::missions[i].rocketModel) == -1) {
+            ui->comboModel->addItem(Data::missions[i].rocketModel);
         }
     }
 }
@@ -62,5 +73,8 @@ void MissionSelection::jump()
         QMessageBox::warning(this, "温馨提示", "请选择一个任务");
         return;
     }
-    emit selected(ui->tableMission->currentRow());
+
+    int currentRow = ui->tableMission->currentRow();
+    Data::currentMissionId = ui->tableMission->item(currentRow, 0)->text().toInt();
+    emit selected(currentRow);
 }

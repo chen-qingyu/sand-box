@@ -3,34 +3,36 @@
 #include <QSqlDatabase>
 #include <QSqlQuery>
 
-Mission::Mission(const QString &brief,
+Mission::Mission(int id,
+                 const QString &brief,
                  const QString &code,
                  const QString &mark,
-                 const QString &rocket_model,
+                 const QString &rocketModel,
                  const QString &coordinate,
                  const QString &method,
-                 const QString &launch_point,
-                 double launch_azimuth,
-                 double launch_longitude,
-                 double launch_latitude,
-                 double launch_altitude,
-                 QDateTime launch_time,
-                 const QList<std::tuple<QString, double>> &unique_point,
-                 const QList<std::tuple<QString, QString, double, double>> &task_segment)
-    : brief(brief)
+                 const QString &launchPoint,
+                 double launchAzimuth,
+                 double launchLongitude,
+                 double launchLatitude,
+                 double launchAltitude,
+                 QDateTime launchTime,
+                 const QList<std::tuple<QString, double>> &uniquePoint,
+                 const QList<std::tuple<QString, QString, double, double>> &taskSegment)
+    : id(id)
+    , brief(brief)
     , code(code)
     , mark(mark)
-    , rocket_model(rocket_model)
+    , rocketModel(rocketModel)
     , coordinate(coordinate)
     , method(method)
-    , launch_point(launch_point)
-    , launch_azimuth(launch_azimuth)
-    , launch_longitude(launch_longitude)
-    , launch_latitude(launch_latitude)
-    , launch_altitude(launch_altitude)
-    , launch_time(launch_time)
-    , unique_point(unique_point)
-    , task_segment(task_segment)
+    , launchPoint(launchPoint)
+    , launchAzimuth(launchAzimuth)
+    , launchLongitude(launchLongitude)
+    , launchLatitude(launchLatitude)
+    , launchAltitude(launchAltitude)
+    , launchTime(launchTime)
+    , uniquePoint(uniquePoint)
+    , taskSegment(taskSegment)
 {}
 
 Station::Station(const QString &name, double longitude, double latitude)
@@ -39,13 +41,17 @@ Station::Station(const QString &name, double longitude, double latitude)
     , latitude(latitude)
 {}
 
-EquipmentData::EquipmentData(double T, double A, double E, double AGC, double SNR)
-    : T(T)
+EquipmentData::EquipmentData(
+    QString equipmentName, double T, double A, double E, double AGC, double SNR)
+    : equipmentName(equipmentName)
+    , T(T)
     , A(A)
     , E(E)
     , AGC(AGC)
     , SNR(SNR)
 {}
+
+int Data::currentMissionId;
 
 const QList<Mission> Data::missions = {};
 const QList<Station> Data::stations = {};

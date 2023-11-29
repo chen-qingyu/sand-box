@@ -19,7 +19,7 @@ public:
 
     static void loadMissions();
     static void loadStations();
-    static void loadEquipmentData();
+    static void loadEquipmentData(int missionId);
 
 private:
     static QSqlDatabase db;

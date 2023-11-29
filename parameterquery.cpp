@@ -43,7 +43,7 @@ void ParameterQuery::display(int idxThis) const
     showTable(ui->tableThis, idxThis);
 
     for (int i = 0; i < Data::missions.size(); ++i) {
-        if ((i != idxThis) && (Data::missions[i].rocket_model == Data::missions[idxThis].rocket_model) && (ui->comboThat->findText(Data::missions[i].code) == -1)) {
+        if ((i != idxThis) && (Data::missions[i].rocketModel == Data::missions[idxThis].rocketModel) && (ui->comboThat->findText(Data::missions[i].code) == -1)) {
             ui->comboThat->addItem(Data::missions[i].code, i);
         }
     }
@@ -58,23 +58,23 @@ void ParameterQuery::showTable(QTableWidget *table, int index) const
     Tool::setTableHeaders(table, {"参数值"});
     Tool::appendTableRow(table, {Data::missions[index].brief});
     Tool::appendTableRow(table, {Data::missions[index].mark});
-    Tool::appendTableRow(table, {Data::missions[index].rocket_model});
+    Tool::appendTableRow(table, {Data::missions[index].rocketModel});
     Tool::appendTableRow(table, {Data::missions[index].coordinate});
     Tool::appendTableRow(table, {Data::missions[index].method});
     Tool::appendTableRow(table,
                          {QString("%1 (经度：%2, 纬度：%3, 高程：%4)")
-                              .arg(Data::missions[index].launch_point)
-                              .arg(Data::missions[index].launch_longitude)
-                              .arg(Data::missions[index].launch_latitude)
-                              .arg(Data::missions[index].launch_altitude)});
-    Tool::appendTableRow(table, {QString::number(Data::missions[index].launch_azimuth)});
-    Tool::appendTableRow(table, {Data::missions[index].launch_time.toString(Tool::DATETIME_FORMAT)});
+                              .arg(Data::missions[index].launchPoint)
+                              .arg(Data::missions[index].launchLongitude)
+                              .arg(Data::missions[index].launchLatitude)
+                              .arg(Data::missions[index].launchAltitude)});
+    Tool::appendTableRow(table, {QString::number(Data::missions[index].launchAzimuth)});
+    Tool::appendTableRow(table, {Data::missions[index].launchTime.toString(Tool::DATETIME_FORMAT)});
 
     // 特征点
     QTableWidget *tableUniquePoint = new QTableWidget;
     Tool::setTableHeaders(tableUniquePoint, {"参数名称", "装订值"});
     tableUniquePoint->verticalHeader()->hide();
-    for (const auto &t : Data::missions[index].unique_point) {
+    for (const auto &t : Data::missions[index].uniquePoint) {
         Tool::appendTableRow(tableUniquePoint, {std::get<0>(t), QString::number(std::get<1>(t))});
     }
     int row = table->rowCount();
@@ -86,7 +86,7 @@ void ParameterQuery::showTable(QTableWidget *table, int index) const
     QTableWidget *tableTaskSegment = new QTableWidget;
     Tool::setTableHeaders(tableTaskSegment, {"站点", "设备", "开始时间", "结束时间"});
     tableTaskSegment->verticalHeader()->hide();
-    for (const auto &t : Data::missions[index].task_segment) {
+    for (const auto &t : Data::missions[index].taskSegment) {
         Tool::appendTableRow(tableTaskSegment, {std::get<0>(t), std::get<1>(t), QString::number(std::get<2>(t)), QString::number(std::get<3>(t))});
     }
     row = table->rowCount();

@@ -5,7 +5,6 @@
 #include <QPushButton>
 #include <QTimer>
 
-#include "data.h"
 #include "tool.h"
 
 #include "dataquery.h"
@@ -29,20 +28,20 @@ MainWindow::MainWindow(QWidget *parent)
     // this->showFullScreen();
 
     timer_->start(1000);
-    connect(timer_, &QTimer::timeout, this, [&]() { ui->labelDatetime->setText(QDateTime::currentDateTime().toString(Tool::DATETIME_FORMAT)); });
-
-    Data::loadData();
+    connect(timer_, &QTimer::timeout, this, [&]() {
+        ui->labelDatetime->setText(QDateTime::currentDateTime().toString(Tool::DATETIME_FORMAT));
+    });
 
     QList<QPair<QWidget *, QPushButton *>> scenes = {
-        { new MissionSelection(), ui->btn_1 },
-        { new ParameterQuery(), ui->btn_2 },
-        { new DataQuery(), ui->btn_3 },
-        { new RiskAnalysis(), ui->btn_4 },
-        { new VoltagePrediction(), ui->btn_5 },
-        { new StationInformation(), ui->btn_6 },
-        { new MissionSimulation(), ui->btn_7 },
-        { new PredictiveEvaluation(), ui->btn_8 },
-        { new SatelliteTrack(), ui->btn_9 },
+        {new MissionSelection(), ui->btn_1},
+        {new ParameterQuery(), ui->btn_2},
+        {new DataQuery(), ui->btn_3},
+        {new RiskAnalysis(), ui->btn_4},
+        {new VoltagePrediction(), ui->btn_5},
+        {new StationInformation(), ui->btn_6},
+        {new MissionSimulation(), ui->btn_7},
+        {new PredictiveEvaluation(), ui->btn_8},
+        {new SatelliteTrack(), ui->btn_9},
     };
 
     for (int i = 0; i < scenes.size(); ++i) {

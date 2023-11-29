@@ -42,7 +42,7 @@ Station::Station(const QString &name, double longitude, double latitude)
 const QList<Mission> Data::missions = {};
 const QList<Station> Data::stations = {};
 
-void Data::loadData()
+void Data::loadMissions()
 {
 #ifdef QT_NO_DEBUG
     QSqlDatabase db = QSqlDatabase::addDatabase("QPSQL"); // PostgreSQL 16.1
@@ -62,8 +62,7 @@ void Data::loadData()
         return;
     }
 
-    QSqlQuery query;
-    query.exec("SELECT * FROM missions ORDER BY launch_time DESC;");
+    QSqlQuery query("SELECT * FROM missions ORDER BY launch_time DESC;");
 
     while (query.next()) {
         int missionId = query.value("id").toInt();
@@ -90,7 +89,7 @@ void Data::loadData()
                                  "  FROM task_segment,"
                                  "       stations,"
                                  "       equipments"
-                                 " WHERE mission_id == :id AND "
+                                 " WHERE task_segment.mission_id == :id AND "
                                  "       stations.id == task_segment.station_id AND "
                                  "       equipments.id == task_segment.equipment_id"
                                  " ORDER BY start_time;");
@@ -122,8 +121,11 @@ void Data::loadData()
                             uniquePoint,
                             taskSegment));
     }
+}
 
-    query.exec("SELECT * FROM stations;");
+void Data::loadStations()
+{
+    QSqlQuery query("SELECT * FROM stations;");
 
     while (query.next()) {
         const_cast<QList<Station> &>(Data::stations)

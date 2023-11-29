@@ -13,6 +13,8 @@ MissionSelection::MissionSelection(QWidget *parent)
 {
     ui->setupUi(this);
 
+    Data::loadMissions();
+
     connect(ui->btnSelect, &QPushButton::clicked, this, &MissionSelection::jump);
     connect(ui->lineSearch, &QLineEdit::textChanged, this, &MissionSelection::search);
     connect(ui->comboModel, &QComboBox::currentTextChanged, this, &MissionSelection::search);

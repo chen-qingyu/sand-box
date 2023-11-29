@@ -10,8 +10,6 @@ void Tool::setTableHeaders(QTableWidget *table, const QStringList &horizontalLab
     table->setHorizontalHeaderLabels(horizontalLabels);
     table->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
 
-    table->verticalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
-
     table->setEditTriggers(QAbstractItemView::NoEditTriggers);
 }
 

@@ -11,8 +11,7 @@ class MissionSelection : public QWidget
 {
     Q_OBJECT
 
-    enum { // Columns for Mission Selection Page Fields
-        // COL_BRIEF,
+    enum {
         COL_CODE = 0,
         COL_MARK,
         COL_ROCKET_MODEL,
@@ -20,10 +19,7 @@ class MissionSelection : public QWidget
         COL_METHOD,
         COL_LAUNCH_POINT,
         COL_LAUNCH_AZIMUTH,
-        // COL_LAUNCH_LONGITUDE,
-        // COL_LAUNCH_LATITUDE,
-        // COL_LAUNCH_ALTITUDE,
-        COL_LAUNCH_TIME = 7,
+        COL_LAUNCH_TIME,
     };
 
 public:

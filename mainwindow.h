@@ -3,6 +3,7 @@
 
 #include <QMainWindow>
 
+#include <QButtonGroup>
 #include <QTimer>
 
 QT_BEGIN_NAMESPACE
@@ -20,6 +21,7 @@ public:
 private:
     Ui::MainWindow *ui;
 
+    QButtonGroup *btns_;
     QTimer *timer_;
 };
 

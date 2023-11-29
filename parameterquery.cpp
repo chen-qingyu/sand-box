@@ -15,19 +15,15 @@ ParameterQuery::ParameterQuery(QWidget *parent)
     connect(ui->comboThat, &QComboBox::currentTextChanged, this, [&]() {
         showTable(ui->tableThat, ui->comboThat->currentData().toInt());
         // 基本信息
-        showCompare(ui->tableThis, ui->tableThat, ui->tableThat->rowCount() - 2, 1);
+        showCompare(ui->tableThis, ui->tableThat, ui->tableThat->rowCount() - 2);
         // 特征点
         showCompare(static_cast<QTableWidget *>(ui->tableThis->cellWidget(ui->tableThis->rowCount() - 2, 0)),
-                    static_cast<QTableWidget *>(ui->tableThat->cellWidget(ui->tableThat->rowCount() - 2, 0)),
-                    std::min(static_cast<QTableWidget *>(ui->tableThis->cellWidget(ui->tableThis->rowCount() - 2, 0))->rowCount(),
-                             static_cast<QTableWidget *>(ui->tableThat->cellWidget(ui->tableThat->rowCount() - 2, 0))->rowCount()),
-                    2);
+            static_cast<QTableWidget *>(ui->tableThat->cellWidget(ui->tableThat->rowCount() - 2, 0)),
+            static_cast<QTableWidget *>(ui->tableThat->cellWidget(ui->tableThat->rowCount() - 2, 0))->rowCount());
         // 任务段
         showCompare(static_cast<QTableWidget *>(ui->tableThis->cellWidget(ui->tableThis->rowCount() - 1, 0)),
-                    static_cast<QTableWidget *>(ui->tableThat->cellWidget(ui->tableThat->rowCount() - 1, 0)),
-                    std::min(static_cast<QTableWidget *>(ui->tableThis->cellWidget(ui->tableThis->rowCount() - 1, 0))->rowCount(),
-                             static_cast<QTableWidget *>(ui->tableThat->cellWidget(ui->tableThat->rowCount() - 1, 0))->rowCount()),
-                    4);
+            static_cast<QTableWidget *>(ui->tableThat->cellWidget(ui->tableThat->rowCount() - 1, 0)),
+            static_cast<QTableWidget *>(ui->tableThat->cellWidget(ui->tableThat->rowCount() - 1, 0))->rowCount());
     });
 }
 
@@ -78,12 +74,13 @@ void ParameterQuery::showTable(QTableWidget *table, int index) const
     QTableWidget *tableUniquePoint = new QTableWidget;
     Tool::setTableHeaders(tableUniquePoint, {"参数名称", "装订值"});
     tableUniquePoint->verticalHeader()->hide();
-    for (auto &t : Data::missions[index].unique_point) {
+    for (const auto &t : Data::missions[index].unique_point) {
         Tool::appendTableRow(tableUniquePoint, {std::get<0>(t), QString::number(std::get<1>(t))});
     }
     int row = table->rowCount();
     table->insertRow(row);
     table->setCellWidget(row, 0, tableUniquePoint);
+    table->verticalHeader()->setSectionResizeMode(row, QHeaderView::ResizeToContents);
 
     // 任务段
     QTableWidget *tableTaskSegment = new QTableWidget;
@@ -95,24 +92,37 @@ void ParameterQuery::showTable(QTableWidget *table, int index) const
     row = table->rowCount();
     table->insertRow(row);
     table->setCellWidget(row, 0, tableTaskSegment);
+    table->verticalHeader()->setSectionResizeMode(row, QHeaderView::ResizeToContents);
 
     table->setVerticalHeaderLabels({"任务简介", "任务标志", "火箭型号", "坐标系", "通信方式", "发射点参数", "发射方位角", "发射时间", "特征点", "任务段"});
 }
 
-void ParameterQuery::showCompare(QTableWidget *thisTable, QTableWidget *thatTable, int rowCnt, int colCnt) const
+void ParameterQuery::showCompare(QTableWidget *thisTable, QTableWidget *thatTable, int rowCnt) const
 {
-    for (int r = 0; r < rowCnt; ++r) {
+    int colCnt = thatTable->columnCount();
+
+    for (int row = 0; row < rowCnt; ++row) {
+
+        if (row == thisTable->rowCount()) {
+            for (int r = row; r < rowCnt; ++r) {
+                for (int c = 0; c < colCnt; ++c) {
+                    thatTable->item(r, c)->setForeground(QColor(Qt::red));
+                }
+            }
+            break;
+        }
+
         QString thisInfo;
-        for (int c = 0; c < colCnt; ++c) {
-            thisInfo += thisTable->item(r, c)->text();
+        for (int col = 0; col < colCnt; ++col) {
+            thisInfo += thisTable->item(row, col)->text();
         }
         QString thatInfo;
-        for (int c = 0; c < colCnt; ++c) {
-            thatInfo += thatTable->item(r, c)->text();
+        for (int col = 0; col < colCnt; ++col) {
+            thatInfo += thatTable->item(row, col)->text();
         }
         if (thisInfo != thatInfo) {
-            for (int c = 0; c < colCnt; ++c) {
-                thatTable->item(r, c)->setForeground(QColor(Qt::red));
+            for (int col = 0; col < colCnt; ++col) {
+                thatTable->item(row, col)->setForeground(QColor(Qt::red));
             }
         }
     }

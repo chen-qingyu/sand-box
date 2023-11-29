@@ -6,7 +6,7 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>955</width>
+    <width>1086</width>
     <height>600</height>
    </rect>
   </property>
@@ -52,6 +52,9 @@
           <property name="text">
            <string>任务选择</string>
           </property>
+          <property name="checkable">
+           <bool>true</bool>
+          </property>
          </widget>
         </item>
         <item>
@@ -66,12 +69,18 @@
           <property name="text">
            <string>参数查询</string>
           </property>
+          <property name="checkable">
+           <bool>true</bool>
+          </property>
          </widget>
         </item>
         <item>
          <widget class="QPushButton" name="btn_3">
           <property name="text">
            <string>数据查询</string>
+          </property>
+          <property name="checkable">
+           <bool>true</bool>
           </property>
          </widget>
         </item>
@@ -80,12 +89,18 @@
           <property name="text">
            <string>风险分析</string>
           </property>
+          <property name="checkable">
+           <bool>true</bool>
+          </property>
          </widget>
         </item>
         <item>
          <widget class="QPushButton" name="btn_5">
           <property name="text">
            <string>电平预测</string>
+          </property>
+          <property name="checkable">
+           <bool>true</bool>
           </property>
          </widget>
         </item>
@@ -94,12 +109,18 @@
           <property name="text">
            <string>测控站点</string>
           </property>
+          <property name="checkable">
+           <bool>true</bool>
+          </property>
          </widget>
         </item>
         <item>
          <widget class="QPushButton" name="btn_7">
           <property name="text">
            <string>任务推演</string>
+          </property>
+          <property name="checkable">
+           <bool>true</bool>
           </property>
          </widget>
         </item>
@@ -108,12 +129,18 @@
           <property name="text">
            <string>预测评估</string>
           </property>
+          <property name="checkable">
+           <bool>true</bool>
+          </property>
          </widget>
         </item>
         <item>
          <widget class="QPushButton" name="btn_9">
           <property name="text">
            <string>卫星推演</string>
+          </property>
+          <property name="checkable">
+           <bool>true</bool>
           </property>
          </widget>
         </item>
@@ -156,8 +183,8 @@
     <rect>
      <x>0</x>
      <y>0</y>
-     <width>955</width>
-     <height>22</height>
+     <width>1086</width>
+     <height>20</height>
     </rect>
    </property>
   </widget>

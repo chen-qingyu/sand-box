@@ -48,13 +48,22 @@ struct Station
     explicit Station(const QString& name, double longitude, double latitude);
 };
 
+struct EquipmentData
+{
+    double T;   // 相对时间
+    double A;   // 方位角
+    double E;   // 俯仰角
+    double AGC; // 电平
+    double SNR; // 信噪比
+
+    explicit EquipmentData(double T, double A, double E, double AGC, double SNR);
+};
+
 struct Data
 {
     const static QList<Mission> missions;
     const static QList<Station> stations;
-
-    static void loadMissions();
-    static void loadStations();
+    const static QList<EquipmentData> equipmentData;
 };
 
 #endif // DATA_H

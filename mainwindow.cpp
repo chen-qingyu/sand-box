@@ -32,6 +32,8 @@ MainWindow::MainWindow(QWidget *parent)
         ui->labelDatetime->setText(QDateTime::currentDateTime().toString(Tool::DATETIME_FORMAT));
     });
 
+    Tool::openDatabase();
+
     QList<QPair<QWidget *, QPushButton *>> scenes = {
         {new MissionSelection(), ui->btn_1},
         {new ParameterQuery(), ui->btn_2},
@@ -58,5 +60,7 @@ MainWindow::MainWindow(QWidget *parent)
 
 MainWindow::~MainWindow()
 {
+    Tool::closeDatabase();
+
     delete ui;
 }

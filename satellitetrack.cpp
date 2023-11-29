@@ -17,7 +17,7 @@ SatelliteTrack::SatelliteTrack(QWidget *parent)
 {
     ui->setupUi(this);
 
-    Data::loadStations();
+    Tool::loadStations();
     for (int i = 0; i < Data::stations.size(); ++i) {
         ui->comboStation->addItem(Data::stations[i].name, i);
     }

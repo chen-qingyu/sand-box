@@ -49,8 +49,10 @@ MainWindow::MainWindow(QWidget *parent)
     for (int i = 0; i < scenes.size(); ++i) {
         ui->display->addWidget(scenes[i].first);
         btns_->addButton(scenes[i].second, i);
-        connect(btns_, &QButtonGroup::idClicked, this, [&](int id) { ui->display->setCurrentIndex(id); });
     }
+    connect(btns_, &QButtonGroup::idClicked, this, [&](int id) {
+        ui->display->setCurrentIndex(id);
+    });
 
     connect(static_cast<MissionSelection *>(scenes[0].first), &MissionSelection::selected, ui->btn_2, &QPushButton::click);
     connect(static_cast<MissionSelection *>(scenes[0].first), &MissionSelection::selected, static_cast<ParameterQuery *>(scenes[1].first), &ParameterQuery::display);

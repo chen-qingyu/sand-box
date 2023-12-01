@@ -4,9 +4,11 @@
 #include "data.h"
 #include "tool.h"
 
-DataQuery::DataQuery(QWidget *parent) :
-    QWidget(parent),
-    ui(new Ui::DataQuery)
+#include <QtCharts>
+
+DataQuery::DataQuery(QWidget* parent)
+    : QWidget(parent)
+    , ui(new Ui::DataQuery)
 {
     ui->setupUi(this);
 
@@ -21,6 +23,4 @@ DataQuery::~DataQuery()
 void DataQuery::showEquipmentData()
 {
     Tool::loadEquipmentData(Data::currentMissionId);
-
-    qDebug() << Data::equipmentData[0].equipmentName;
 }

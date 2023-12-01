@@ -54,14 +54,20 @@ struct Station
 struct EquipmentData
 {
     QString equipmentName; // 设备名称
+    QString stationName;   // 站点名称
     double T;              // 相对时间
     double A;              // 方位角
     double E;              // 俯仰角
     double AGC;            // 电平
     double SNR;            // 信噪比
 
-    explicit EquipmentData(
-        QString equipmentName, double T, double A, double E, double AGC, double SNR);
+    explicit EquipmentData(const QString& equipmentName,
+                           const QString& stationName,
+                           double T,
+                           double A,
+                           double E,
+                           double AGC,
+                           double SNR);
 };
 
 struct Data

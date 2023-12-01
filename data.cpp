@@ -41,9 +41,15 @@ Station::Station(const QString &name, double longitude, double latitude)
     , latitude(latitude)
 {}
 
-EquipmentData::EquipmentData(
-    QString equipmentName, double T, double A, double E, double AGC, double SNR)
+EquipmentData::EquipmentData(const QString &equipmentName,
+                             const QString &stationName,
+                             double T,
+                             double A,
+                             double E,
+                             double AGC,
+                             double SNR)
     : equipmentName(equipmentName)
+    , stationName(stationName)
     , T(T)
     , A(A)
     , E(E)

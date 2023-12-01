@@ -134,18 +134,30 @@ void Tool::loadEquipmentData(int missionId)
     const_cast<QList<EquipmentData> &>(Data::equipmentData).clear();
 
     QSqlQuery queryEquipmentData;
-    queryEquipmentData.prepare("SELECT *"
+    queryEquipmentData.prepare("SELECT equipments.name AS equipment_name,"
+                               "       stations.name AS station_name,"
+                               "       T,"
+                               "       A,"
+                               "       E,"
+                               "       AGC,"
+                               "       SNR"
                                "  FROM equipment_data,"
-                               "       equipments"
+                               "       equipments,"
+                               "       task_segment,"
+                               "       stations"
                                " WHERE equipment_data.mission_id == :id AND "
-                               "       equipment_data.equipment_id == equipments.id"
+                               "       equipment_data.mission_id == task_segment.mission_id AND "
+                               "       equipment_data.equipment_id == equipments.id AND "
+                               "       task_segment.station_id == stations.id AND "
+                               "       equipments.id == task_segment.equipment_id"
                                " ORDER BY equipment_data.equipment_id;");
     queryEquipmentData.bindValue(":id", missionId);
     queryEquipmentData.exec();
 
     while (queryEquipmentData.next()) {
         const_cast<QList<EquipmentData> &>(Data::equipmentData)
-            .append(EquipmentData(queryEquipmentData.value("name").toString(),
+            .append(EquipmentData(queryEquipmentData.value("equipment_name").toString(),
+                                  queryEquipmentData.value("station_name").toString(),
                                   queryEquipmentData.value("T").toDouble(),
                                   queryEquipmentData.value("A").toDouble(),
                                   queryEquipmentData.value("E").toDouble(),

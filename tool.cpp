@@ -148,8 +148,8 @@ void Tool::loadEquipmentData(int missionId)
             .append(EquipmentData(queryEquipmentData.value("name").toString(),
                                   queryEquipmentData.value("T").toDouble(),
                                   queryEquipmentData.value("A").toDouble(),
+                                  queryEquipmentData.value("E").toDouble(),
                                   queryEquipmentData.value("AGC").toDouble(),
-                                  queryEquipmentData.value("SNR").toDouble(),
-                                  queryEquipmentData.value("E").toDouble()));
+                                  queryEquipmentData.value("SNR").toDouble()));
     }
 }

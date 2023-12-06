@@ -24,7 +24,7 @@ SatelliteTrack::SatelliteTrack(QWidget *parent)
 
     Py_Initialize();
     PyRun_SimpleString("import skyfield.api as sf");
-    PyRun_SimpleString("satellites = sf.load.tle_file('../tle.txt')");
+    PyRun_SimpleString("satellites = sf.load.tle_file('../res/tle.txt')");
     PyRun_SimpleString("by_name = {sat.name: sat for sat in satellites}");
     PyRun_SimpleString("with open('./sat_name.txt', 'w') as f: f.write(', '.join([sat.name for sat in satellites]))");
 

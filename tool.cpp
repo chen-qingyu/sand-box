@@ -39,7 +39,7 @@ void Tool::openDatabase()
     db.setPassword("1234,abcd");
 #else
     db = QSqlDatabase::addDatabase("QSQLITE"); // SQLite 3.36.0
-    db.setDatabaseName("../TestSandBox.db");
+    db.setDatabaseName("../res/TestSandBox.db");
 #endif
     if (db.open()) {
         qInfo() << "INFO: Opened database.";

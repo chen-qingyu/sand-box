@@ -12,7 +12,8 @@ class MissionSelection : public QWidget
     Q_OBJECT
 
     enum {
-        COL_CODE = 0,
+        COL_ID = 0, // hidden
+        COL_CODE,
         COL_MARK,
         COL_ROCKET_MODEL,
         COL_COORDINATE,

@@ -2,6 +2,7 @@
 #include "ui_mainwindow.h"
 
 #include <QDateTime>
+#include <QFile>
 #include <QPushButton>
 #include <QTimer>
 
@@ -26,6 +27,11 @@ MainWindow::MainWindow(QWidget *parent)
     ui->setupUi(this);
 
     // this->showFullScreen();
+
+    QFile qss("../style.qss");
+    qss.open(QIODevice::ReadOnly);
+    this->setStyleSheet(qss.readAll());
+    qss.close();
 
     timer_->start(1000);
     connect(timer_, &QTimer::timeout, this, [&]() {

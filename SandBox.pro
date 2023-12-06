@@ -50,3 +50,6 @@ DESTDIR = $$PWD/bin
 INCLUDEPATH += $$PYTHON_PATH/include
 LIBS += $$PYTHON_PATH/libs/python312.lib # for release mode
 LIBS += $$PYTHON_PATH/libs/python312_d.lib # for debug mode
+
+DISTFILES += \
+    style.qss

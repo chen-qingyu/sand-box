@@ -26,7 +26,7 @@ MainWindow::MainWindow(QWidget *parent)
 {
     ui->setupUi(this);
 
-    // this->showFullScreen();
+    this->showFullScreen();
 
     QFile qss("../style.qss");
     qss.open(QIODevice::ReadOnly);

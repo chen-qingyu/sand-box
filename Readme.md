@@ -8,7 +8,7 @@ Windows 10 / 11
 
 ### 1.2 Qt
 
-Qt 6.5.x (C++ 17)
+Qt 6.5 (C++ 17)
 
 ### 1.3 OSG
 
@@ -20,6 +20,6 @@ Python 3.12 (pip install skyfield)
 
 ### 1.5 SQL
 
-Debug mode: SQLite 3.36.0
+Debug mode: SQLite 3.36
 
-Release mode: PostgreSQL 16.1
+Release mode: PostgreSQL 16

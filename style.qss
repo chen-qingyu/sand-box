@@ -2,9 +2,9 @@
 QMainWindow {
     background-color:rgb(82, 82, 82);
 }
-QTextEdit {
+QTextEdit, QPlainTextEdit, QTableWidget {
     background-color:rgb(42, 42, 42);
-    color: rgb(0, 255, 0);
+    color: rgb(255, 255, 255);
 }
 QPushButton{
     border-style: outset;

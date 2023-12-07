@@ -53,4 +53,4 @@ LIBS += $$PYTHON_PATH/libs/python312_d.lib # for debug mode
 
 DISTFILES += \
     Readme.md \
-    res/style.qss
+    res/style.css

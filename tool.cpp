@@ -30,17 +30,8 @@ void Tool::appendTableRow(QTableWidget *table, const QStringList &items)
 
 void Tool::openDatabase()
 {
-#ifdef QT_NO_DEBUG
-    db = QSqlDatabase::addDatabase("QPSQL"); // PostgreSQL 16
-    db.setHostName("127.0.0.1");
-    db.setDatabaseName("SandBox");
-    db.setPort(5432);
-    db.setUserName("postgres");
-    db.setPassword("1234,abcd");
-#else
     db = QSqlDatabase::addDatabase("QSQLITE"); // SQLite 3.36
-    db.setDatabaseName("../res/TestSandBox.db");
-#endif
+    db.setDatabaseName("../res/data.db");
     if (db.open()) {
         qInfo() << "INFO: Opened database.";
     } else {

@@ -3,7 +3,7 @@ QMainWindow {
 }
 
 QGroupBox {
-  color: rgb(255, 255, 255);
+  color: white;
 }
 
 QHeaderView,
@@ -11,23 +11,19 @@ QHeaderView::section,
 QTableCornerButton::section,
 QScrollBar {
   background-color: rgb(42, 42, 42);
-  color: rgb(255, 255, 255);
-}
-
-QHeaderView::section:checked {
-  background-color: rgb(255, 255, 255);
-  color: rgb(42, 42, 42);
+  color: white;
 }
 
 QTableView {
   gridline-color: rgb(82, 82, 82);
+  selection-background-color: rgb(82, 82, 82);
 }
 
 QTextEdit,
 QPlainTextEdit,
 QTableWidget {
   background-color: rgb(42, 42, 42);
-  color: rgb(255, 255, 255);
+  color: white;
 }
 
 QPushButton {
@@ -122,7 +118,8 @@ QPushButton:hover {
   );
 }
 
-QPushButton:pressed {
+QPushButton:pressed,
+QPushButton:open {
   border-style: outset;
   border-width: 2px;
   border-top-color: qlineargradient(
@@ -214,7 +211,8 @@ QPushButton:disabled {
   );
 }
 
-QLineEdit {
+QLineEdit,
+QComboBox {
   border-width: 1px;
   border-radius: 4px;
   border-color: rgb(58, 58, 58);

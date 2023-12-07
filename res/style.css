@@ -2,6 +2,27 @@ QMainWindow {
   background-color: rgb(82, 82, 82);
 }
 
+QGroupBox {
+  color: rgb(255, 255, 255);
+}
+
+QHeaderView,
+QHeaderView::section,
+QTableCornerButton::section,
+QScrollBar {
+  background-color: rgb(42, 42, 42);
+  color: rgb(255, 255, 255);
+}
+
+QHeaderView::section:checked {
+  background-color: rgb(255, 255, 255);
+  color: rgb(42, 42, 42);
+}
+
+QTableView {
+  gridline-color: rgb(82, 82, 82);
+}
+
 QTextEdit,
 QPlainTextEdit,
 QTableWidget {

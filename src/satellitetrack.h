@@ -4,7 +4,8 @@
 #include <QTimer>
 #include <QWidget>
 
-namespace Ui {
+namespace Ui
+{
 class SatelliteTrack;
 }
 
@@ -13,13 +14,13 @@ class SatelliteTrack : public QWidget
     Q_OBJECT
 
 public:
-    explicit SatelliteTrack(QWidget *parent = nullptr);
+    explicit SatelliteTrack(QWidget* parent = nullptr);
     ~SatelliteTrack();
 
 private:
-    Ui::SatelliteTrack *ui;
+    Ui::SatelliteTrack* ui;
 
-    QTimer *timer_;
+    QTimer* timer_;
 
 private slots:
     void displayPosition();

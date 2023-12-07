@@ -3,7 +3,8 @@
 
 #include <QWidget>
 
-namespace Ui {
+namespace Ui
+{
 class RiskAnalysis;
 }
 
@@ -12,11 +13,11 @@ class RiskAnalysis : public QWidget
     Q_OBJECT
 
 public:
-    explicit RiskAnalysis(QWidget *parent = nullptr);
+    explicit RiskAnalysis(QWidget* parent = nullptr);
     ~RiskAnalysis();
 
 private:
-    Ui::RiskAnalysis *ui;
+    Ui::RiskAnalysis* ui;
 };
 
 #endif // RISKANALYSIS_H

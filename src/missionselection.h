@@ -3,7 +3,8 @@
 
 #include <QWidget>
 
-namespace Ui {
+namespace Ui
+{
 class MissionSelection;
 }
 
@@ -11,7 +12,8 @@ class MissionSelection : public QWidget
 {
     Q_OBJECT
 
-    enum {
+    enum
+    {
         COL_ID = 0, // hidden
         COL_CODE,
         COL_MARK,
@@ -24,7 +26,7 @@ class MissionSelection : public QWidget
     };
 
 public:
-    explicit MissionSelection(QWidget *parent = nullptr);
+    explicit MissionSelection(QWidget* parent = nullptr);
     ~MissionSelection();
 
 public slots:
@@ -35,7 +37,7 @@ signals:
     void selected(int row);
 
 private:
-    Ui::MissionSelection *ui;
+    Ui::MissionSelection* ui;
 };
 
 #endif // MISSIONSELECTION_H

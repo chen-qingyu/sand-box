@@ -3,7 +3,8 @@
 
 #include <QWidget>
 
-namespace Ui {
+namespace Ui
+{
 class VoltagePrediction;
 }
 
@@ -12,11 +13,11 @@ class VoltagePrediction : public QWidget
     Q_OBJECT
 
 public:
-    explicit VoltagePrediction(QWidget *parent = nullptr);
+    explicit VoltagePrediction(QWidget* parent = nullptr);
     ~VoltagePrediction();
 
 private:
-    Ui::VoltagePrediction *ui;
+    Ui::VoltagePrediction* ui;
 };
 
 #endif // VOLTAGEPREDICTION_H

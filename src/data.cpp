@@ -4,20 +4,20 @@
 #include <QSqlQuery>
 
 Mission::Mission(int id,
-                 const QString &brief,
-                 const QString &code,
-                 const QString &mark,
-                 const QString &rocketModel,
-                 const QString &coordinate,
-                 const QString &method,
-                 const QString &launchPoint,
+                 const QString& brief,
+                 const QString& code,
+                 const QString& mark,
+                 const QString& rocketModel,
+                 const QString& coordinate,
+                 const QString& method,
+                 const QString& launchPoint,
                  double launchAzimuth,
                  double launchLongitude,
                  double launchLatitude,
                  double launchAltitude,
                  QDateTime launchTime,
-                 const QList<std::tuple<QString, double>> &uniquePoint,
-                 const QList<std::tuple<QString, QString, double, double>> &taskSegment)
+                 const QList<std::tuple<QString, double>>& uniquePoint,
+                 const QList<std::tuple<QString, QString, double, double>>& taskSegment)
     : id(id)
     , brief(brief)
     , code(code)
@@ -33,16 +33,18 @@ Mission::Mission(int id,
     , launchTime(launchTime)
     , uniquePoint(uniquePoint)
     , taskSegment(taskSegment)
-{}
+{
+}
 
-Station::Station(const QString &name, double longitude, double latitude)
+Station::Station(const QString& name, double longitude, double latitude)
     : name(name)
     , longitude(longitude)
     , latitude(latitude)
-{}
+{
+}
 
-EquipmentData::EquipmentData(const QString &equipmentName,
-                             const QString &stationName,
+EquipmentData::EquipmentData(const QString& equipmentName,
+                             const QString& stationName,
                              double T,
                              double A,
                              double E,
@@ -55,7 +57,8 @@ EquipmentData::EquipmentData(const QString &equipmentName,
     , E(E)
     , AGC(AGC)
     , SNR(SNR)
-{}
+{
+}
 
 int Data::currentMissionId;
 

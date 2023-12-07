@@ -4,7 +4,8 @@
 #include <QTableWidget>
 #include <QWidget>
 
-namespace Ui {
+namespace Ui
+{
 class ParameterQuery;
 }
 
@@ -13,17 +14,17 @@ class ParameterQuery : public QWidget
     Q_OBJECT
 
 public:
-    explicit ParameterQuery(QWidget *parent = nullptr);
+    explicit ParameterQuery(QWidget* parent = nullptr);
     ~ParameterQuery();
 
 public slots:
     void display(int row) const;
 
 private:
-    Ui::ParameterQuery *ui;
+    Ui::ParameterQuery* ui;
 
-    void showTable(QTableWidget *table, int index) const;
-    void showCompare(QTableWidget *thisTable, QTableWidget *thatTable, int rowCnt) const;
+    void showTable(QTableWidget* table, int index) const;
+    void showCompare(QTableWidget* thisTable, QTableWidget* thatTable, int rowCnt) const;
 };
 
 #endif // PARAMETERQUERY_H

@@ -18,7 +18,7 @@
 #include "stationinformation.h"
 #include "voltageprediction.h"
 
-MainWindow::MainWindow(QWidget *parent)
+MainWindow::MainWindow(QWidget* parent)
     : QMainWindow(parent)
     , ui(new Ui::MainWindow)
     , btns_(new QButtonGroup(this))
@@ -34,13 +34,12 @@ MainWindow::MainWindow(QWidget *parent)
     qss.close();
 
     timer_->start(1000);
-    connect(timer_, &QTimer::timeout, this, [&]() {
-        ui->labelDatetime->setText(QDateTime::currentDateTime().toString(Tool::DATETIME_FORMAT));
-    });
+    connect(timer_, &QTimer::timeout, this, [&]()
+            { ui->labelDatetime->setText(QDateTime::currentDateTime().toString(Tool::DATETIME_FORMAT)); });
 
     Tool::openDatabase();
 
-    QList<QPair<QWidget *, QPushButton *>> scenes = {
+    QList<QPair<QWidget*, QPushButton*>> scenes = {
         {new MissionSelection(), ui->btn_1},
         {new ParameterQuery(), ui->btn_2},
         {new DataQuery(), ui->btn_3},
@@ -52,16 +51,16 @@ MainWindow::MainWindow(QWidget *parent)
         {new SatelliteTrack(), ui->btn_9},
     };
 
-    for (int i = 0; i < scenes.size(); ++i) {
+    for (int i = 0; i < scenes.size(); ++i)
+    {
         ui->display->addWidget(scenes[i].first);
         btns_->addButton(scenes[i].second, i);
     }
-    connect(btns_, &QButtonGroup::idClicked, this, [&](int id) {
-        ui->display->setCurrentIndex(id);
-    });
+    connect(btns_, &QButtonGroup::idClicked, this, [&](int id)
+            { ui->display->setCurrentIndex(id); });
 
-    connect(static_cast<MissionSelection *>(scenes[0].first), &MissionSelection::selected, ui->btn_2, &QPushButton::click);
-    connect(static_cast<MissionSelection *>(scenes[0].first), &MissionSelection::selected, static_cast<ParameterQuery *>(scenes[1].first), &ParameterQuery::display);
+    connect(static_cast<MissionSelection*>(scenes[0].first), &MissionSelection::selected, ui->btn_2, &QPushButton::click);
+    connect(static_cast<MissionSelection*>(scenes[0].first), &MissionSelection::selected, static_cast<ParameterQuery*>(scenes[1].first), &ParameterQuery::display);
 
     ui->btn_1->click();
 }

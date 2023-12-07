@@ -7,7 +7,7 @@
 #include "data.h"
 #include "tool.h"
 
-MissionSelection::MissionSelection(QWidget *parent)
+MissionSelection::MissionSelection(QWidget* parent)
     : QWidget(parent)
     , ui(new Ui::MissionSelection)
 {
@@ -29,7 +29,8 @@ MissionSelection::MissionSelection(QWidget *parent)
                            "发射方位角",
                            "发射时间"});
     ui->tableMission->hideColumn(0);
-    for (const auto &mission : Data::missions) {
+    for (const auto& mission : Data::missions)
+    {
         Tool::appendTableRow(ui->tableMission,
                              {
                                  QString::number(mission.id),
@@ -44,8 +45,10 @@ MissionSelection::MissionSelection(QWidget *parent)
                              });
     }
 
-    for (int i = 0; i < Data::missions.size(); ++i) {
-        if (ui->comboModel->findText(Data::missions[i].rocketModel) == -1) {
+    for (int i = 0; i < Data::missions.size(); ++i)
+    {
+        if (ui->comboModel->findText(Data::missions[i].rocketModel) == -1)
+        {
             ui->comboModel->addItem(Data::missions[i].rocketModel);
         }
     }
@@ -60,16 +63,17 @@ void MissionSelection::search()
 {
     QString line = ui->lineSearch->text();
     QString combo = ui->comboModel->currentText();
-    for (int r = 0; r < ui->tableMission->rowCount(); ++r) {
+    for (int r = 0; r < ui->tableMission->rowCount(); ++r)
+    {
         ui->tableMission->setRowHidden(r,
-                                       (ui->tableMission->item(r, COL_CODE)->text().contains(line, Qt::CaseInsensitive) == false)
-                                           || (combo != "全部" && ui->tableMission->item(r, COL_ROCKET_MODEL)->text() != combo));
+                                       (ui->tableMission->item(r, COL_CODE)->text().contains(line, Qt::CaseInsensitive) == false) || (combo != "全部" && ui->tableMission->item(r, COL_ROCKET_MODEL)->text() != combo));
     }
 }
 
 void MissionSelection::jump()
 {
-    if (ui->tableMission->currentRow() == -1) {
+    if (ui->tableMission->currentRow() == -1)
+    {
         QMessageBox::warning(this, "温馨提示", "请选择一个任务");
         return;
     }

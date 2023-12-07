@@ -3,7 +3,8 @@
 
 #include <QWidget>
 
-namespace Ui {
+namespace Ui
+{
 class PredictiveEvaluation;
 }
 
@@ -12,11 +13,11 @@ class PredictiveEvaluation : public QWidget
     Q_OBJECT
 
 public:
-    explicit PredictiveEvaluation(QWidget *parent = nullptr);
+    explicit PredictiveEvaluation(QWidget* parent = nullptr);
     ~PredictiveEvaluation();
 
 private:
-    Ui::PredictiveEvaluation *ui;
+    Ui::PredictiveEvaluation* ui;
 };
 
 #endif // PREDICTIVEEVALUATION_H

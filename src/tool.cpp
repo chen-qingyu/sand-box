@@ -7,7 +7,7 @@
 const QString Tool::DATETIME_FORMAT = "yyyy.MM.dd HH:mm:ss";
 QSqlDatabase Tool::db;
 
-void Tool::setTableHeaders(QTableWidget *table, const QStringList &horizontalLabels)
+void Tool::setTableHeaders(QTableWidget* table, const QStringList& horizontalLabels)
 {
     table->setColumnCount(horizontalLabels.size());
     table->setHorizontalHeaderLabels(horizontalLabels);
@@ -16,12 +16,13 @@ void Tool::setTableHeaders(QTableWidget *table, const QStringList &horizontalLab
     table->setEditTriggers(QAbstractItemView::NoEditTriggers);
 }
 
-void Tool::appendTableRow(QTableWidget *table, const QStringList &items)
+void Tool::appendTableRow(QTableWidget* table, const QStringList& items)
 {
     int row = table->rowCount();
     table->insertRow(row);
 
-    for (int c = 0; c < items.size(); ++c) {
+    for (int c = 0; c < items.size(); ++c)
+    {
         auto item = new QTableWidgetItem(items[c]);
         item->setTextAlignment(Qt::AlignCenter);
         table->setItem(row, c, item);
@@ -32,9 +33,12 @@ void Tool::openDatabase()
 {
     db = QSqlDatabase::addDatabase("QSQLITE"); // SQLite 3.36
     db.setDatabaseName("../res/data.db");
-    if (db.open()) {
+    if (db.open())
+    {
         qInfo() << "INFO: Opened database.";
-    } else {
+    }
+    else
+    {
         qWarning() << "WARNING: Open database failed.";
     }
 }
@@ -42,13 +46,22 @@ void Tool::openDatabase()
 void Tool::closeDatabase()
 {
     db.close();
+    if (!db.isOpen())
+    {
+        qInfo() << "INFO: Closed database.";
+    }
+    else
+    {
+        qWarning() << "WARNING: Close database failed.";
+    }
 }
 
 void Tool::loadMissions()
 {
     QSqlQuery query("SELECT * FROM missions ORDER BY launch_time DESC;");
 
-    while (query.next()) {
+    while (query.next())
+    {
         int missionId = query.value("id").toInt();
 
         QSqlQuery queryUniquePoint;
@@ -60,7 +73,8 @@ void Tool::loadMissions()
         queryUniquePoint.bindValue(":id", missionId);
         queryUniquePoint.exec();
         QList<std::tuple<QString, double>> uniquePoint;
-        while (queryUniquePoint.next()) {
+        while (queryUniquePoint.next())
+        {
             uniquePoint.append(std::make_tuple(queryUniquePoint.value("name").toString(),
                                                queryUniquePoint.value("time").toDouble()));
         }
@@ -80,14 +94,15 @@ void Tool::loadMissions()
         queryTaskSegment.bindValue(":id", missionId);
         queryTaskSegment.exec();
         QList<std::tuple<QString, QString, double, double>> taskSegment;
-        while (queryTaskSegment.next()) {
+        while (queryTaskSegment.next())
+        {
             taskSegment.append(std::make_tuple(queryTaskSegment.value("station_name").toString(),
                                                queryTaskSegment.value("equipment_name").toString(),
                                                queryTaskSegment.value("start_time").toDouble(),
                                                queryTaskSegment.value("stop_time").toDouble()));
         }
 
-        const_cast<QList<Mission> &>(Data::missions)
+        const_cast<QList<Mission>&>(Data::missions)
             .append(Mission(query.value("id").toInt(),
                             query.value("brief").toString(),
                             query.value("code").toString(),
@@ -112,8 +127,9 @@ void Tool::loadStations()
 {
     QSqlQuery query("SELECT * FROM stations;");
 
-    while (query.next()) {
-        const_cast<QList<Station> &>(Data::stations)
+    while (query.next())
+    {
+        const_cast<QList<Station>&>(Data::stations)
             .append(Station(query.value("name").toString(),
                             query.value("longitude").toDouble(),
                             query.value("latitude").toDouble()));
@@ -122,7 +138,7 @@ void Tool::loadStations()
 
 void Tool::loadEquipmentData(int missionId)
 {
-    const_cast<QList<EquipmentData> &>(Data::equipmentData).clear();
+    const_cast<QList<EquipmentData>&>(Data::equipmentData).clear();
 
     QSqlQuery queryEquipmentData;
     queryEquipmentData.prepare("SELECT equipments.name AS equipment_name,"
@@ -145,8 +161,9 @@ void Tool::loadEquipmentData(int missionId)
     queryEquipmentData.bindValue(":id", missionId);
     queryEquipmentData.exec();
 
-    while (queryEquipmentData.next()) {
-        const_cast<QList<EquipmentData> &>(Data::equipmentData)
+    while (queryEquipmentData.next())
+    {
+        const_cast<QList<EquipmentData>&>(Data::equipmentData)
             .append(EquipmentData(queryEquipmentData.value("equipment_name").toString(),
                                   queryEquipmentData.value("station_name").toString(),
                                   queryEquipmentData.value("T").toDouble(),

@@ -3,7 +3,8 @@
 
 #include <QWidget>
 
-namespace Ui {
+namespace Ui
+{
 class StationInformation;
 }
 
@@ -12,11 +13,11 @@ class StationInformation : public QWidget
     Q_OBJECT
 
 public:
-    explicit StationInformation(QWidget *parent = nullptr);
+    explicit StationInformation(QWidget* parent = nullptr);
     ~StationInformation();
 
 private:
-    Ui::StationInformation *ui;
+    Ui::StationInformation* ui;
 };
 
 #endif // STATIONINFORMATION_H

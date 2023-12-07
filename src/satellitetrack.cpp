@@ -11,7 +11,7 @@
 #include "data.h"
 #include "tool.h"
 
-SatelliteTrack::SatelliteTrack(QWidget *parent)
+SatelliteTrack::SatelliteTrack(QWidget* parent)
     : QWidget(parent)
     , ui(new Ui::SatelliteTrack)
     , timer_(new QTimer(this))
@@ -19,7 +19,8 @@ SatelliteTrack::SatelliteTrack(QWidget *parent)
     ui->setupUi(this);
 
     Tool::loadStations();
-    for (int i = 0; i < Data::stations.size(); ++i) {
+    for (int i = 0; i < Data::stations.size(); ++i)
+    {
         ui->comboStation->addItem(Data::stations[i].name, i);
     }
 
@@ -35,21 +36,21 @@ SatelliteTrack::SatelliteTrack(QWidget *parent)
     file.close();
     ui->comboSatellite->addItems(sat_name);
 
-    connect(ui->btnStart, &QPushButton::clicked, this, [&]() {
+    connect(ui->btnStart, &QPushButton::clicked, this, [&]()
+            {
         timer_->start(1000);
         displayPosition();
         ui->btnStart->setEnabled(false);
         ui->btnStop->setEnabled(true);
         ui->comboStation->setEnabled(false);
-        ui->comboSatellite->setEnabled(false);
-    });
-    connect(ui->btnStop, &QPushButton::clicked, this, [&]() {
+        ui->comboSatellite->setEnabled(false); });
+    connect(ui->btnStop, &QPushButton::clicked, this, [&]()
+            {
         timer_->stop();
         ui->btnStart->setEnabled(true);
         ui->btnStop->setEnabled(false);
         ui->comboStation->setEnabled(true);
-        ui->comboSatellite->setEnabled(true);
-    });
+        ui->comboSatellite->setEnabled(true); });
     connect(ui->btnClear, &QPushButton::clicked, ui->plainText, &QPlainTextEdit::clear);
     connect(timer_, &QTimer::timeout, this, &SatelliteTrack::displayPosition);
 }

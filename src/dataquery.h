@@ -3,7 +3,8 @@
 
 #include <QWidget>
 
-namespace Ui {
+namespace Ui
+{
 class DataQuery;
 }
 
@@ -12,11 +13,11 @@ class DataQuery : public QWidget
     Q_OBJECT
 
 public:
-    explicit DataQuery(QWidget *parent = nullptr);
+    explicit DataQuery(QWidget* parent = nullptr);
     ~DataQuery();
 
 private:
-    Ui::DataQuery *ui;
+    Ui::DataQuery* ui;
 
 private slots:
     void showEquipmentData();

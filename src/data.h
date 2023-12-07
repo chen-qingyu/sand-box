@@ -8,17 +8,17 @@
 
 struct Mission
 {
-    int id;                                                            // 任务ID
-    QString brief;                                                     // 任务简介
-    QString code;                                                      // 任务代号
-    QString mark;                                                      // 任务标志
-    QString rocketModel;                                               // 火箭型号
-    QString coordinate;                                                // 坐标系
-    QString method;                                                    // 通信方式
-    QString launchPoint;                                               // 发射点
-    double launchAzimuth;                                              // 发射方位角
-    double launchLongitude;                                            // 发射点经度
-    double launchLatitude;                                             // 发射点纬度
+    int id;                                         // 任务ID
+    QString brief;                                  // 任务简介
+    QString code;                                   // 任务代号
+    QString mark;                                   // 任务标志
+    QString rocketModel;                            // 火箭型号
+    QString coordinate;                             // 坐标系
+    QString method;                                 // 通信方式
+    QString launchPoint;                            // 发射点
+    double launchAzimuth;                           // 发射方位角
+    double launchLongitude;                         // 发射点经度
+    double launchLatitude;                          // 发射点纬度
     double launchAltitude;                          // 发射点高度（海拔）
     QDateTime launchTime;                           // 发射时间
     QList<std::tuple<QString, double>> uniquePoint; // 特征点 [{参数名称, 装订值}, ...]

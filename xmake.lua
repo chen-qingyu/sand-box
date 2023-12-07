@@ -11,9 +11,9 @@ target("SandBox")
     add_rules("qt.application")
     set_targetdir("build")
 
-    add_files("*.h")
-    add_files("*.cpp")
-    add_files("*.ui")
+    add_files("src/*.h")
+    add_files("src/*.cpp")
+    add_files("src/*.ui")
 
     add_includedirs(PYTHON_PATH .. "include")
     add_linkdirs(PYTHON_PATH .. "libs")

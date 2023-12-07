@@ -2,24 +2,26 @@
 
 ## 1. Environment
 
-### 1.1 OS
+### 1.1 Qt SDK
 
-Windows 10 / 11
+Qt 6.5
 
-### 1.2 Qt
-
-Qt 6.5 (C++ 17)
-
-### 1.3 OSG
+### 1.2 Library
 
 OpenSceneGraph 3.6.5 + OSGEarth 3.5.0
 
-### 1.4 Python
+### 1.3 Python
 
 Python 3.12 (pip install skyfield)
 
-### 1.5 SQL
+### 1.4 Database
 
-Debug mode: SQLite 3.36
+SQLite 3.36
 
-Release mode: PostgreSQL 16
+### 1.5 Build System
+
+XMake v2.8.5
+
+### 1.6 Editor (optional)
+
+VS Code (recommend)

@@ -26,6 +26,8 @@ MainWindow::MainWindow(QWidget* parent)
 {
     ui->setupUi(this);
 
+    qInstallMessageHandler(Tool::messageHandler);
+
     this->showFullScreen();
 
     QFile qss("../res/style.css");

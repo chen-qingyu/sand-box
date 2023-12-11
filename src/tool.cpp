@@ -1,6 +1,8 @@
 #include "tool.h"
 #include "data.h"
 
+#include <iostream>
+
 #include <QHeaderView>
 #include <QSqlQuery>
 
@@ -35,11 +37,11 @@ void Tool::openDatabase()
     db.setDatabaseName("../res/data.db");
     if (db.open())
     {
-        qInfo() << "INFO: Opened database.";
+        qInfo() << "Opened database.";
     }
     else
     {
-        qWarning() << "WARNING: Open database failed.";
+        qWarning() << "Open database failed.";
     }
 }
 
@@ -48,11 +50,11 @@ void Tool::closeDatabase()
     db.close();
     if (!db.isOpen())
     {
-        qInfo() << "INFO: Closed database.";
+        qInfo() << "Closed database.";
     }
     else
     {
-        qWarning() << "WARNING: Close database failed.";
+        qWarning() << "Close database failed.";
     }
 }
 
@@ -172,4 +174,39 @@ void Tool::loadEquipmentData(int missionId)
                                   queryEquipmentData.value("AGC").toDouble(),
                                   queryEquipmentData.value("SNR").toDouble()));
     }
+}
+
+void Tool::messageHandler(QtMsgType type, const QMessageLogContext& context, const QString& message)
+{
+    QString text = QDateTime::currentDateTime().toString(DATETIME_FORMAT) + ": ";
+
+    switch (type)
+    {
+        case QtDebugMsg:
+            text += QString("[Debug] (file %1, func %2, line %3)").arg(context.file).arg(context.function).arg(context.line);
+            break;
+
+        case QtWarningMsg:
+            text += QString("[Warning] (file %1, func %2, line %3)").arg(context.file).arg(context.function).arg(context.line);
+            break;
+
+        case QtCriticalMsg:
+            text += QString("[Critical] (file %1, func %2, line %3)").arg(context.file).arg(context.function).arg(context.line);
+            break;
+
+        case QtFatalMsg:
+            text += QString("[Fatal] (file %1, func %2, line %3)").arg(context.file).arg(context.function).arg(context.line);
+            break;
+
+        case QtInfoMsg:
+            text += "[Info]";
+            break;
+
+        default:
+            break;
+    }
+
+    text += " " + message + "\n";
+
+    std::cerr << text.toStdString();
 }

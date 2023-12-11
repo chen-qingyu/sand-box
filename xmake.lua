@@ -10,6 +10,7 @@ local PYTHON_PATH = "D:/Python/"
 target("SandBox")
     add_rules("qt.application")
     set_targetdir("build")
+    add_defines("QT_MESSAGELOGCONTEXT")
 
     add_files("src/*.h")
     add_files("src/*.cpp")

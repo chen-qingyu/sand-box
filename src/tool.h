@@ -21,6 +21,8 @@ public:
     static void loadStations();
     static void loadEquipmentData(int missionId);
 
+    static void messageHandler(QtMsgType type, const QMessageLogContext& context, const QString& message);
+
 private:
     static QSqlDatabase db;
 };

@@ -3,6 +3,7 @@
 
 #include <iostream>
 
+#include <QFile>
 #include <QHeaderView>
 #include <QSqlQuery>
 
@@ -209,4 +210,9 @@ void Tool::messageHandler(QtMsgType type, const QMessageLogContext& context, con
     text += " " + message + "\n";
 
     std::cerr << text.toStdString();
+
+    QFile log("log.txt");
+    log.open(QIODevice::Append);
+    log.write(text.toLocal8Bit());
+    log.close();
 }

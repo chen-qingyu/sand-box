@@ -8,8 +8,9 @@
 #include <QDateTime>
 #include <QFile>
 
-#include "data.h"
-#include "tool.h"
+#include "common/data.h"
+#include "common/database.h"
+#include "common/tool.h"
 
 SatelliteTrack::SatelliteTrack(QWidget* parent)
     : QWidget(parent)
@@ -18,7 +19,7 @@ SatelliteTrack::SatelliteTrack(QWidget* parent)
 {
     ui->setupUi(this);
 
-    Tool::loadStations();
+    Database::loadStations();
     for (int i = 0; i < Data::stations.size(); ++i)
     {
         ui->comboStation->addItem(Data::stations[i].name, i);

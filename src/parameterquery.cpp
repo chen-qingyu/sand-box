@@ -3,8 +3,8 @@
 
 #include <QDateTime>
 
-#include "data.h"
-#include "tool.h"
+#include "common/data.h"
+#include "common/tool.h"
 
 ParameterQuery::ParameterQuery(QWidget* parent)
     : QWidget(parent)

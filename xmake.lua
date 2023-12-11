@@ -15,6 +15,8 @@ target("SandBox")
     add_files("src/*.h")
     add_files("src/*.cpp")
     add_files("src/*.ui")
+    add_files("src/common/*.h")
+    add_files("src/common/*.cpp")
 
     add_includedirs(PYTHON_PATH .. "include")
     add_linkdirs(PYTHON_PATH .. "libs")

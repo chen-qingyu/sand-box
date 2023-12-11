@@ -4,8 +4,9 @@
 #include <QDateTime>
 #include <QMessageBox>
 
-#include "data.h"
-#include "tool.h"
+#include "common/data.h"
+#include "common/database.h"
+#include "common/tool.h"
 
 MissionSelection::MissionSelection(QWidget* parent)
     : QWidget(parent)
@@ -17,7 +18,7 @@ MissionSelection::MissionSelection(QWidget* parent)
     connect(ui->lineSearch, &QLineEdit::textChanged, this, &MissionSelection::search);
     connect(ui->comboModel, &QComboBox::currentTextChanged, this, &MissionSelection::search);
 
-    Tool::loadMissions();
+    Database::loadMissions();
     Tool::setTableHeaders(ui->tableMission,
                           {"ID",
                            "任务代号",

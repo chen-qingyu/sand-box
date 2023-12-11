@@ -6,7 +6,8 @@
 #include <QPushButton>
 #include <QTimer>
 
-#include "tool.h"
+#include "common/database.h"
+#include "common/tool.h"
 
 #include "dataquery.h"
 #include "missionselection.h"
@@ -39,7 +40,7 @@ MainWindow::MainWindow(QWidget* parent)
     connect(timer_, &QTimer::timeout, this, [&]()
             { ui->labelDatetime->setText(QDateTime::currentDateTime().toString(Tool::DATETIME_FORMAT)); });
 
-    Tool::openDatabase();
+    Database::openDatabase();
 
     QList<QPair<QWidget*, QPushButton*>> scenes = {
         {new MissionSelection(), ui->btn_1},
@@ -69,7 +70,7 @@ MainWindow::MainWindow(QWidget* parent)
 
 MainWindow::~MainWindow()
 {
-    Tool::closeDatabase();
+    Database::closeDatabase();
 
     delete ui;
 }

@@ -1,8 +1,9 @@
 #include "dataquery.h"
 #include "ui_dataquery.h"
 
-#include "data.h"
-#include "tool.h"
+#include "common/data.h"
+#include "common/database.h"
+#include "common/tool.h"
 
 #include <QtCharts>
 
@@ -22,5 +23,5 @@ DataQuery::~DataQuery()
 
 void DataQuery::showEquipmentData()
 {
-    Tool::loadEquipmentData(Data::currentMissionId);
+    Database::loadEquipmentData(Data::currentMissionId);
 }

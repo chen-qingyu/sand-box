@@ -22,8 +22,8 @@
 MainWindow::MainWindow(QWidget* parent)
     : QMainWindow(parent)
     , ui(new Ui::MainWindow)
-    , btns_(new QButtonGroup(this))
-    , timer_(new QTimer(this))
+    , m_btns(new QButtonGroup(this))
+    , m_timer(new QTimer(this))
 {
     ui->setupUi(this);
 
@@ -36,8 +36,8 @@ MainWindow::MainWindow(QWidget* parent)
     this->setStyleSheet(qss.readAll());
     qss.close();
 
-    timer_->start(1000);
-    connect(timer_, &QTimer::timeout, this, [&]()
+    m_timer->start(1000);
+    connect(m_timer, &QTimer::timeout, this, [&]()
             { ui->labelDatetime->setText(QDateTime::currentDateTime().toString(Tool::DATETIME_FORMAT)); });
 
     Database::openDatabase();
@@ -57,9 +57,9 @@ MainWindow::MainWindow(QWidget* parent)
     for (int i = 0; i < scenes.size(); ++i)
     {
         ui->display->addWidget(scenes[i].first);
-        btns_->addButton(scenes[i].second, i);
+        m_btns->addButton(scenes[i].second, i);
     }
-    connect(btns_, &QButtonGroup::idClicked, this, [&](int id)
+    connect(m_btns, &QButtonGroup::idClicked, this, [&](int id)
             { ui->display->setCurrentIndex(id); });
 
     connect(static_cast<MissionSelection*>(scenes[0].first), &MissionSelection::selected, ui->btn_2, &QPushButton::click);

@@ -14,7 +14,7 @@ public:
     static void loadEquipmentData(int missionId);
 
 private:
-    static QSqlDatabase db;
+    static QSqlDatabase m_db;
 };
 
 #endif // DATABASE_H

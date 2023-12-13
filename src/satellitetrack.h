@@ -20,7 +20,7 @@ public:
 private:
     Ui::SatelliteTrack* ui;
 
-    QTimer* timer_;
+    QTimer* m_timer;
 
 private slots:
     void displayPosition();

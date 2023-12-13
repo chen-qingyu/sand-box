@@ -15,7 +15,7 @@
 SatelliteTrack::SatelliteTrack(QWidget* parent)
     : QWidget(parent)
     , ui(new Ui::SatelliteTrack)
-    , timer_(new QTimer(this))
+    , m_timer(new QTimer(this))
 {
     ui->setupUi(this);
 
@@ -39,7 +39,7 @@ SatelliteTrack::SatelliteTrack(QWidget* parent)
 
     connect(ui->btnStart, &QPushButton::clicked, this, [&]()
             {
-        timer_->start(1000);
+        m_timer->start(1000);
         displayPosition();
         ui->btnStart->setEnabled(false);
         ui->btnStop->setEnabled(true);
@@ -47,13 +47,13 @@ SatelliteTrack::SatelliteTrack(QWidget* parent)
         ui->comboSatellite->setEnabled(false); });
     connect(ui->btnStop, &QPushButton::clicked, this, [&]()
             {
-        timer_->stop();
+        m_timer->stop();
         ui->btnStart->setEnabled(true);
         ui->btnStop->setEnabled(false);
         ui->comboStation->setEnabled(true);
         ui->comboSatellite->setEnabled(true); });
     connect(ui->btnClear, &QPushButton::clicked, ui->plainText, &QPlainTextEdit::clear);
-    connect(timer_, &QTimer::timeout, this, &SatelliteTrack::displayPosition);
+    connect(m_timer, &QTimer::timeout, this, &SatelliteTrack::displayPosition);
 }
 
 SatelliteTrack::~SatelliteTrack()

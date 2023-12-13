@@ -24,8 +24,8 @@ public:
 private:
     Ui::MainWindow* ui;
 
-    QButtonGroup* btns_;
-    QTimer* timer_;
+    QButtonGroup* m_btns;
+    QTimer* m_timer;
 };
 
 #endif // MAINWINDOW_H

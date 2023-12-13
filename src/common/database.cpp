@@ -4,13 +4,13 @@
 
 #include "data.h"
 
-QSqlDatabase Database::db;
+QSqlDatabase Database::m_db;
 
 void Database::openDatabase()
 {
-    db = QSqlDatabase::addDatabase("QSQLITE"); // SQLite 3.36
-    db.setDatabaseName("../res/data.db");
-    if (db.open())
+    m_db = QSqlDatabase::addDatabase("QSQLITE"); // SQLite 3.36
+    m_db.setDatabaseName("../res/data.db");
+    if (m_db.open())
     {
         qInfo() << "Opened database.";
     }
@@ -22,8 +22,8 @@ void Database::openDatabase()
 
 void Database::closeDatabase()
 {
-    db.close();
-    if (!db.isOpen())
+    m_db.close();
+    if (!m_db.isOpen())
     {
         qInfo() << "Closed database.";
     }

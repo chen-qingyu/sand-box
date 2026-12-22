@@ -142,7 +142,8 @@ margin   = SNR_pred − ${LINK_MODEL.requiredSnrDb} dB      告警 < ${LINK_MODE
           </div>
           <ul className="assets-list">
             <li>
-              <span>地球纹理</span> Solar System Scope 8K Earth textures（CC BY 4.0）；高光贴图来自 NASA / three.js 示例仓库（公有领域）。
+              <span>地球纹理</span> NASA GIBS Blue Marble Shaded Relief &amp; Bathymetry（公有领域）：8K 全球底图 + 8K 亚洲细节图；
+              Solar System Scope 8K 夜景与云层（CC BY 4.0）；高光贴图来自 NASA / three.js 示例仓库（公有领域）。
             </li>
             <li>
               <span>字体</span> Noto Sans SC / Noto Serif SC（SIL OFL）· IBM Plex Mono（SIL OFL），全部本地打包。

@@ -26,10 +26,10 @@ const GLOBAL_DISTANCE = 3.7
 
 function autoShot(t: number): Shot {
   if (t < 0) return { kind: 'launch' }
-  if (t < 25) return { kind: 'follow', scale: 2.2 }
-  if (t < 135) return { kind: 'follow', scale: 2.8 }
-  if (t < 225) return { kind: 'follow', scale: 2.2 }
-  if (t < 340) return { kind: 'follow', scale: 2.8 }
+  if (t < 25) return { kind: 'follow', scale: 1.85 }
+  if (t < 135) return { kind: 'follow', scale: 2.3 }
+  if (t < 225) return { kind: 'follow', scale: 1.85 }
+  if (t < 340) return { kind: 'follow', scale: 2.3 }
   if (t < 742) return { kind: 'global', centerOnRocket: true, distance: GLOBAL_DISTANCE }
   return { kind: 'global', centerOnRocket: false, distance: GLOBAL_DISTANCE }
 }
@@ -45,7 +45,7 @@ function presetShot(preset: CameraPreset, t: number): Shot | null {
     case 'launch':
       return { kind: 'launch' }
     case 'follow':
-      return { kind: 'follow', scale: 2.4 }
+      return { kind: 'follow', scale: 2.05 }
     case 'free':
       return null
   }
@@ -145,7 +145,7 @@ export function CameraRig({ variant, model }: { variant: SceneVariant; model: Mi
       // Never let a chase camera dip into the atmosphere shell (or below the
       // surface) when the vehicle is still climbing steeply. Raising it along
       // the local radial keeps the rocket framed while preserving the side offset.
-      const minCameraRadius = 1.135
+      const minCameraRadius = 1.16
       const deficit = minCameraRadius - goal.position.length()
       if (deficit > 0) goal.position.addScaledVector(frame.radial, deficit + 0.01)
       goal.target.copy(frame.center)

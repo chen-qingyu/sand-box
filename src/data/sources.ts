@@ -101,11 +101,19 @@ export const SOURCES: Source[] = [
   },
   {
     id: 'sss-textures',
-    title: 'Earth textures — 8K day map / night map / clouds',
+    title: 'Earth textures — 8K night map / clouds',
     publisher: 'Solar System Scope',
     url: 'https://www.solarsystemscope.com/textures/',
     kind: 'reference',
-    note: 'CC BY 4.0。用作 8K 地表、夜景与云层贴图；项目内已本地打包。',
+    note: 'CC BY 4.0。用作 8K 夜景与云层贴图；项目内已本地打包。',
+  },
+  {
+    id: 'nasa-gibs-blue-marble',
+    title: 'Blue Marble — Shaded Relief and Bathymetry (WMS, EPSG:4326)',
+    publisher: 'NASA EOSDIS GIBS',
+    url: 'https://gibs.earthdata.nasa.gov/',
+    kind: 'dataset',
+    note: '公有领域。由 GIBS WMS 导出全球 8192×4096 底图与亚洲细节 8192×7168（0–56°N / 78–142°E）两幅影像，本地打包，用于远景与近景细节。',
   },
 ]
 

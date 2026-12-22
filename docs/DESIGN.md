@@ -34,7 +34,8 @@
 ## 3. 体验与视觉
 
 - **三幕结构**：身份（总览）→ 飞行（推演）→ 证据（分析）。任务时钟 `T±` 与「公开资料 + 合成推演」徽标常驻。
-- **主舞台**：全幅 3D 地球、昼夜与晨昏线、大气边缘、星空；程序化长二丁（两级、四喷口、整流罩、载荷），点火羽流、级间分离 / 抛罩 / 星箭分离；尾迹、目标轨道、站点标签与测控波束、风险标记。
+- **主舞台**：全幅 3D 地球、昼夜与晨昏线、按太阳方向着色的双层大气辉光、云影与星空；程序化长二丁（两级、4 台 YF-21C 喷口、YF-24C 主机 + 4 台游机、桁架级间段、四片尾翼、切线成型整流罩、国旗与蓝色标识），高保真羽流、火星粒子、一级分离后翻滚退场、级间分离 / 抛罩 / 星箭分离；尾迹、目标轨道、站点标签与测控波束、风险标记。
+- **地表细节**：远景用 NASA GIBS Blue Marble Shaded Relief & Bathymetry 8K 全球图；近景按相机高度淡入独立导出的 8192×7168 亚洲细节影像（0–56°N、78–142°E，与全球图同源同色）。机位远离地球时关闭细节，避免接缝与额外亮度变化。
 - **镜头导演**：自动镜头随阶段切换（发射场 → 跟随 → 全局地球）；跟随镜头由箭体姿态与局部径向驱动，并强制把机位抬到大气壳层外；拖拽后进入自由视角，点「自动」恢复。`prefers-reduced-motion` 下机位直接落位。
 - **导播模式**：90 秒脚本驱动同一 store 与时钟，带编号的字幕；从推演自动切到链路证据与评估页。
 - **设计 token**：`src/styles/global.css` 定义色板、字体、动效与通用控件；深空蓝黑底、暖白正文、遥测青数据色、发动机橙唯一强调色；数字一律等宽 `tabular-nums`。
@@ -68,7 +69,7 @@
 | `yijian-14` | 一箭十四星，长二丁，太原 | 2023-01-15 11:14 | 14 星（齐鲁二号/三号、珞珈三号 01 星、吉林一号高分 03D34 星等） | 参考载荷约 491–496 km / 97.4° | 495 km / 97.44° |
 | `yijian-41` | 一箭 41 星，长二丁遥 88，太原 | 2023-06-15 13:30 | 41 星（吉林一号高分 06A 星等） | 公开稿未给出高度 / 倾角 | 500 km / 97.44°（模型假设） |
 
-来源元数据集中在 [`src/data/sources.ts`](../src/data/sources.ts)，应用内「来源与方法」抽屉渲染同样的数据（12 条：官方发布、权威媒体、公开数据集、第三方参考）。SG 数据不含真实遥测；公开来源冲突时在 `VehicleSpec.facts.note` 中说明（例如 700 km SSO 运力 1.2 t / 1.3 t 两版官方页）。
+来源元数据集中在 [`src/data/sources.ts`](../src/data/sources.ts)，应用内「来源与方法」抽屉渲染同样的数据（13 条：官方发布、权威媒体、公开数据集、第三方参考）。SG 数据不含真实遥测；公开来源冲突时在 `VehicleSpec.facts.note` 中说明（例如 700 km SSO 运力 1.2 t / 1.3 t 两版官方页）。
 
 ### 4.2 起源标签
 
@@ -144,9 +145,9 @@ Zustand useSimulationStore {missionId, workspace, analysisTab, t, playing, rate,
 DOM / CSS（字体、面板、抽屉、SVG）  +  Three.js / R3F（地球 shader、火箭、站点、Bloom、Vignette）
 ```
 
-- **场景层**：`Earth.tsx`（8K 日 / 夜 / 云 + 大气壳 + 星空；自定义 tonemapping 接入 ACES 管线）、`Rocket.tsx`（程序化两级载具 + 羽流 + 分离）、`Stations.tsx`（站点标记 / 标签 / 波束 / 风险标记）、`Trajectory.tsx`（完整轨线渐变色 + 已飞段 + 目标轨道）、`CameraRig.tsx`（镜头导演 / OrbitControls）、`SceneCanvas.tsx`（Canvas、ErrorBoundary、Suspense 纹理、EffectComposer）。
+- **场景层**：`Earth.tsx`（8K 全球 / 8K 亚洲细节 / 夜 / 云 / 高光 + 相机距离驱动的细节淡入 + 太阳角度加权的大气壳 + 星空；自定义 tonemapping 接入 ACES 管线）、`Rocket.tsx`（按公开比例程序化建模的载具 + 车削喷管/整流罩 + 画布纹理与贴花 + 可分离一级 + 分层羽流 + 火花粒子）、`Stations.tsx`（站点标记 / 标签 / 波束 / 风险标记）、`Trajectory.tsx`（完整轨线渐变色 + 已飞段 + 目标轨道）、`CameraRig.tsx`（镜头导演 / OrbitControls）、`SceneCanvas.tsx`（Canvas、ErrorBoundary、Suspense 纹理、EffectComposer）。
 - **状态与时钟**：`ClockDriver` 是唯一时间源；分析页的曲线游标、右侧 Live Stage、中轴时间轴共享它，不存在第二套时钟。切换 mission 时重置 t = −10、暂停、清除选中。
-- **渲染性能**：3D 内火箭 / 站点等逐帧变换走 `useFrame`，只有面板 / 图表订阅节流后的 t；地球为 128 段球体、8K 纹理；Bloom + Vignette 在 mini 3D 中关闭。Headless Edge / Intel UHD 做的一次 3 秒 rAF 探针约 115 帧每秒（非功耗设备原生 60 fps 的严格基准），本机 RTX 4060 目测流畅。
+- **渲染性能**：3D 内火箭 / 站点等逐帧变换走 `useFrame`，只有面板 / 图表订阅节流后的 t；地球为 128 段球体、8K 全球 + 8K 亚洲细节纹理；Bloom + Vignette 在 mini 3D 中关闭。Headless Edge / Intel UHD 做的一次 3 秒 rAF 探针约 115 帧每秒（非功耗设备原生 60 fps 的严格基准），本机 RTX 4060 目测流畅。
 - **鲁棒性**：`GlobeErrorBoundary`、WebGL2 检测、`globe-fallback`；纹理 / 字体全部 local；任务切换不重建 Canvas（避免 R3F root 卸载竞态）；prefers-reduced-motion 关闭运镜；Tab 隐藏后 rAF 暂停，delta 被 clamp（≤ 0.1 s）避免跳变。
 - **离线**：`vite.config.ts` 中 `base: './'`；`scripts/serve-dist.mjs` 零依赖静态服务器；所有 HTTP 请求同源。外部来源链接只作为 `<a target=_blank>` 展示，点击前不会加载。
 

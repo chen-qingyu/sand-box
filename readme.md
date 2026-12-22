@@ -67,7 +67,7 @@ Windows 下也可以直接双击 **`start-demo.cmd`**：本地启动静态服务
 | **一箭十四星** | 2023-01-15 11:14，长征二号丁，太原；14 颗卫星；参考载荷（吉林一号高分 03D34）约 491–496 km / 97.4° | 演示目标取 495 km |
 | **一箭 41 星** | 2023-06-15 13:30，长征二号丁遥八十八，太原；41 颗卫星 | 公开稿未给出轨道高度，模型假设 500 km（界面标「未公开」） |
 
-完整来源、发布日期与原始链接在 [`src/data/sources.ts`](src/data/sources.ts) 与应用内「来源与方法」抽屉（12 条）。核心来源包括：
+完整来源、发布日期与原始链接在 [`src/data/sources.ts`](src/data/sources.ts) 与应用内「来源与方法」抽屉（13 条）。核心来源包括：
 
 - [国资委 / 航天科技：一箭四星！长二丁火箭发射圆满成功](http://219.143.227.187/n2588025/n2588124/c27579125/content.html)
 - [eoPortal — PIESAT (Hongtu)](https://www.eoportal.org/satellite-missions/piesat)
@@ -135,7 +135,7 @@ React 19 + TypeScript + Vite 8；Three.js 0.187 via `@react-three/fiber` / `drei
 src/
   domain/        纯 TS：大地测量、3-DOF 弹道、可见性、链路、风险、评估、时钟；含 26 个单测
   data/          公开任务档案、来源、站点、车辆、时序基线
-  scene/         地球着色器（8K 日/夜/云）、程序化长二丁、尾迹、站点、镜头导演、Bloom
+  scene/         地球着色器（8K 全球 + 8K 亚洲细节 + 夜/云）、程序化长二丁、尾迹、站点、镜头导演、Bloom
   workspaces/    Overview / Replay / Analysis + 五个分析子视图
   components/    顶栏、任务切换器、来源与站点抽屉、播放条、SVG 图表、导播驱动
   store/         Zustand 状态与共享时钟订阅
@@ -157,6 +157,9 @@ E2E 覆盖：总览加载与同源/离线请求断言、任务切换、时间轴
 
 ## 设计要点
 
+- **地球**：NASA GIBS Blue Marble 8K 全球底图 + 独立 8192×7168 的亚洲细节影像（0–56°N / 78–142°E）。镜头进入近地轨道距离时，细节图会按相机高度淡入，太原—海南一线能看到山脉、海岸线与城市群的真实纹理；远景自动切回 8K 全球图。大气壳层按太阳角度着色，白天/晨昏/夜侧的边缘光不同；云层带软阴影。
+- **长二丁**：不再是“圆柱+圆锥”。按公开长径比重构两级箭体：4 台 YF-21C 主发动机喷管、二级 YF-24C 主机 + 4 台游机、外露桁架级间段、四片尾翼、整流罩切线成型；表面有喷漆噪点、面板接缝与铆钉、红色标识、蓝色环带、“中国航天 / CZ-2D” 字样与小国旗贴花。程序化纹理全部在浏览器内生成，无外部模型版权。
+- **尾焰**：分层着色器锥体 + 随高度膨胀（海平面紧凑，高空拉长变淡）+ 激波菱形、点火渐入、逐帧抖动、径向辉光、一级火花粒子；一级分离后会沿旧弹道向后翻滚退场，二级以淡蓝色真空羽流继续工作。
 - **深空测控大厅 × 电影感**：深空蓝黑、暖白、遥测青、发动机橙；中文标题用 Noto Serif SC，正文用 Noto Sans SC，数字用 IBM Plex Mono。
 - **一个时钟**：`ClockDriver` 的 rAF 循环是唯一时间源；3D、HUD、曲线游标、事件与风险都读同一个 `t`。
 - **镜头不是装饰**：跟随镜头由箭体姿态驱动，并沿径向抬升避免扎进大气层；拖拽后进入自由视角，点「自动」交还导演。
@@ -174,7 +177,7 @@ E2E 覆盖：总览加载与同源/离线请求断言、任务切换、时间轴
 
 ## 资产与许可
 
-- 地球 8K 日/夜/云贴图：[Solar System Scope](https://www.solarsystemscope.com/textures/)，**CC BY 4.0**；高光贴图来自 NASA / three.js 示例（公有领域）。详见 [`public/textures/CREDITS.md`](public/textures/CREDITS.md)。
+- 地球底图与亚洲细节：NASA EOSDIS GIBS `Blue Marble: Shaded Relief and Bathymetry`（公有领域，WMS 导出 8192×4096 与 8192×7168）；夜景与云层：[Solar System Scope](https://www.solarsystemscope.com/textures/)，**CC BY 4.0**；高光贴图来自 NASA / three.js 示例（公有领域）。详见 [`public/textures/CREDITS.md`](public/textures/CREDITS.md)。
 - 字体：Noto Sans SC Variable、Noto Serif SC Variable（SIL OFL）；IBM Plex Mono（SIL OFL），本地打包。
 - 图标：Lucide（ISC）。
 - 原始 Qt 项目：`git show v1-qt-prototype:readme.md`，或 `git archive v1-qt-prototype` 取回。

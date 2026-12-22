@@ -197,7 +197,7 @@ test.describe('SandBox v2 main flows', () => {
     await load(page, 'mission=hongtu-1&workspace=overview')
     await page.getByRole('button', { name: /打开数据来源与方法/ }).click()
     await expect(page.locator('.drawer')).toBeVisible()
-    await expect(page.locator('.source-item')).toHaveCount(12)
+    await expect(page.locator('.source-item')).toHaveCount(13)
     await expect(page.locator('.drawer')).toContainText('不是真实遥测')
     await page.keyboard.press('Escape')
     await expect(page.locator('.drawer')).toHaveCount(0)

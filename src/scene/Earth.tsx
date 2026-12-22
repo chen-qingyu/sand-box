@@ -21,6 +21,9 @@ const EARTH_FRAGMENT = /* glsl */ `
   uniform sampler2D uDay;
   uniform sampler2D uNight;
   uniform sampler2D uSpecular;
+  uniform sampler2D uClouds;
+  uniform sampler2D uDetail;
+  uniform float uDetailMix;
   uniform vec3 uSunDirection;
   uniform float uExposure;
   varying vec2 vUv;
@@ -33,9 +36,25 @@ const EARTH_FRAGMENT = /* glsl */ `
     float sun = dot(N, uSunDirection);
     float dayMix = smoothstep(-0.14, 0.26, sun);
     vec3 dayTex = texture2D(uDay, vUv).rgb;
+    // High-resolution NASA Blue Marble patch over Asia (lat 0..56N, lon 78..142E).
+    // Only fades in for close shots; the global map and detail patch are
+    // generated from the same GIBS layer, so their colours match at the seam.
+    vec2 detailUv = vec2(
+      (vUv.x * 360.0 - 180.0 - 78.0) / 64.0,
+      (vUv.y * 180.0 - 90.0) / 56.0
+    );
+    float inDetail = step(0.0, detailUv.x) * step(detailUv.x, 1.0)
+                   * step(0.0, detailUv.y) * step(detailUv.y, 1.0);
+    float detailFeather = smoothstep(0.0, 0.045, detailUv.x) * smoothstep(0.0, 0.045, 1.0 - detailUv.x)
+                        * smoothstep(0.0, 0.045, detailUv.y) * smoothstep(0.0, 0.045, 1.0 - detailUv.y);
+    vec3 detailTex = texture2D(uDetail, clamp(detailUv, vec2(0.001), vec2(0.999))).rgb;
+    dayTex = mix(dayTex, detailTex, clamp(uDetailMix * inDetail * detailFeather, 0.0, 1.0));
     vec3 nightTex = texture2D(uNight, vUv).rgb;
+    float cloudDensity = texture2D(uClouds, vUv).r;
 
     vec3 dayCol = dayTex * (1.07 + 0.22 * max(sun, 0.0));
+    // Soft cloud shadows give the cloud deck a second layer of depth.
+    dayCol *= 1.0 - smoothstep(0.12, 0.86, cloudDensity) * 0.22;
     // Lift the city lights a little so the terminator read stays legible on a big screen.
     vec3 nightCol = pow(nightTex, vec3(1.45)) * vec3(1.2, 1.08, 0.86);
     vec3 col = mix(nightCol, dayCol, dayMix);
@@ -84,54 +103,71 @@ const CLOUD_FRAGMENT = /* glsl */ `
 `
 
 const ATMO_VERTEX = /* glsl */ `
-  varying vec3 vNormal;
+  varying vec3 vNormalV;
+  varying vec3 vNormalW;
   void main() {
-    vNormal = normalize(normalMatrix * normal);
+    vNormalV = normalize(normalMatrix * normal);
+    vNormalW = normalize(mat3(modelMatrix) * normal);
     gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
   }
 `
 
 const ATMO_FRAGMENT = /* glsl */ `
-  varying vec3 vNormal;
+  varying vec3 vNormalV;
+  varying vec3 vNormalW;
   uniform vec3 uColor;
+  uniform vec3 uWarmColor;
+  uniform vec3 uSunDir;
   uniform float uStrength;
   uniform float uPower;
   void main() {
-    float intensity = pow(max(0.0, 0.72 - dot(vNormal, vec3(0.0, 0.0, 1.0))), uPower);
-    gl_FragColor = vec4(uColor * intensity * uStrength, 1.0);
+    float intensity = pow(max(0.0, 0.72 - dot(vNormalV, vec3(0.0, 0.0, 1.0))), uPower);
+    float sun = dot(normalize(vNormalW), uSunDir);
+    float sunlight = smoothstep(-0.34, 0.22, sun);
+    float sunset = smoothstep(-0.34, 0.0, sun) * (1.0 - smoothstep(0.0, 0.38, sun));
+    vec3 dayTint = mix(uColor, uWarmColor, sunset * 0.52);
+    vec3 color = mix(uColor * 0.14, dayTint, sunlight);
+    gl_FragColor = vec4(color * intensity * uStrength, 1.0);
   }
 `
 
 export function Earth({ sunDir }: { sunDir: THREE.Vector3 }) {
-  const [day, night, clouds, specular] = useTexture([
+  const [day, night, clouds, specular, detail] = useTexture([
     assetUrl('8k_earth_daymap.jpg'),
     assetUrl('8k_earth_nightmap.jpg'),
     assetUrl('8k_earth_clouds.jpg'),
     assetUrl('earth_specular_2048.jpg'),
+    assetUrl('asia-detail-8k.jpg'),
   ]) as THREE.Texture[]
 
   useMemo(() => {
     day.colorSpace = THREE.SRGBColorSpace
     night.colorSpace = THREE.SRGBColorSpace
     clouds.colorSpace = THREE.SRGBColorSpace
+    detail.colorSpace = THREE.SRGBColorSpace
     specular.colorSpace = THREE.NoColorSpace
     day.anisotropy = 8
     night.anisotropy = 8
     clouds.anisotropy = 8
+    detail.anisotropy = 8
     day.needsUpdate = true
     night.needsUpdate = true
     clouds.needsUpdate = true
-  }, [day, night, clouds, specular])
+    detail.needsUpdate = true
+  }, [day, night, clouds, specular, detail])
 
   const earthUniforms = useMemo(
     () => ({
       uDay: { value: day },
       uNight: { value: night },
       uSpecular: { value: specular },
+      uClouds: { value: clouds },
+      uDetail: { value: detail },
+      uDetailMix: { value: 0 },
       uSunDirection: { value: sunDir.clone() },
-      uExposure: { value: 1.04 },
+      uExposure: { value: 1.42 },
     }),
-    [day, night, specular],
+    [day, night, specular, clouds, detail],
   )
 
   const cloudUniforms = useMemo(
@@ -148,14 +184,26 @@ export function Earth({ sunDir }: { sunDir: THREE.Vector3 }) {
   }, [sunDir, earthUniforms, cloudUniforms])
 
   const cloudRef = useRef<THREE.Mesh>(null)
-  useFrame((_, delta) => {
-    if (cloudRef.current) cloudRef.current.rotation.y += Math.min(delta, 0.05) * 0.002
+  useFrame((state, delta) => {
+    const dt = Math.min(delta, 0.05)
+    if (cloudRef.current) cloudRef.current.rotation.y += dt * 0.0012
+    // Cross-fade to the 8K Asia detail map only for close camera shots.
+    const cameraDistance = state.camera.position.length()
+    const target = 1 - THREE.MathUtils.smoothstep(cameraDistance, 1.42, 2.15)
+    earthUniforms.uDetailMix.value += (target - earthUniforms.uDetailMix.value) * Math.min(1, dt * 2.6)
+    // Close chase cameras sit just outside the atmosphere shells. Throttle the
+    // additive halo there so it reads as a thin limb, not a broad colour band.
+    const closeness = 1 - THREE.MathUtils.smoothstep(cameraDistance, 1.32, 2.1)
+    atmosphereUniforms.uStrength.value = THREE.MathUtils.lerp(1.28, 0.0, closeness)
+    haloUniforms.uStrength.value = THREE.MathUtils.lerp(0.48, 0.0, closeness)
   })
 
   const atmosphereUniforms = useMemo(
     () => ({
       uColor: { value: new THREE.Color('#3f88e8') },
-      uStrength: { value: 1.15 },
+      uWarmColor: { value: new THREE.Color('#ffb27a') },
+      uSunDir: { value: sunDir.clone() },
+      uStrength: { value: 1.28 },
       uPower: { value: 3.4 },
     }),
     [],
@@ -163,11 +211,18 @@ export function Earth({ sunDir }: { sunDir: THREE.Vector3 }) {
   const haloUniforms = useMemo(
     () => ({
       uColor: { value: new THREE.Color('#3f88e8') },
-      uStrength: { value: 0.42 },
+      uWarmColor: { value: new THREE.Color('#ffb27a') },
+      uSunDir: { value: sunDir.clone() },
+      uStrength: { value: 0.48 },
       uPower: { value: 2.3 },
     }),
     [],
   )
+
+  useEffect(() => {
+    atmosphereUniforms.uSunDir.value.copy(sunDir)
+    haloUniforms.uSunDir.value.copy(sunDir)
+  }, [sunDir, atmosphereUniforms, haloUniforms])
 
   return (
     <group>

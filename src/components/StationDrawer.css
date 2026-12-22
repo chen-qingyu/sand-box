@@ -1,0 +1,127 @@
+.stations-drawer {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.station-intro {
+  color: var(--text-2);
+  font-size: 12.5px;
+  line-height: 1.8;
+  margin-bottom: 4px;
+}
+
+.station-card {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: linear-gradient(155deg, rgba(21, 37, 52, 0.58), rgba(8, 14, 22, 0.65));
+  padding: 16px 17px 14px;
+  transition:
+    border-color 0.3s var(--ease),
+    background 0.3s var(--ease);
+}
+
+.station-card.is-active {
+  border-color: rgba(255, 154, 86, 0.45);
+  background: linear-gradient(155deg, rgba(61, 41, 27, 0.5), rgba(10, 17, 25, 0.68));
+}
+
+.station-card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.station-code {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: rgba(110, 216, 255, 0.1);
+  border: 1px solid rgba(110, 216, 255, 0.25);
+  color: var(--cyan-soft);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  flex: 0 0 auto;
+}
+
+.station-name {
+  font-size: 17px;
+  letter-spacing: 0.04em;
+  font-weight: 560;
+  line-height: 1.35;
+}
+
+.station-note {
+  display: block;
+  font-size: 10.5px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.station-card-head > .tag {
+  margin-left: auto;
+  flex: 0 0 auto;
+  margin-top: 2px;
+  font-size: 10px;
+}
+
+.station-facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 18px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.station-fact-label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  margin-bottom: 3px;
+}
+
+.station-fact-value {
+  display: block;
+  font-size: 11.5px;
+  color: var(--text);
+  line-height: 1.45;
+  word-break: break-word;
+}
+
+.station-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 13px;
+  padding-top: 11px;
+  border-top: 1px solid var(--line);
+}
+
+.station-elevation-note {
+  color: var(--dim);
+  font-size: 9.5px;
+  letter-spacing: 0.04em;
+}
+
+.station-card-actions {
+  display: flex;
+  gap: 7px;
+}
+
+.station-card-actions .btn {
+  padding: 0 11px;
+  min-height: 29px;
+  font-size: 11px;
+}
+
+.station-card-actions .btn:disabled {
+  opacity: 0.35;
+}

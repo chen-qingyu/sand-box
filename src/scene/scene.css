@@ -1,0 +1,105 @@
+.globe-canvas {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.globe-canvas canvas {
+  outline: none;
+}
+
+.globe-fallback {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  height: 100%;
+  padding: 28px;
+  text-align: center;
+  color: var(--text-2);
+  background: rgba(4, 10, 17, 0.6);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.globe-fallback p {
+  max-width: 420px;
+}
+
+.globe-label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 9px 6px;
+  border-radius: 6px;
+  border: 1px solid rgba(142, 194, 224, 0.24);
+  background: rgba(4, 10, 17, 0.74);
+  backdrop-filter: blur(8px);
+  color: var(--text-2);
+  font-size: 10px;
+  line-height: 1.35;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  text-align: center;
+  pointer-events: none;
+  animation: fade-in 0.5s var(--ease) both;
+}
+
+.globe-label--site {
+  border-color: rgba(255, 154, 86, 0.36);
+  background: rgba(18, 11, 6, 0.74);
+  align-items: flex-start;
+  text-align: left;
+}
+
+.globe-label-kicker {
+  color: var(--orange-soft);
+  font-size: 8px;
+  letter-spacing: 0.15em;
+}
+
+.globe-label-name {
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 520;
+  letter-spacing: 0.05em;
+}
+
+.globe-label-sub {
+  color: var(--muted);
+  font-size: 8.5px;
+  letter-spacing: 0.03em;
+}
+
+.globe-label--station {
+  flex-direction: row;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 7px;
+  opacity: 0.86;
+}
+
+.globe-label--station.is-tracking {
+  border-color: rgba(255, 166, 100, 0.5);
+  color: var(--orange-soft);
+  background: rgba(28, 17, 8, 0.8);
+}
+
+.globe-label-code {
+  font-size: 8px;
+  color: var(--cyan);
+  letter-spacing: 0.08em;
+}
+
+.globe-label--risk {
+  border-color: rgba(255, 199, 106, 0.45);
+  background: rgba(27, 20, 8, 0.82);
+  color: var(--amber);
+  font-size: 10.5px;
+  padding: 5px 9px;
+}

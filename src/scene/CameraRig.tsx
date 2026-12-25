@@ -1,183 +1,114 @@
-import { useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { OrbitControls } from '@react-three/drei'
 import * as THREE from 'three'
-import { MISSION_SITE } from '../data/catalog'
-import { localBasis } from '../domain/geodesy'
 import type { MissionModel } from '../domain/model'
-import type { CameraPreset } from '../store/simulation'
 import { useSimulationStore } from '../store/simulation'
 import { rocketFrame, unitGeo } from './assets'
+import { rocketLocalPose } from './launchFrame'
+import { ROCKET_HEIGHT_M } from './scales'
 
 type SceneVariant = 'overview' | 'replay' | 'mini'
 
-type Shot =
-  | { kind: 'global'; centerOnRocket?: boolean; distance: number }
-  | { kind: 'follow'; scale: number }
-  | { kind: 'launch' }
-
-interface CameraGoal {
-  position: THREE.Vector3
-  target: THREE.Vector3
-  response: number
-}
-
 const GLOBAL_DISTANCE = 3.7
+const UP = new THREE.Vector3(0, 1, 0)
+const ORBIT_NEAR = 0.008
+const ORBIT_FAR = 240
+const ORBIT_FOV = 35
+const PAD_NEAR = 0.4
+const PAD_FAR = 30000
+const PAD_FOV = 38
+const INSPECT_NEAR = 0.3
+const INSPECT_FAR = 1200
+const INSPECT_FOV = 32
 
-function autoShot(t: number): Shot {
-  if (t < 0) return { kind: 'launch' }
-  if (t < 25) return { kind: 'follow', scale: 1.85 }
-  if (t < 135) return { kind: 'follow', scale: 2.3 }
-  if (t < 225) return { kind: 'follow', scale: 1.85 }
-  if (t < 340) return { kind: 'follow', scale: 2.3 }
-  if (t < 742) return { kind: 'global', centerOnRocket: true, distance: GLOBAL_DISTANCE }
-  return { kind: 'global', centerOnRocket: false, distance: GLOBAL_DISTANCE }
+function useReducedMotion(): boolean {
+  return useMemo(
+    () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
+    [],
+  )
 }
 
-function presetShot(preset: CameraPreset, t: number): Shot | null {
-  switch (preset) {
-    case 'auto':
-      return autoShot(t)
-    case 'overview':
-      return { kind: 'global', centerOnRocket: false, distance: GLOBAL_DISTANCE }
-    case 'orbit':
-      return { kind: 'global', centerOnRocket: true, distance: GLOBAL_DISTANCE }
-    case 'launch':
-      return { kind: 'launch' }
-    case 'follow':
-      return { kind: 'follow', scale: 2.05 }
-    case 'free':
-      return null
-  }
+function setLens(camera: THREE.Camera, near: number, far: number, fov: number) {
+  if (!(camera instanceof THREE.PerspectiveCamera)) return
+  camera.up.copy(UP)
+  camera.near = near
+  camera.far = far
+  camera.fov = fov
+  camera.updateProjectionMatrix()
 }
 
-function unitVectorFromDomain(v: { x: number; y: number; z: number }): THREE.Vector3 {
-  return new THREE.Vector3(v.x, v.y, v.z).normalize()
-}
-
-export function CameraRig({ variant, model }: { variant: SceneVariant; model: MissionModel }) {
+/**
+ * Earth/orbit camera. It never tries to chase the vehicle mesh; the global
+ * domain only has a screen-constant flight marker. The chase-like framing is
+ * kept as a slowly moving direction aimed at the marker's limb of the globe.
+ */
+export function GlobalCameraRig({ variant, model }: { variant: SceneVariant; model: MissionModel }) {
   const camera = useThree((state) => state.camera)
   const controlsRef = useRef<any>(null)
   const initialized = useRef(false)
-  const lastShotKey = useRef('')
-  const reducedMotion = useMemo(
-    () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
-    [],
-  )
+  const targetVec = useRef(new THREE.Vector3())
+  const reducedMotion = useReducedMotion()
 
-  const site = useMemo(() => {
-    const basis = localBasis(MISSION_SITE.latDeg, MISSION_SITE.lonDeg)
-    const U = unitVectorFromDomain(basis.up)
-    const N = unitVectorFromDomain(basis.north)
-    const E = unitVectorFromDomain(basis.east)
-    const az = (model.launchAzimuthDeg * Math.PI) / 180
-    const horizontal = new THREE.Vector3()
-      .addScaledVector(N, Math.cos(az))
-      .addScaledVector(E, Math.sin(az))
-      .normalize()
-    const base = unitGeo(MISSION_SITE.latDeg, MISSION_SITE.lonDeg, 1)
-    // Low-orbit vantage point: behind and to the side of the southward launch corridor.
-    const launchPosition = base
-      .clone()
-      .addScaledVector(U, 0.26)
-      .addScaledVector(horizontal, -0.46)
-      .addScaledVector(E, 0.13)
-    const launchTarget = base.clone().addScaledVector(U, 0.045)
-    return { base, U, N, E, horizontal, launchPosition, launchTarget }
-  }, [model.launchAzimuthDeg])
-
-  const targetVec = useMemo(() => new THREE.Vector3(), [])
+  useEffect(() => {
+    setLens(camera, ORBIT_NEAR, ORBIT_FAR, ORBIT_FOV)
+    initialized.current = false
+  }, [camera])
 
   useFrame((state, delta) => {
     const store = useSimulationStore.getState()
-    const t = store.t
-    const dt = Math.min(delta, 0.05)
-
-    let shot: Shot | null
-    if (variant === 'overview') {
-      shot = { kind: 'global', centerOnRocket: false, distance: GLOBAL_DISTANCE }
-    } else if (variant === 'mini') {
-      shot = autoShot(t)
-    } else {
-      shot = presetShot(store.cameraPreset, t)
-    }
-
     const controls = controlsRef.current
-    if (!shot) {
-      if (controls) controls.update()
+    if (variant === 'replay' && store.cameraPreset === 'free') {
+      controls?.update()
       return
     }
 
-    const frame = rocketFrame(model, t)
-    const goal: CameraGoal = { position: new THREE.Vector3(), target: new THREE.Vector3(), response: 3.4 }
+    const t = store.t
+    const dt = Math.min(delta, 0.05)
+    const elapsed = state.clock.elapsedTime
+    const goalPosition = new THREE.Vector3()
+    const goalTarget = new THREE.Vector3(0, 0, 0)
+    const response = variant === 'overview' ? 2.0 : 1.6
+    let centerOnRocket = false
 
-    if (shot.kind === 'global') {
-      const elapsed = state.clock.elapsedTime
+    if (variant === 'overview') {
+      centerOnRocket = false
+    } else if (variant === 'mini') {
+      centerOnRocket = t >= 0
+    } else if (store.cameraPreset === 'auto') {
+      centerOnRocket = t < 742
+    }
+
+    if (centerOnRocket) {
+      const frame = rocketFrame(model, t)
+      const dir = frame.center.clone().normalize()
+      dir.addScaledVector(frame.side, 0.12).normalize()
+      goalPosition.copy(dir).multiplyScalar(GLOBAL_DISTANCE)
+    } else {
       const driftLon = reducedMotion ? 118 : 116 + Math.sin(elapsed * 0.035) * 5
       const direction = unitGeo(20, driftLon, 1)
-      if (shot.centerOnRocket) {
-        const dir = frame.center.clone().normalize()
-        // A small side offset keeps the earth and trail in a pleasing three-quarter view.
-        dir.addScaledVector(frame.side, 0.12).normalize()
-        goal.position.copy(dir).multiplyScalar(shot.distance)
-        goal.target.set(0, 0, 0)
-        goal.response = 1.5
-      } else if (variant === 'overview') {
-        goal.position.copy(direction).multiplyScalar(shot.distance)
-        goal.target.set(0, 0, 0)
-        goal.response = 2.0
-      } else {
-        goal.position.copy(direction).multiplyScalar(shot.distance)
-        goal.target.set(0, 0, 0)
-        goal.response = 2.0
-      }
-    } else if (shot.kind === 'launch') {
-      goal.position.copy(site.launchPosition)
-      goal.target.copy(site.launchTarget)
-      goal.response = 2.6
-    } else {
-      const s = shot.scale
-      goal.position
-        .copy(frame.center)
-        .addScaledVector(frame.tangent, -0.115 * s)
-        .addScaledVector(frame.side, 0.085 * s)
-        .addScaledVector(frame.radial, 0.055 * s)
-      // Never let a chase camera dip into the atmosphere shell (or below the
-      // surface) when the vehicle is still climbing steeply. Raising it along
-      // the local radial keeps the rocket framed while preserving the side offset.
-      const minCameraRadius = 1.16
-      const deficit = minCameraRadius - goal.position.length()
-      if (deficit > 0) goal.position.addScaledVector(frame.radial, deficit + 0.01)
-      goal.target.copy(frame.center)
-      goal.response = 6.2
+      goalPosition.copy(direction).multiplyScalar(GLOBAL_DISTANCE)
     }
 
     if (!initialized.current) {
-      camera.position.copy(goal.position)
-      targetVec.copy(goal.target)
+      camera.position.copy(goalPosition)
+      targetVec.current.copy(goalTarget)
       initialized.current = true
       if (controls) {
-        controls.target.copy(goal.target)
+        controls.target.copy(goalTarget)
         controls.update()
       }
     }
 
-    const shotKey = shot.kind === 'follow' ? `follow-${shot.scale}` : shot.kind === 'global' ? `global-${shot.centerOnRocket ? 'rocket' : 'fixed'}` : shot.kind
-    if (lastShotKey.current && lastShotKey.current !== shotKey && variant === 'replay') {
-      // A cut between shots is eased slightly faster than the normal follow lag, but stays smooth.
-      goal.response = Math.max(goal.response, shot.kind === 'global' ? 1.8 : 2.8)
-    }
-    lastShotKey.current = shotKey
-
-    const k = reducedMotion ? 1 : 1 - Math.exp(-goal.response * dt)
-    camera.position.lerp(goal.position, k)
-    targetVec.lerp(goal.target, k)
+    const k = reducedMotion ? 1 : 1 - Math.exp(-response * dt)
+    camera.position.lerp(goalPosition, k)
+    targetVec.current.lerp(goalTarget, k)
 
     if (controls) {
-      controls.target.copy(targetVec)
+      controls.target.copy(targetVec.current)
       controls.update()
     } else {
-      camera.lookAt(targetVec)
+      camera.lookAt(targetVec.current)
     }
   })
 
@@ -195,11 +126,165 @@ export function CameraRig({ variant, model }: { variant: SceneVariant; model: Mi
       dampingFactor={0.08}
       rotateSpeed={0.55}
       zoomSpeed={0.7}
-      onStart={() => {
-        if (useSimulationStore.getState().cameraPreset !== 'free') {
-          useSimulationStore.setState({ cameraPreset: 'free' })
-        }
-      }}
+      onStart={() => useSimulationStore.getState().enterFreeView('orbit')}
+    />
+  )
+}
+
+/**
+ * Local metre-scale launch-pad camera. At T−10 the vehicle is 41 m tall and
+ * the tower is about 80 m tall; the wide camera is ~175 m from the pad. At
+ * T+0 it holds a low ground vantage and tilts up with the vehicle.
+ */
+export function PadCameraRig({ model }: { model: MissionModel }) {
+  const camera = useThree((state) => state.camera)
+  const controlsRef = useRef<any>(null)
+  const initialized = useRef(false)
+  const targetVec = useRef(new THREE.Vector3(0, 30, 0))
+  const reducedMotion = useReducedMotion()
+
+  useEffect(() => {
+    setLens(camera, PAD_NEAR, PAD_FAR, PAD_FOV)
+    initialized.current = false
+  }, [camera])
+
+  useFrame((state, delta) => {
+    const store = useSimulationStore.getState()
+    const controls = controlsRef.current
+    if (store.cameraPreset === 'free') {
+      controls?.update()
+      return
+    }
+
+    const t = store.t
+    const pose = rocketLocalPose(model, t)
+    const elapsed = state.clock.elapsedTime
+    const dt = Math.min(delta, 0.05)
+    const goalTarget = new THREE.Vector3(
+      pose.position.x,
+      pose.center.y + 6,
+      pose.position.z,
+    )
+    const drift = reducedMotion ? 0 : Math.sin(elapsed * 0.06) * 3.0
+    const ascension = Math.max(0, Math.min(t, 10))
+    const goalPosition = new THREE.Vector3(
+      92 + drift,
+      19 + ascension * 0.8,
+      150 + drift * 0.35,
+    )
+
+    if (!initialized.current) {
+      camera.position.copy(goalPosition)
+      targetVec.current.copy(goalTarget)
+      initialized.current = true
+      if (controls) {
+        controls.target.copy(goalTarget)
+        controls.update()
+      }
+    }
+
+    const response = t >= 0 ? 4.2 : 2.3
+    const k = reducedMotion ? 1 : 1 - Math.exp(-response * dt)
+    camera.position.lerp(goalPosition, k)
+    targetVec.current.lerp(goalTarget, k)
+
+    if (controls) {
+      controls.target.copy(targetVec.current)
+      controls.update()
+    } else {
+      camera.lookAt(targetVec.current)
+    }
+  })
+
+  return (
+    <OrbitControls
+      ref={controlsRef}
+      makeDefault
+      enablePan={false}
+      enableZoom
+      enableRotate
+      minDistance={12}
+      maxDistance={900}
+      dampingFactor={0.08}
+      rotateSpeed={0.5}
+      zoomSpeed={0.7}
+      onStart={() => useSimulationStore.getState().enterFreeView('pad')}
+    />
+  )
+}
+
+/**
+ * Non-geographic vehicle inspection. The rocket keeps the same true 41.056 m
+ * size as in the pad scene, but there is deliberately no Earth or launch site
+ * behind it, so its scale can never be confused with a real aerial view.
+ */
+export function InspectCameraRig({ model: _model }: { model: MissionModel }) {
+  const camera = useThree((state) => state.camera)
+  const controlsRef = useRef<any>(null)
+  const initialized = useRef(false)
+  const targetVec = useRef(new THREE.Vector3(0, ROCKET_HEIGHT_M / 2, 0))
+  const reducedMotion = useReducedMotion()
+
+  useEffect(() => {
+    setLens(camera, INSPECT_NEAR, INSPECT_FAR, INSPECT_FOV)
+    initialized.current = false
+  }, [camera])
+
+  useFrame((state, delta) => {
+    const store = useSimulationStore.getState()
+    const controls = controlsRef.current
+    if (store.cameraPreset === 'free') {
+      controls?.update()
+      return
+    }
+
+    const dt = Math.min(delta, 0.05)
+    const elapsed = state.clock.elapsedTime
+    const angle = reducedMotion ? -0.58 : -0.58 + Math.sin(elapsed * 0.065) * 0.24
+    const centerY = ROCKET_HEIGHT_M / 2 + 2
+    const goalTarget = new THREE.Vector3(0, centerY, 0)
+    const distance = 108
+    const goalPosition = new THREE.Vector3(
+      Math.sin(angle) * distance,
+      centerY + 11,
+      Math.cos(angle) * distance,
+    )
+
+    if (!initialized.current) {
+      camera.position.copy(goalPosition)
+      targetVec.current.copy(goalTarget)
+      initialized.current = true
+      if (controls) {
+        controls.target.copy(goalTarget)
+        controls.update()
+      }
+    }
+
+    const k = reducedMotion ? 1 : 1 - Math.exp(-1.5 * dt)
+    camera.position.lerp(goalPosition, k)
+    targetVec.current.lerp(goalTarget, k)
+
+    if (controls) {
+      controls.target.copy(targetVec.current)
+      controls.update()
+    } else {
+      camera.lookAt(targetVec.current)
+    }
+  })
+
+  return (
+    <OrbitControls
+      ref={controlsRef}
+      makeDefault
+      enablePan={false}
+      enableZoom
+      enableRotate
+      minDistance={24}
+      maxDistance={260}
+      dampingFactor={0.08}
+      rotateSpeed={0.55}
+      zoomSpeed={0.7}
+      onStart={() => useSimulationStore.getState().enterFreeView('inspect')}
     />
   )
 }

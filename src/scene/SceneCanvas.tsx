@@ -4,10 +4,11 @@ import { Bloom, EffectComposer, Vignette } from '@react-three/postprocessing'
 import * as THREE from 'three'
 import { getMissionModel } from '../domain/model'
 import type { MissionModel } from '../domain/model'
-import { useSimulationStore } from '../store/simulation'
-import { CameraRig } from './CameraRig'
+import { resolveViewDomain, useSimulationStore, type ViewDomain } from '../store/simulation'
+import { GlobalCameraRig } from './CameraRig'
 import { Earth, StarField } from './Earth'
-import { Rocket } from './Rocket'
+import { LaunchSiteStage } from './LaunchSiteScene'
+import { RocketBeacon } from './RocketBeacon'
 import { LaunchMarker, RiskMarkers, StationBeams, StationMarkers } from './Stations'
 import { TrajectoryLines } from './Trajectory'
 import './scene.css'
@@ -45,12 +46,44 @@ class GlobeErrorBoundary extends Component<{ children: ReactNode }, { failed: bo
   }
 }
 
-function SceneContent({ variant, model }: { variant: SceneVariant; model: MissionModel }) {
+function SceneContent({
+  variant,
+  model,
+  domain,
+}: {
+  variant: SceneVariant
+  model: MissionModel
+  domain: ViewDomain
+}) {
   const sunDir = useMemo(
     () => new THREE.Vector3(model.sunDir.x, model.sunDir.y, model.sunDir.z).normalize(),
     [model],
   )
   const sunLight = useMemo(() => sunDir.clone().multiplyScalar(12), [sunDir])
+
+  const postFx =
+    variant !== 'mini' ? (
+      <EffectComposer multisampling={0}>
+        <Bloom
+          mipmapBlur
+          intensity={variant === 'overview' ? 0.52 : 0.64}
+          luminanceThreshold={0.58}
+          luminanceSmoothing={0.28}
+          radius={0.72}
+        />
+        <Vignette offset={0.22} darkness={0.52} eskil={false} />
+      </EffectComposer>
+    ) : null
+
+  if (domain !== 'orbit') {
+    return (
+      <>
+        <LaunchSiteStage model={model} domain={domain} />
+        {postFx}
+        <ContextWatcher />
+      </>
+    )
+  }
 
   return (
     <>
@@ -62,30 +95,18 @@ function SceneContent({ variant, model }: { variant: SceneVariant; model: Missio
       <StarField />
 
       <TrajectoryLines model={model} variant={variant} />
-      <LaunchMarker variant={variant} />
+      {variant === 'overview' && <LaunchMarker variant={variant} />}
       {variant !== 'overview' && (
         <>
-          <StationMarkers variant={variant} />
+          {variant === 'replay' && <StationMarkers variant={variant} />}
           <StationBeams model={model} variant={variant} />
-          <RiskMarkers model={model} variant={variant} />
-          <Rocket model={model} />
+          {variant === 'replay' && <RiskMarkers model={model} variant={variant} />}
+          <RocketBeacon model={model} />
         </>
       )}
 
-      <CameraRig variant={variant} model={model} />
-
-      {variant !== 'mini' && (
-        <EffectComposer multisampling={0}>
-          <Bloom
-            mipmapBlur
-            intensity={variant === 'overview' ? 0.52 : 0.64}
-            luminanceThreshold={0.58}
-            luminanceSmoothing={0.28}
-            radius={0.72}
-          />
-          <Vignette offset={0.22} darkness={0.52} eskil={false} />
-        </EffectComposer>
-      )}
+      <GlobalCameraRig variant={variant} model={model} />
+      {postFx}
       <ContextWatcher />
     </>
   )
@@ -111,6 +132,9 @@ export function SceneCanvas({ variant }: { variant: SceneVariant }) {
   const missionId = useSimulationStore((s) => s.missionId)
   const model = getMissionModel(missionId)
   const [webglOk] = useState(supportsWebGL2)
+  const domain: ViewDomain = useSimulationStore((s) =>
+    variant === 'replay' ? resolveViewDomain(s.cameraPreset, s.t, s.viewDomain) : 'orbit',
+  )
 
   if (!webglOk) {
     return (
@@ -125,6 +149,7 @@ export function SceneCanvas({ variant }: { variant: SceneVariant }) {
     <div className={`globe-canvas globe-canvas--${variant}`}>
       <GlobeErrorBoundary>
         <Canvas
+          shadows
           dpr={variant === 'mini' ? [1, 1.3] : [1, 2]}
           camera={{ fov: 35, near: 0.008, far: 240, position: [2.1, 1.35, 2.85] }}
           gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
@@ -133,10 +158,10 @@ export function SceneCanvas({ variant }: { variant: SceneVariant }) {
             gl.toneMappingExposure = 1.04
             gl.outputColorSpace = THREE.SRGBColorSpace
           }}
-          aria-label="三维地球与长征二号丁飞行轨迹"
+          aria-label="三维场景：太原 LC-9 发射场、长征二号丁与轨道图"
         >
           <Suspense fallback={null}>
-            <SceneContent variant={variant} model={model} />
+            <SceneContent variant={variant} model={model} domain={domain} />
           </Suspense>
         </Canvas>
       </GlobeErrorBoundary>

@@ -2,11 +2,9 @@ import * as THREE from 'three'
 import { EARTH_RADIUS_KM, latLonToVec } from '../domain/geodesy'
 import type { MissionModel } from '../domain/model'
 import { sampleTrajectory } from '../domain/flight'
+import { ROCKET_HEIGHT_M } from './scales'
 
 export const assetUrl = (file: string) => `${import.meta.env.BASE_URL}textures/${file}`
-
-/** Exaggerated visual scale of the rocket model relative to the earth. */
-export const ROCKET_SCALE = 1.6
 
 /** Convert a domain vector in kilometres into three.js world units (earth radius = 1). */
 export function fromKm(xKm: number, yKm: number, zKm: number): [number, number, number] {
@@ -45,8 +43,12 @@ export function rocketFrame(model: MissionModel, t: number): RocketFrame {
   if (tangent.lengthSq() < 1e-12) tangent.copy(radial)
   tangent.normalize()
   const side = new THREE.Vector3().crossVectors(tangent, radial).normalize()
-  // Exaggerated cutaway scale: the vehicle is intentionally not to scale against the earth.
-  const center = base.clone().addScaledVector(tangent, 0.014 * ROCKET_SCALE)
+  // The global view never draws the vehicle mesh. Keep the frame physical so
+  // the camera can look at the marker from behind without reintroducing the
+  // old ~7000x illustration scale.
+  const center = base
+    .clone()
+    .addScaledVector(tangent, ROCKET_HEIGHT_M / 2 / (EARTH_RADIUS_KM * 1000))
   return { base, center, tangent, radial, side, sample }
 }
 

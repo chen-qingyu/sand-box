@@ -7,7 +7,7 @@ import {
   LocateFixed,
   TriangleAlert,
 } from 'lucide-react'
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { PlaybackBar } from '../components/PlaybackBar'
 import { CHANNEL_META } from '../data/catalog'
 import { T_END, T_MIN, sampleTrajectory } from '../domain/flight'
@@ -15,7 +15,8 @@ import { formatCount, formatMissionTime, formatStopwatch } from '../domain/forma
 import type { MissionModel } from '../domain/model'
 import { flightPhaseInfo } from '../domain/phase'
 import { SceneCanvas } from '../scene/SceneCanvas'
-import { useSimulationStore } from '../store/simulation'
+import { LAUNCH_CUT_SEC } from '../scene/scales'
+import { resolveViewDomain, useSimulationStore } from '../store/simulation'
 import type { Origin, RiskFinding } from '../domain/types'
 import './Replay.css'
 
@@ -201,16 +202,18 @@ function HudPanel({ model }: { model: MissionModel }) {
 
 function ViewPanel() {
   const preset = useSimulationStore((s) => s.cameraPreset)
+  const domain = useSimulationStore((s) => resolveViewDomain(s.cameraPreset, s.t, s.viewDomain))
   const layers = useSimulationStore((s) => s.layers)
   const setCameraPreset = useSimulationStore((s) => s.setCameraPreset)
   const toggleLayer = useSimulationStore((s) => s.toggleLayer)
   const cancelDirector = useSimulationStore((s) => s.cancelDirector)
+  const [seekNotice, setSeekNotice] = useState<string | null>(null)
 
-  const cameras: Array<{ id: 'auto' | 'overview' | 'launch' | 'follow'; label: string; hint: string }> = [
-    { id: 'auto', label: '自动', hint: '随飞行阶段自动切换镜头' },
-    { id: 'overview', label: '全景', hint: '整颗地球' },
-    { id: 'launch', label: '发射场', hint: '太原发射场固定机位' },
-    { id: 'follow', label: '跟随', hint: '追随箭体' },
+  const cameras: Array<{ id: 'auto' | 'overview' | 'launch' | 'inspect'; label: string; hint: string }> = [
+    { id: 'auto', label: '自动', hint: '随飞行阶段自动选尺度：发射场 → 轨道图' },
+    { id: 'overview', label: '全景', hint: '整颗地球的轨道图' },
+    { id: 'launch', label: '发射场', hint: '太原 LC-9 · 1:1 米制；不在窗口时定位到 T−6' },
+    { id: 'inspect', label: '箭体', hint: '检视箭体、分离与抛罩；不是地理视图' },
   ]
   const layerItems: Array<{ key: keyof typeof layers; label: string }> = [
     { key: 'trajectory', label: '弹道' },
@@ -234,6 +237,18 @@ function ViewPanel() {
             title={cam.hint}
             onClick={() => {
               cancelDirector()
+              if (cam.id === 'launch') {
+                const state = useSimulationStore.getState()
+                if (state.t < T_MIN || state.t >= LAUNCH_CUT_SEC) {
+                  useSimulationStore.setState({
+                    t: -6,
+                    playing: false,
+                    selectedEventId: null,
+                  })
+                  setSeekNotice('已定位到 T−6 发射场镜头')
+                  window.setTimeout(() => setSeekNotice(null), 2600)
+                }
+              }
               setCameraPreset(cam.id)
             }}
           >
@@ -242,6 +257,11 @@ function ViewPanel() {
         ))}
       </div>
       {preset === 'free' && <div className="view-free-note">自由视角中 · 点「自动」交还镜头导演</div>}
+      {seekNotice && (
+        <div className="view-free-note" role="status">
+          {seekNotice}
+        </div>
+      )}
 
       <div className="view-layers-head">
         <span className="eyebrow">
@@ -262,7 +282,12 @@ function ViewPanel() {
         ))}
       </div>
       <div className="view-foot">
-        <LocateFixed size={11} /> 载具尺寸为示意放大 · 轨道为公开参数约束下的演示轨道
+        <LocateFixed size={11} />
+        {domain === 'pad'
+          ? '发射场 1:1 米制 · 基地为示意性重建，摆杆与烟尘为艺术化动效'
+          : domain === 'inspect'
+            ? '箭体检视 · 外形 1:1，非地理视图'
+            : '轨道图按真实比例 · 飞行器只以标记显示'}
       </div>
     </aside>
   )
@@ -326,7 +351,7 @@ function directorCaption(model: MissionModel, t: number): { step: string; title:
     return {
       step: '02 / 起飞',
       title: 'T+0 离架',
-      text: '一级推力约 2.96 MN，起飞质量约 249.6 t（公开资料汇总）；载具尺寸为示意放大，非等比例。',
+      text: '一级推力约 2.96 MN，起飞质量约 249.6 t（公开资料汇总）。发射场镜头为 1:1 米制；过塔后切到轨道图，只留飞行标记。',
     }
   }
   if (t < stats.maxQTime) {
@@ -378,6 +403,21 @@ function directorCaption(model: MissionModel, t: number): { step: string; title:
   }
 }
 
+function ScaleBadge() {
+  const domain = useSimulationStore((s) => resolveViewDomain(s.cameraPreset, s.t, s.viewDomain))
+  const text = domain === 'pad'
+    ? '1:1 发射场 · 米制'
+    : domain === 'inspect'
+      ? '箭体检视 · 非地理视'
+      : '轨道图 · 真实比例'
+  return (
+    <div className={`scale-badge scale-badge--${domain}`} role="status" aria-live="polite">
+      <span className="scale-badge-kicker mono">SCALE</span>
+      <span>{text}</span>
+    </div>
+  )
+}
+
 function DirectorCaption({ model }: { model: MissionModel }) {
   const t = useSimulationStore((s) => s.t)
   const text = directorCaption(model, t)
@@ -410,6 +450,7 @@ export function Replay() {
         <SceneCanvas variant="replay" />
       </div>
       <div className="replay-shade" aria-hidden="true" />
+      <ScaleBadge />
 
       <PhasePanel model={model} />
       <HudPanel model={model} />

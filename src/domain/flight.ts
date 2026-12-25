@@ -59,6 +59,13 @@ export interface AscentParams {
   pitchSchedule: PitchNode[]
 }
 
+/** Local launch-site origin in the same spherical frame used by the 3-DOF model. */
+export interface LaunchOrigin {
+  latDeg: number
+  lonDeg: number
+  altKm: number
+}
+
 export type VehicleStage = 'countdown' | 'stage1' | 'stage2' | 'payload'
 
 export interface TrajectorySample {
@@ -117,10 +124,11 @@ export const DEFAULT_PITCH_SCHEDULE: PitchNode[] = [
   { t: 790, deg: 0 },
 ]
 
-export function buildDemoAscent(targetAltKm: number, targetIncDeg: number): AscentParams {
-  // Taiyuan launch centre — public approximate location.
-  const launchLatDeg = 38.8486
-  const launchLonDeg = 111.6075
+export function buildDemoAscent(
+  targetAltKm: number,
+  targetIncDeg: number,
+  origin: LaunchOrigin,
+): AscentParams {
   // t1..t4 are the six LM-2D events published by CGWIC on the VRSS-2 mission page.
   const stage1SepT = 156.659
   const fairingT = 195.659
@@ -128,10 +136,10 @@ export function buildDemoAscent(targetAltKm: number, targetIncDeg: number): Asce
   const vernierCutoffT = 747.7
   const payloadSepT = 779.7
   return {
-    launchLatDeg,
-    launchLonDeg,
-    launchAltKm: 1.4,
-    azimuthDeg: launchAzimuthDeg(launchLatDeg, targetIncDeg),
+    launchLatDeg: origin.latDeg,
+    launchLonDeg: origin.lonDeg,
+    launchAltKm: origin.altKm,
+    azimuthDeg: launchAzimuthDeg(origin.latDeg, targetIncDeg),
     liftOffMassKg: 249600,
     stage1DryKg: 12400,
     stage2DryKg: 4500,

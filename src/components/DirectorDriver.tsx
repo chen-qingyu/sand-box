@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { T_END } from '../domain/flight'
 import { getMissionModel } from '../domain/model'
+import { LAUNCH_CUT_SEC } from '../scene/scales'
 import { useSimulationStore } from '../store/simulation'
 
 /**
@@ -24,6 +25,7 @@ export function DirectorDriver() {
     let stage = 0
     let stageAt = 0
     let disposed = false
+    let fastRate = false
 
     const timer = window.setInterval(() => {
       if (disposed) return
@@ -34,6 +36,11 @@ export function DirectorDriver() {
         return
       }
       const now = performance.now()
+
+      if (!fastRate && state.t >= LAUNCH_CUT_SEC) {
+        fastRate = true
+        useSimulationStore.setState({ rate: 12 })
+      }
 
       if (stage === 0) {
         if (state.t >= T_END - 0.2) {

@@ -10,7 +10,10 @@ import {
 import { EARTH_RADIUS_KM, len, vecToLatLon } from './geodesy'
 
 function freshPrimary() {
-  return integrateAscent(buildDemoAscent(530, 97.44), 530)
+  return integrateAscent(
+    buildDemoAscent(530, 97.44, { latDeg: 38.863128, lonDeg: 111.589567, altKm: 1.4 }),
+    530,
+  )
 }
 
 describe('3-DOF demonstration ascent', () => {
@@ -31,8 +34,8 @@ describe('3-DOF demonstration ascent', () => {
     expect(before.every((s) => s.altKm === samples[0].altKm)).toBe(true)
     const liftoff = samples.find((s) => s.t === 0) as TrajectorySample
     expect(liftoff.altKm).toBeCloseTo(1.4, 2)
-    expect(liftoff.latDeg).toBeCloseTo(38.8486, 3)
-    expect(liftoff.lonDeg).toBeCloseTo(111.6075, 3)
+    expect(liftoff.latDeg).toBeCloseTo(38.863128, 3)
+    expect(liftoff.lonDeg).toBeCloseTo(111.589567, 3)
     expect(samples.find((s) => s.t === 1)!.speedKmS).toBeGreaterThan(0)
   })
 

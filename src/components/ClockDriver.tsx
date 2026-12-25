@@ -20,7 +20,7 @@ export function ClockDriver() {
           next = T_END
           useSimulationStore.setState({ t: next, playing: false })
         } else {
-          useSimulationStore.setState({ t: next })
+          useSimulationStore.getState().setTime(next)
         }
       }
       raf = requestAnimationFrame(tick)

@@ -78,7 +78,11 @@ function buildOrbitRing(trajectory: TrajectorySample[], insertionSec: number): V
 }
 
 export function buildMissionModel(mission: Mission): MissionModel {
-  const params = buildDemoAscent(mission.simulation.altitudeKm, mission.simulation.inclinationDeg)
+  const params = buildDemoAscent(
+    mission.simulation.altitudeKm,
+    mission.simulation.inclinationDeg,
+    MISSION_SITE,
+  )
   if (mission.simulation.pitchSchedule) params.pitchSchedule = mission.simulation.pitchSchedule
   const ascent = integrateAscent(params, mission.simulation.altitudeKm)
   const trajectory = ascent.samples

@@ -1,18 +1,21 @@
-import { useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { sampleTrajectory } from '../domain/flight'
 import type { MissionModel } from '../domain/model'
 import { useSimulationStore } from '../store/simulation'
-import { ROCKET_SCALE, rocketFrame } from './assets'
+import { rocketLocalPose } from './launchFrame'
+import { ROCKET_HEIGHT_M } from './scales'
 
 const Y_AXIS = new THREE.Vector3(0, 1, 0)
 
 /* -------------------------------------------------------------------------- */
-/*  Dimensions — scene units, earth radius = 1.                               */
+/*  Dimensions — model units. Converted to real metres at the scene boundary. */
 /*  Relative proportions follow the public LM-2D figures (H/D ≈ 12.26).       */
 /* -------------------------------------------------------------------------- */
 const TOTAL_HEIGHT = 0.028
+/** One model unit is only an internal modelling unit; the scene is in metres. */
+const METRES_PER_MODEL_UNIT = ROCKET_HEIGHT_M / TOTAL_HEIGHT
 const BODY_R = 0.00115
 const FAIRING_R = 0.00142
 const STAGE1_LEN = 0.0155
@@ -405,7 +408,7 @@ function CylinderDecal({ texture, angleDeg, centerY, width, height, radius, opac
 /* -------------------------------------------------------------------------- */
 /*  Rocket                                                                    */
 /* -------------------------------------------------------------------------- */
-export function Rocket({ model }: { model: MissionModel }) {
+export function Rocket({ model, stage }: { model: MissionModel; stage: 'local' | 'inspect' }) {
   const group = useRef<THREE.Group>(null)
   const stage1 = useRef<THREE.Group>(null)
   const stage2 = useRef<THREE.Group>(null)
@@ -418,6 +421,19 @@ export function Rocket({ model }: { model: MissionModel }) {
   const glowRef = useRef<THREE.Sprite>(null)
   const sparkRef = useRef<THREE.Points>(null)
   const sparkMatRef = useRef<THREE.PointsMaterial>(null)
+
+  useEffect(() => {
+    const root = group.current
+    if (!root) return
+    root.traverse((object) => {
+      const mesh = object as THREE.Mesh
+      if (!mesh.isMesh) return
+      const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material]
+      const transparent = materials.some((material) => material?.transparent)
+      mesh.castShadow = !transparent
+      mesh.receiveShadow = !transparent
+    })
+  }, [])
 
   const times = useMemo(() => {
     const sep = model.events.find((e) => e.id === 'stage-sep')?.tSec ?? 156.659
@@ -541,10 +557,17 @@ export function Rocket({ model }: { model: MissionModel }) {
     const g = group.current
     if (!g) return
     const t = useSimulationStore.getState().t
-    const frame = rocketFrame(model, t)
-    g.position.copy(frame.base)
-    g.scale.setScalar(ROCKET_SCALE)
-    g.quaternion.setFromUnitVectors(Y_AXIS, frame.tangent)
+    if (stage === 'local') {
+      const pose = rocketLocalPose(model, t)
+      g.position.copy(pose.position)
+      g.quaternion.copy(pose.quaternion)
+    } else {
+      // Inspection is not a geographic view: the vehicle stands at the origin
+      // against a neutral studio sky, at the same 1:1 metre scale.
+      g.position.set(0, 0, 0)
+      g.quaternion.identity()
+    }
+    g.scale.setScalar(METRES_PER_MODEL_UNIT)
 
     if (stage1.current) {
       const detachedFor = t - times.sep
@@ -606,16 +629,6 @@ export function Rocket({ model }: { model: MissionModel }) {
     const vacuum = t >= times.sep
     const altitudeKm = sampleTrajectory(model.trajectory, Math.max(0, t)).altKm
     const thinAir = THREE.MathUtils.clamp((altitudeKm - 8) / 55, 0, 1)
-    // The rocket is deliberately exaggerated against the earth, so at low
-    // altitude the exhaust would otherwise intersect the globe. In close
-    // chase shots let the plume draw over the earth; keep normal depth testing
-    // for far / free-orbit views so it never shows through the planet.
-    const plumeDepthTest = state.camera.position.length() > 1.95
-    plumeMaterials.outer.depthTest = plumeDepthTest
-    plumeMaterials.inner.depthTest = plumeDepthTest
-    if (plumeGlow.current) plumeGlow.current.depthTest = plumeDepthTest
-    if (sparkMatRef.current) sparkMatRef.current.depthTest = plumeDepthTest
-
     if (plume.current) {
       plume.current.visible = burning
       if (burning) {
@@ -636,11 +649,17 @@ export function Rocket({ model }: { model: MissionModel }) {
           plume.current.scale.set(1.6 * flicker, 1.32 + 0.1 * Math.sin(state.clock.elapsedTime * 38.0), 1.6 * flicker)
         }
         if (glowRef.current) {
-          glowRef.current.position.y = vacuum ? 0.0162 : -0.0010
-          const glowScale = (vacuum ? 0.0062 : 0.0054) * ramp
+          // The glow sprite is a child of the plume group, so keep this a
+          // local offset. Setting .0162 here as well (the old code did) put
+          // the vacuum glow ~47 m above the rocket, outside every shot.
+          glowRef.current.position.y = vacuum ? 0.0002 : -0.0010
+          const glowScale = (vacuum ? 0.0040 : 0.0054) * ramp
           glowRef.current.scale.set(glowScale, glowScale, 1)
         }
-        if (plumeGlow.current) plumeGlow.current.opacity = (vacuum ? 0.4 : 0.9) * ramp
+        if (plumeGlow.current) {
+          plumeGlow.current.opacity = (vacuum ? 0.34 : 0.9) * ramp
+          plumeGlow.current.color.set(vacuum ? '#b9dcff' : '#ffd6a0')
+        }
       }
     }
 
@@ -990,7 +1009,7 @@ export function Rocket({ model }: { model: MissionModel }) {
           blending={THREE.AdditiveBlending}
             vertexColors
             toneMapped={false}
-            depthTest={false}
+            depthTest
           />
       </points>
     </group>

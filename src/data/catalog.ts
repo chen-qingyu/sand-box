@@ -92,10 +92,10 @@ export const TAIYUAN_SITE: LaunchSite = {
   id: 'taiyuan-lc',
   name: '太原卫星发射中心',
   shortName: '太原',
-  latDeg: 38.8486,
-  lonDeg: 111.6075,
+  latDeg: 38.863128,
+  lonDeg: 111.589567,
   altKm: 1.4,
-  note: '场址坐标为公开近似值，用于几何演示。',
+  note: 'LC-9 工位公开坐标（SpaceLive 工位资料）；高度 1.4 km 为演示假设。2023 年三发任务均从该工位发射。',
 }
 
 export const MISSION_SITE = TAIYUAN_SITE

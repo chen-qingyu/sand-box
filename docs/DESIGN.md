@@ -34,9 +34,11 @@
 ## 3. 体验与视觉
 
 - **三幕结构**：身份（总览）→ 飞行（推演）→ 证据（分析）。任务时钟 `T±` 与「公开资料 + 合成推演」徽标常驻。
-- **主舞台**：全幅 3D 地球、昼夜与晨昏线、按太阳方向着色的双层大气辉光、云影与星空；程序化长二丁（两级、4 台 YF-21C 喷口、YF-24C 主机 + 4 台游机、桁架级间段、四片尾翼、切线成型整流罩、国旗与蓝色标识），高保真羽流、火星粒子、一级分离后翻滚退场、级间分离 / 抛罩 / 星箭分离；尾迹、目标轨道、站点标签与测控波束、风险标记。
-- **地表细节**：远景用 NASA GIBS Blue Marble Shaded Relief & Bathymetry 8K 全球图；近景按相机高度淡入独立导出的 8192×7168 亚洲细节影像（0–56°N、78–142°E，与全球图同源同色）。机位远离地球时关闭细节，避免接缝与额外亮度变化。
-- **镜头导演**：自动镜头随阶段切换（发射场 → 跟随 → 全局地球）；跟随镜头由箭体姿态与局部径向驱动，并强制把机位抬到大气壳层外；拖拽后进入自由视角，点「自动」恢复。`prefers-reduced-motion` 下机位直接落位。
+- **三个尺度域**：轨道图（1 单位 = 6371.0088 km，物理比例，箭体只显示屏幕恒定的位置标记）；发射场（1 单位 = 1 m，41.056 m 的完整程序化长二丁与 LC-9 示意基地、车辆同处真实米制）；箭体检视（米制、无地理背景，只做分离 / 抛罩 / 星箭分离与羽流特写）。三种画面永不在同一帧混用，也不再把放大后的火箭网格贴在地球上；顶部 SCALE 标签和视图面板脚注标明当前尺度。
+- **轨道图**：全幅 3D 地球、昼夜与晨昏线、按太阳方向着色的双层大气辉光、云影与星空；尾迹、目标轨道、站点标签与测控波束、风险标记。飞行器位置用地图标记（真实尺度下小于一个像素），数值高度与速度仍来自同一 3-DOF 模型。
+- **地表细节**：远景用 NASA GIBS Blue Marble Shaded Relief & Bathymetry 8K 全球图；近景按相机高度淡入独立导出的 8192×7168 亚洲细节影像（0–56°N、78–142°E，与全球图同源同色）。机位远离地球时关闭细节，避免接缝与额外亮度变化。本地发射场另用米制地面、程序化远山和独立天空着色器，不在 100 m 机位复用全球 8K 贴图。
+- **发射场**：依公开 LC-9 发射照片特征用 Blender 5.3 自建的示意基地（`tools/blender/build_launch_complex.py` → `public/models/lc9/launch_complex.glb`）。蓝色格构勤务塔、可回收摆杆、塔顶红色吊装设备、独立避雷塔、储罐、水塔、库房、道路、泛光灯位；停车区有 9 辆自制车辆（2 辆测控厢车、勤务车、2 辆消防车、2 辆槽车、吊车、客车）。程序化地形和着色器天空；发射前摆杆回收、点火后槽口烟尘是艺术化动效，不写入任务事件表。基地与车辆**不是实测复原，也不是倾斜摄影 / 3DGS 成果**。
+- **镜头导演**：自动镜头按时间选域：T−10 到 T+10 s 为发射场镜头（约 2× 放慢），过切点后硬切到轨道图；点「发射场」若不在本地窗口则暂停并定位到 T−6；「箭体」切到无地理背景的检视舞台。「跟随」不再是一个镜头模式。拖拽进入自由视角，点「自动」恢复。`prefers-reduced-motion` 下机位直接落位。
 - **导播模式**：90 秒脚本驱动同一 store 与时钟，带编号的字幕；从推演自动切到链路证据与评估页。
 - **设计 token**：`src/styles/global.css` 定义色板、字体、动效与通用控件；深空蓝黑底、暖白正文、遥测青数据色、发动机橙唯一强调色；数字一律等宽 `tabular-nums`。
 - **图表**：自绘 SVG（`LineChart.tsx`）而不是图表库：多序列 / 缺测断线 / 阈值线 / 风险带 / 当前时钟游标 / 悬停提示 / 指针拖拽 seek / ResizeObserver 自适应。遥测视图与链路视图共用。
@@ -46,10 +48,12 @@
 
 | | |
 |---|---|
-| ![总览](screenshots/overview.webp) | ![推演 · 上升](screenshots/replay-ascent.webp) |
-| 态势总览：太原、公开任务档案与演示弹道 | 任务推演：跟随镜头、遥测 HUD 与风险带时间轴 |
-| ![推演 · 级间分离](screenshots/replay-staging.webp) | ![推演 · 地球全景](screenshots/replay-orbit.webp) |
-| 公开时序节点：一、二级分离与二级羽流 | 全局镜头：站点标签、测控波束与风险标记 |
+| ![总览](screenshots/overview.webp) | ![推演 · LC-9 发射场](screenshots/replay-launchpad.webp) |
+| 态势总览：太原、公开任务档案与演示弹道 | 任务推演：LC-9 发射场，1:1 米制，真实比例火箭、塔架与地勤车辆 |
+| ![推演 · 上升](screenshots/replay-ascent.webp) | ![箭体检视 · 级间分离](screenshots/replay-staging.webp) |
+| 上升：真实离地高度、尾焰与塔架尺度关系 | 检验视：一级分离后翻滚退场，二级主机接力（无地理背景） |
+| ![箭体检视 · 抛整流罩](screenshots/replay-fairing.webp) | ![推演 · 轨道图](screenshots/replay-orbit.webp) |
+| 检验视：抛整流罩、两瓣分离、载荷暴露 | 轨道图：真实比例，飞行器只作位置标记；站点标签、测控波束与风险标记 |
 | ![参数比对](screenshots/analysis-compare.webp) | ![遥测数据](screenshots/analysis-telemetry.webp) |
 | 同型号公开档案并排比对（差异 9 / 11 项） | 弹道遥测与地面设备遥测，同一时钟的曲线游标 |
 | ![链路电平](screenshots/analysis-link.webp) | ![风险分析](screenshots/analysis-risk.webp) |
@@ -69,7 +73,7 @@
 | `yijian-14` | 一箭十四星，长二丁，太原 | 2023-01-15 11:14 | 14 星（齐鲁二号/三号、珞珈三号 01 星、吉林一号高分 03D34 星等） | 参考载荷约 491–496 km / 97.4° | 495 km / 97.44° |
 | `yijian-41` | 一箭 41 星，长二丁遥 88，太原 | 2023-06-15 13:30 | 41 星（吉林一号高分 06A 星等） | 公开稿未给出高度 / 倾角 | 500 km / 97.44°（模型假设） |
 
-来源元数据集中在 [`src/data/sources.ts`](../src/data/sources.ts)，应用内「来源与方法」抽屉渲染同样的数据（13 条：官方发布、权威媒体、公开数据集、第三方参考）。SG 数据不含真实遥测；公开来源冲突时在 `VehicleSpec.facts.note` 中说明（例如 700 km SSO 运力 1.2 t / 1.3 t 两版官方页）。
+来源元数据集中在 [`src/data/sources.ts`](../src/data/sources.ts)，应用内「来源与方法」抽屉渲染同样的数据（15 条：官方发布、权威媒体、公开数据集、第三方参考）。SG 数据不含真实遥测；公开来源冲突时在 `VehicleSpec.facts.note` 中说明（例如 700 km SSO 运力 1.2 t / 1.3 t 两版官方页）。
 
 ### 4.2 起源标签
 
@@ -88,6 +92,7 @@ CGWIC 的 VRSS-2 任务页给出的六个 LM-2D 事件（0 / 156.659 / 195.659 /
 - 推力方向：当地“上 / 北 / 东”基上的俯仰程序 `pitch(t)`；发射方位由目标倾角和场址纬度解析推导。
 - 质量计划：起飞 249.6 t；一级干重 12.4 t，二级干重 4.5 t，整流罩 2.1 t，载荷 1.5 t；一 / 二级推进剂等由公开节点与推定的比冲反推；二级主机关机后按游机推进剂和 747.7 s 关机时刻反推游机流量 / 推力。
 - 公开参数：LM-2D 两级、四氧化二氮 / 偏二甲肼、起飞推力约 2,961.6 kN、全长约 41.056 m、直径 3.35 m、起飞质量约 249.6 t、700 km SSO 约 1.3 t（来源与可信度见 `VehicleSpec`）。
+- 发射工位：太原卫星发射中心 LC-9，38.863128°N / 111.589567°E（第三方公开任务页；高度 1.4 km 为演示假设）。三发 2023 任务均在该工位；发射点只由 `MISSION_SITE` 提供，`buildDemoAscent` 不再自带坐标副本。改到 LC-9 后重算的覆盖率为 88.5%；风险时段未变，成都末段最低预测余量由 1.8 更新为 1.9 dB。
 - 标定结果（主任务）：入轨 530.3 km / 7.557 km/s / 路径角 0.95°；目标圆轨道速度 7.600 km/s；偏差 0.3 km / −0.043 km/s。Max-Q 16.6 kPa @ 77.1 s；峰值过载 5.73 g @ 322.6 s。
 - 明确限制：无 J2、风、升力、闭环制导、发动机瞬态、分离扰动；不用于工程分析。脚本 `scripts/validate-data.ts` 对三条档案检验标定容差。
 
@@ -111,7 +116,7 @@ margin   = SNR_pred − 6 dB
 ### 5.4 风险与评估
 
 - **覆盖空窗**：全程任一秒无 active 任务段，持续 ≥ 60 s → warning。主任务：0–89 s，90 s。
-- **链路余量**：每站 active 点中 margin < 3 dB 的连续段 → warning；< 0 → critical。主任务：太原 573–586 s（最低 2.2 dB）、成都 712–729 s（最低 1.8 dB）。
+- **链路余量**：每站 active 点中 margin < 3 dB 的连续段 → warning；< 0 → critical。主任务：太原 573–586 s（最低 2.2 dB）、成都 712–729 s（最低 1.9 dB）。
 - **综合评估**（`src/domain/evaluation.ts`）：四维等权 25%：轨道与时序符合度、测控覆盖、链路余量、数据完整性；每个维度的公式假设、证据数值、权重与贡献分都在 UI 可展开。主任务 90 / A；一箭十四星 93 / A；一箭 41 星 92 / A。
 
 > 这是对「演示弹道与合成遥测自洽性」的评分，不是任务可行性 / 安全性结论。
@@ -145,17 +150,19 @@ Zustand useSimulationStore {missionId, workspace, analysisTab, t, playing, rate,
 DOM / CSS（字体、面板、抽屉、SVG）  +  Three.js / R3F（地球 shader、火箭、站点、Bloom、Vignette）
 ```
 
-- **场景层**：`Earth.tsx`（8K 全球 / 8K 亚洲细节 / 夜 / 云 / 高光 + 相机距离驱动的细节淡入 + 太阳角度加权的大气壳 + 星空；自定义 tonemapping 接入 ACES 管线）、`Rocket.tsx`（按公开比例程序化建模的载具 + 车削喷管/整流罩 + 画布纹理与贴花 + 可分离一级 + 分层羽流 + 火花粒子）、`Stations.tsx`（站点标记 / 标签 / 波束 / 风险标记）、`Trajectory.tsx`（完整轨线渐变色 + 已飞段 + 目标轨道）、`CameraRig.tsx`（镜头导演 / OrbitControls）、`SceneCanvas.tsx`（Canvas、ErrorBoundary、Suspense 纹理、EffectComposer）。
+- **场景层**：`Earth.tsx`（8K 全球 / 8K 亚洲细节 / 夜 / 云 / 高光 + 相机距离驱动的细节淡入 + 太阳角度加权的大气壳 + 星空；自定义 tonemapping 接入 ACES 管线）、`Rocket.tsx`（按公开比例程序化建模的载具 + 车削喷管/整流罩 + 画布纹理与贴花 + 可分离一级 + 分层羽流 + 火花粒子）、`LaunchSiteScene.tsx`（米制发射场：程序化天空 / 地形、泛光灯、烟尘粒子）、`LaunchComplex.tsx`（GLB 基地、摆杆回收）、`RocketBeacon.tsx`（轨道图上的屏幕恒定标记）、`Stations.tsx`、`Trajectory.tsx`、`CameraRig.tsx`（Global / Pad / Inspect 三套机位与 OrbitControls）、`SceneCanvas.tsx`（Canvas、ErrorBoundary、Suspense 纹理、EffectComposer、按域切换）。
+- **尺度契约**：`scales.ts` 定义 41.056 m 箭高与 T+10 s 切点；`launchFrame.ts` 把地球中心 km 坐标换算为发射场米制东/天/南坐标；`Rocket` 只做一次模型单位→米换算（41.056 / 0.028），没有 `ROCKET_SCALE`。`SceneCanvas` 的 `resolveViewDomain` 在同一 Canvas 内切换本地舞台或轨道镜头，本地 GLB 懒加载。`store` 在播放越过切点时从发射场镜头回到「自动」，点击「发射场」若不在窗口会暂停并定位到 T−6。
+- **本地资产**：`public/models/lc9/launch_complex.glb` 3.3 MB / 31 个对象 / 约 46.5k 三角 / 26.3k 顶点；用 `tools/blender/build_launch_complex.py`（Blender 5.3，经官方 Blender MCP 在运行实例中执行与视口审查）生成，`.blend` 源文件保留在 `tools/blender/`。静态网格按材质合并，3 个摆杆、9 辆车独立，泛光灯与塔架灯为发光材质；本地阴影仅用于基地。
 - **状态与时钟**：`ClockDriver` 是唯一时间源；分析页的曲线游标、右侧 Live Stage、中轴时间轴共享它，不存在第二套时钟。切换 mission 时重置 t = −10、暂停、清除选中。
-- **渲染性能**：3D 内火箭 / 站点等逐帧变换走 `useFrame`，只有面板 / 图表订阅节流后的 t；地球为 128 段球体、8K 全球 + 8K 亚洲细节纹理；Bloom + Vignette 在 mini 3D 中关闭。Headless Edge / Intel UHD 做的一次 3 秒 rAF 探针约 115 帧每秒（非功耗设备原生 60 fps 的严格基准），本机 RTX 4060 目测流畅。
+- **渲染性能**：3D 内火箭 / 站点等逐帧变换走 `useFrame`，只有面板 / 图表订阅节流后的 t；地球为 128 段球体、8K 全球 + 8K 亚洲细节纹理；Bloom + Vignette 在 mini 3D 中关闭。Headless Edge / Intel UHD / 1920×1080 的 3 秒 rAF 复测：发射场 T−6 约 81 fps、T+6 约 89 fps、轨道图 T+30 约 101 fps；数值用于同环境前后对比，不是功耗设备的原生 60 fps 基准。本机 RTX 4060 目测流畅。
 - **鲁棒性**：`GlobeErrorBoundary`、WebGL2 检测、`globe-fallback`；纹理 / 字体全部 local；任务切换不重建 Canvas（避免 R3F root 卸载竞态）；prefers-reduced-motion 关闭运镜；Tab 隐藏后 rAF 暂停，delta 被 clamp（≤ 0.1 s）避免跳变。
 - **离线**：`vite.config.ts` 中 `base: './'`；`scripts/serve-dist.mjs` 零依赖静态服务器；所有 HTTP 请求同源。外部来源链接只作为 `<a target=_blank>` 展示，点击前不会加载。
 
 ## 7. 验证
 
-- 单元（Vitest）：26 个测试，覆盖坐标 / 法向 / 视线角 / 方位推导、3-DOF 能量与事件不变量、标定容差、插值、测控任务段、链路模型、风险 finding、评估权重、档案一致性与轨道环。
+- 单元（Vitest）：31 个测试，覆盖坐标 / 法向 / 视线角 / 方位推导、3-DOF 能量与事件不变量、标定容差、插值、测控任务段、链路模型、风险 finding、评估权重、档案一致性与轨道环；新增尺度契约测试（真实 41.056 m、本地米制换算、三个尺度域与 T+10 s 切点）。
 - 数据校验：`scripts/validate-data.ts` 检查源、ID、引用、事件单调、公开基线存在、三条模型标定、风险与覆盖、旧占位数据清除。
-- E2E（Playwright / Edge）：7 个测试，覆盖总览加载 / 同源请求 / 无 console error、任务切换器、推演时间轴 / 事件跳转 / 播放暂停、五个分析视图与曲线 seek 联动、风险定位、导播脚本（先快速推进时钟，再验证链路 → 评估的自动切页）、两个抽屉。
+- E2E（Playwright / Edge）：8 个测试，覆盖总览加载 / 同源请求 / 无 console error、任务切换器、推演时间轴 / 事件跳转 / 播放暂停、尺度感知的发射场 → 轨道图切换、五个分析视图与曲线 seek 联动、风险定位、导播脚本（先快速推进时钟，再验证链路 → 评估的自动切页）、两个抽屉。
 - 构建：`npm run build` 通过（Vite 8，相对资源 base）；`dist/` 可用 `npm run offline` 本地服务。
 - 视觉：1920×1080 主方案截图与 1440×900 抽检在 `test-results`（本地）与 `docs/screenshots`（提交）。
 

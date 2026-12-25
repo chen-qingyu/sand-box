@@ -43,7 +43,7 @@ export function LaunchMarker({ variant }: { variant: SceneVariant }) {
           <div className="globe-label globe-label--site">
             <span className="globe-label-kicker mono">LAUNCH SITE</span>
             <span className="globe-label-name">太原卫星发射中心</span>
-            <span className="globe-label-sub mono">38.85°N · 111.61°E</span>
+            <span className="globe-label-sub mono">LC-9 · {MISSION_SITE.latDeg.toFixed(3)}°N · {MISSION_SITE.lonDeg.toFixed(3)}°E</span>
           </div>
         </Html>
       )}
@@ -57,7 +57,7 @@ export function StationMarkers({ variant }: { variant: SceneVariant }) {
   // City-size rings are ~100 px across in a chase shot and would sit on top of
   // the rocket. Only draw station geometry when the camera is pulled back.
   if (variant !== 'replay') return null
-  const closeShot = (preset === 'auto' && tq < 340) || preset === 'follow' || preset === 'launch'
+  const closeShot = preset === 'auto' && tq < 340
   if (closeShot) return null
   return (
     <group>
@@ -87,7 +87,7 @@ export function StationBeams({ model, variant }: { model: MissionModel; variant:
   const preset = useSimulationStore((s) => s.cameraPreset)
   const visible = useSimulationStore((s) => s.layers.labels)
   if (variant === 'replay') {
-    const closeShot = (preset === 'auto' && tq < 340) || preset === 'follow' || preset === 'launch'
+    const closeShot = preset === 'auto' && tq < 340
     if (closeShot) return null
   }
   if (tq < 0) return null
@@ -144,7 +144,7 @@ export function RiskMarkers({ model, variant }: { model: MissionModel; variant: 
   const showRisks = useSimulationStore((s) => s.layers.risks)
   const preset = useSimulationStore((s) => s.cameraPreset)
   if (!showRisks || variant !== 'replay') return null
-  const closeShot = (preset === 'auto' && tq < 340) || preset === 'follow' || preset === 'launch'
+  const closeShot = preset === 'auto' && tq < 340
   if (closeShot) return null
   const risky = model.risks.filter((r) => r.focusSec > 1)
   return (

@@ -2,11 +2,31 @@ import { create } from 'zustand'
 import { getMissionModel } from '../domain/model'
 import { T_END, T_MIN } from '../domain/flight'
 import { MISSIONS, PRIMARY_MISSION } from '../data/catalog'
+import { LAUNCH_CUT_SEC } from '../scene/scales'
 
 export type Workspace = 'overview' | 'replay' | 'analysis'
 export type AnalysisTab = 'compare' | 'telemetry' | 'link' | 'risk' | 'evaluation'
-export type CameraPreset = 'auto' | 'overview' | 'launch' | 'follow' | 'orbit' | 'free'
+export type CameraPreset = 'auto' | 'overview' | 'launch' | 'inspect' | 'free'
+/** Which scale domain is on screen. Only `free` needs the store to remember it. */
+export type ViewDomain = 'orbit' | 'pad' | 'inspect'
 export type LayerKey = 'trajectory' | 'orbit' | 'links' | 'risks' | 'labels'
+
+export function resolveViewDomain(preset: CameraPreset, t: number, freeDomain: ViewDomain): ViewDomain {
+  if (preset === 'auto') return t < LAUNCH_CUT_SEC ? 'pad' : 'orbit'
+  if (preset === 'overview') return 'orbit'
+  if (preset === 'launch') return 'pad'
+  if (preset === 'inspect') return 'inspect'
+  return freeDomain
+}
+
+/** Leaving the launch window hands the picture back to the auto director. */
+function timeCameraPatch(t: number, state: Pick<SimulationState, 'cameraPreset' | 'viewDomain'>) {
+  const domain = resolveViewDomain(state.cameraPreset, t, state.viewDomain)
+  if (domain === 'pad' && t >= LAUNCH_CUT_SEC) {
+    return { cameraPreset: 'auto' as const, viewDomain: 'orbit' as const }
+  }
+  return {}
+}
 
 export interface Layers {
   trajectory: boolean
@@ -29,6 +49,7 @@ interface SimulationState {
   compareMissionId: string | null
   layers: Layers
   cameraPreset: CameraPreset
+  viewDomain: ViewDomain
   director: boolean
   showSources: boolean
   showStations: boolean
@@ -51,6 +72,7 @@ interface SimulationState {
   setCompareMission: (missionId: string | null) => void
   toggleLayer: (layer: LayerKey) => void
   setCameraPreset: (preset: CameraPreset) => void
+  enterFreeView: (domain: ViewDomain) => void
   setShowSources: (open: boolean) => void
   setShowStations: (open: boolean) => void
   setShowMissionSwitcher: (open: boolean) => void
@@ -73,6 +95,7 @@ export const useSimulationStore = create<SimulationState>((set, get) => ({
   compareMissionId: null,
   layers: { trajectory: true, orbit: true, links: true, risks: true, labels: true },
   cameraPreset: 'auto',
+  viewDomain: 'pad',
   director: false,
   showSources: false,
   showStations: false,
@@ -89,6 +112,7 @@ export const useSimulationStore = create<SimulationState>((set, get) => ({
       selectedRiskId: null,
       compareMissionId: null,
       cameraPreset: 'auto',
+      viewDomain: 'pad',
       director: false,
       showMissionSwitcher: false,
       selectedStationId: 'chengdu',
@@ -106,6 +130,7 @@ export const useSimulationStore = create<SimulationState>((set, get) => ({
       selectedEventId: null,
       selectedRiskId: null,
       cameraPreset: 'auto',
+      viewDomain: 'pad',
       showSources: false,
       showStations: false,
       showMissionSwitcher: false,
@@ -115,11 +140,12 @@ export const useSimulationStore = create<SimulationState>((set, get) => ({
       workspace: 'replay',
       t: T_MIN,
       playing: true,
-      rate: 10,
+      rate: 2,
       director: true,
       selectedEventId: null,
       selectedRiskId: null,
       cameraPreset: 'auto',
+      viewDomain: 'pad',
       analysisTab: 'compare',
       showSources: false,
       showStations: false,
@@ -138,8 +164,16 @@ export const useSimulationStore = create<SimulationState>((set, get) => ({
   },
   setPlaying: (playing) => set({ playing }),
   setRate: (rate) => set({ rate }),
-  setTime: (t) => set({ t: clampTime(t) }),
-  seek: (t) => set({ t: clampTime(t), director: false, selectedEventId: null }),
+  setTime: (t) => {
+    const next = clampTime(t)
+    const state = get()
+    set({ t: next, ...timeCameraPatch(next, state) })
+  },
+  seek: (t) => {
+    const next = clampTime(t)
+    const state = get()
+    set({ t: next, director: false, selectedEventId: null, ...timeCameraPatch(next, state) })
+  },
   selectEvent: (eventId) => {
     if (!eventId) {
       set({ selectedEventId: null })
@@ -148,12 +182,14 @@ export const useSimulationStore = create<SimulationState>((set, get) => ({
     const model = getMissionModel(get().missionId)
     const event = model.events.find((e) => e.id === eventId)
     if (!event) return
+    const nextT = clampTime(event.tSec)
     set({
-      t: clampTime(event.tSec),
+      t: nextT,
       selectedEventId: eventId,
       playing: false,
       director: false,
       selectedRiskId: null,
+      ...timeCameraPatch(nextT, get()),
     })
   },
   selectRisk: (riskId) => {
@@ -164,19 +200,28 @@ export const useSimulationStore = create<SimulationState>((set, get) => ({
     const model = getMissionModel(get().missionId)
     const risk = model.risks.find((r) => r.id === riskId)
     if (!risk) return
+    const nextT = clampTime(risk.focusSec)
     set({
-      t: clampTime(risk.focusSec),
+      t: nextT,
       selectedRiskId: riskId,
       selectedEventId: null,
       selectedStationId: risk.stationId ?? get().selectedStationId,
       playing: false,
       director: false,
+      ...timeCameraPatch(nextT, get()),
     })
   },
   selectStation: (selectedStationId) => set({ selectedStationId }),
   setCompareMission: (compareMissionId) => set({ compareMissionId }),
   toggleLayer: (layer) => set({ layers: { ...get().layers, [layer]: !get().layers[layer] } }),
-  setCameraPreset: (cameraPreset) => set({ cameraPreset }),
+  setCameraPreset: (cameraPreset) => {
+    const state = get()
+    set({
+      cameraPreset,
+      viewDomain: resolveViewDomain(cameraPreset, state.t, state.viewDomain),
+    })
+  },
+  enterFreeView: (viewDomain) => set({ cameraPreset: 'free', viewDomain }),
   setShowSources: (showSources) => set({ showSources }),
   setShowStations: (showStations) => set({ showStations }),
   setShowMissionSwitcher: (showMissionSwitcher) => set({ showMissionSwitcher }),

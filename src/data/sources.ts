@@ -1,6 +1,6 @@
 import type { Source } from '../domain/types'
 
-export const ACCESSED_AT = '2026-12-22'
+export const ACCESSED_AT = '2026-12-25'
 
 export const SOURCES: Source[] = [
   {
@@ -114,6 +114,23 @@ export const SOURCES: Source[] = [
     url: 'https://gibs.earthdata.nasa.gov/',
     kind: 'dataset',
     note: '公有领域。由 GIBS WMS 导出全球 8192×4096 底图与亚洲细节 8192×7168（0–56°N / 78–142°E）两幅影像，本地打包，用于远景与近景细节。',
+  },
+  {
+    id: 'spacelive-lc9',
+    title: '太原卫星发射中心 · LC-9 工位资料',
+    publisher: 'SpaceLive',
+    url: 'https://spacelive.cn/launch/64f098a3-73c2-40ab-b80b-372275149980?timezone=Asia%2fShanghai',
+    kind: 'reference',
+    note: '第三方发射任务页：LC-9 工位经纬度为 38.863128°N / 111.589567°E。工位坐标用于三维演示的几何定位，不是官方测绘数据。',
+  },
+  {
+    id: 'flightatlas-yijian14',
+    title: '6 x Jilin-1, Qilu-2/3 & others — Long March 2D launch',
+    publisher: 'Flight Atlas',
+    url: 'https://www.flightatlas.org/launches/2145-6-x-jilin-1-qilu-2-3-and-others',
+    date: '2023-01-15',
+    kind: 'reference',
+    note: '公开任务记录将 2023-01-15 长二丁任务列在太原卫星发射中心 Launch Complex 9；同型号 2023 年另两发亦见公开发射页的 LC-9 记录。',
   },
 ]
 

@@ -18,7 +18,7 @@ import {
 describe('geodesy', () => {
   it('round-trips latitude / longitude through the globe frame', () => {
     for (const [lat, lon] of [
-      [38.8486, 111.6075],
+      [38.863128, 111.589567],
       [0, 0],
       [-12.5, -77.3],
       [70.1, 179.9],
@@ -32,7 +32,7 @@ describe('geodesy', () => {
   })
 
   it('keeps the local basis orthonormal and right-handed enough for look angles', () => {
-    const basis = localBasis(38.85, 111.61)
+    const basis = localBasis(38.863128, 111.589567)
     expect(len(basis.up)).toBeCloseTo(1, 10)
     expect(len(basis.north)).toBeCloseTo(1, 10)
     expect(len(basis.east)).toBeCloseTo(1, 10)
@@ -60,12 +60,12 @@ describe('geodesy', () => {
   })
 
   it('derives a south-south-west launch azimuth for a 97.44° orbit from Taiyuan', () => {
-    const az = launchAzimuthDeg(38.8486, 97.44)
+    const az = launchAzimuthDeg(38.863128, 97.44)
     expect(az).toBeGreaterThan(180)
     expect(az).toBeLessThan(200)
     expect(az).toBeCloseTo(189.57, 1)
     expect(Math.cos(97.44 * DEG)).toBeCloseTo(
-      Math.cos(38.8486 * DEG) * Math.sin(az * DEG),
+      Math.cos(38.863128 * DEG) * Math.sin(az * DEG),
       6,
     )
   })

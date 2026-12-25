@@ -98,6 +98,19 @@ export function SourcesDrawer() {
             <span className="sources-rule" />
           </div>
           <div className="method-block">
+            <h3>尺度与镜头</h3>
+            <p>
+              演示区分三个尺度域：<strong>轨道图</strong>以地球半径 6371.0088 km 为 1
+              个单位，飞行器在这个尺度下小于一个像素，所以只显示屏幕恒定大小的位置标记；<strong>发射场</strong>以
+              1 场景单位 = 1 m 建档，火箭为 41.056 m，与塔架、车辆处在同一米制尺度；<strong>箭体检视</strong>
+              也使用米制，但没有地理背景，只用于看清分离、抛罩与载荷。三者共用同一个任务时钟，
+              不再把放大后的火箭模型叠在地球上。
+            </p>
+            <p>
+              发射工位使用太原卫星发射中心 LC-9 的公开坐标 38.863128°N / 111.589567°E
+              （第三方公开任务页，仅用于几何定位）；长度与层级来自公开型号参数。起飞后的箭底位置由演示
+              3-DOF 弹道换算到本地米制坐标，T+10 s 切回轨道图。发射场在 T+0 之前处于待发状态。
+            </p>
             <h3>飞行时序</h3>
             <p>
               CGWIC 的 LM-2D 任务页给出 6 个公开飞行事件：起飞 <span className="mono">0 s</span>、一二级分离{' '}
@@ -153,6 +166,11 @@ margin   = SNR_pred − ${LINK_MODEL.requiredSnrDb} dB      告警 < ${LINK_MODE
             </li>
             <li>
               <span>三维与图表</span> Three.js / React Three Fiber 渲染；所有图表为自制 SVG，无第三方网络请求。
+            </li>
+            <li>
+              <span>发射场与车辆</span> 依据公开的太原 LC-9 发射照片特征，用 Blender 自建的<strong>示意性</strong>基地、
+              车辆与程序化地形；仅用于视觉叙事，不是测绘成果，也不是倾斜摄影或 3D Gaussian Splatting
+              重建。摆杆回收、烟尘与探照灯为艺术化动效，不代表实际任务时序。
             </li>
           </ul>
         </section>

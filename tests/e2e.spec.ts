@@ -102,6 +102,36 @@ test.describe('SandBox v2 main flows', () => {
     expect(errors).toEqual([])
   })
 
+  test('scale-aware replay: launch complex at 1:1, then the orbital marker', async ({ page }) => {
+    const errors = captureErrors(page)
+    await load(page, 'mission=hongtu-1&workspace=replay&t=300')
+    await expect(page.locator('.scale-badge')).toContainText('轨道图 · 真实比例')
+    await expect(page.locator('.view-foot')).toContainText('轨道图按真实比例')
+
+    await page.getByRole('button', { name: '发射场', exact: true }).click()
+    const s = await state(page)
+    expect(s.t).toBe(-6)
+    expect(s.cameraPreset).toBe('launch')
+    expect(s.playing).toBe(false)
+    await expect(page.locator('.scale-badge')).toContainText('1:1 发射场')
+    await expect(page.locator('.view-foot')).toContainText('发射场 1:1 米制')
+    await expect(page.locator('.view-foot')).not.toContainText('示意放大')
+    await page.waitForTimeout(900)
+
+    await page.getByRole('button', { name: '自动', exact: true }).click()
+    await page.evaluate(() => {
+      window.__sandbox.store.setState({ t: 9.7, rate: 40, playing: true })
+    })
+    await page.waitForFunction(() => window.__sandbox.store.getState().t > 10.3, undefined, { timeout: 4_000 })
+    await expect(page.locator('.scale-badge')).toContainText('轨道图 · 真实比例')
+    await page.evaluate(() => window.__sandbox.store.setState({ playing: false }))
+
+    await page.getByRole('button', { name: '箭体', exact: true }).click()
+    await expect(page.locator('.scale-badge')).toContainText('箭体检视')
+    await expect(page.locator('.view-foot')).toContainText('非地理视图')
+    expect(errors).toEqual([])
+  })
+
   test('analysis tabs render, switch and link charts to the shared clock', async ({ page }) => {
     const errors = captureErrors(page)
     await load(page, 'mission=hongtu-1&workspace=analysis&tab=compare&t=300')
@@ -179,7 +209,7 @@ test.describe('SandBox v2 main flows', () => {
     expect(s.selectedStationId).toBe('chengdu')
     expect(s.selectedRiskId).toBe('chengdu-margin-712')
     await expect(page.locator('.link-risk-card')).toContainText('成都站')
-    await expect(page.locator('.link-risk-card')).toContainText('最低预测余量 1.8 dB')
+    await expect(page.locator('.link-risk-card')).toContainText('最低预测余量 1.9 dB')
 
     await page.waitForFunction(() => window.__sandbox.store.getState().analysisTab === 'evaluation', undefined, {
       timeout: 10_000,
@@ -197,7 +227,7 @@ test.describe('SandBox v2 main flows', () => {
     await load(page, 'mission=hongtu-1&workspace=overview')
     await page.getByRole('button', { name: /打开数据来源与方法/ }).click()
     await expect(page.locator('.drawer')).toBeVisible()
-    await expect(page.locator('.source-item')).toHaveCount(13)
+    await expect(page.locator('.source-item')).toHaveCount(15)
     await expect(page.locator('.drawer')).toContainText('不是真实遥测')
     await page.keyboard.press('Escape')
     await expect(page.locator('.drawer')).toHaveCount(0)

@@ -1,32 +1,24 @@
 import { create } from 'zustand'
-import { getMissionModel } from '../domain/model'
+import { getMissionModel } from './missionData'
 import { T_END, T_MIN } from '../domain/flight'
 import { MISSIONS, PRIMARY_MISSION } from '../data/catalog'
-import { LAUNCH_CUT_SEC } from '../scene/scales'
+import {
+  clampFollowDistance,
+  DEFAULT_FOLLOW_DISTANCE_M,
+  FOLLOW_MAX_PITCH,
+} from '../scene/adaptiveCamera'
 
 export type Workspace = 'overview' | 'replay' | 'analysis'
 export type AnalysisTab = 'compare' | 'telemetry' | 'link' | 'risk' | 'evaluation'
-export type CameraPreset = 'auto' | 'overview' | 'launch' | 'inspect' | 'free'
-/** Which scale domain is on screen. Only `free` needs the store to remember it. */
-export type ViewDomain = 'orbit' | 'pad' | 'inspect'
 export type LayerKey = 'trajectory' | 'orbit' | 'links' | 'risks' | 'labels'
 
-export function resolveViewDomain(preset: CameraPreset, t: number, freeDomain: ViewDomain): ViewDomain {
-  if (preset === 'auto') return t < LAUNCH_CUT_SEC ? 'pad' : 'orbit'
-  if (preset === 'overview') return 'orbit'
-  if (preset === 'launch') return 'pad'
-  if (preset === 'inspect') return 'inspect'
-  return freeDomain
-}
-
-/** Leaving the launch window hands the picture back to the auto director. */
-function timeCameraPatch(t: number, state: Pick<SimulationState, 'cameraPreset' | 'viewDomain'>) {
-  const domain = resolveViewDomain(state.cameraPreset, t, state.viewDomain)
-  if (domain === 'pad' && t >= LAUNCH_CUT_SEC) {
-    return { cameraPreset: 'auto' as const, viewDomain: 'orbit' as const }
-  }
-  return {}
-}
+/** Everything resets together when a new run starts. */
+const followCameraDefaults = {
+  zoomDistanceM: DEFAULT_FOLLOW_DISTANCE_M,
+  cameraYaw: 0,
+  cameraPitch: 0,
+  cameraTracking: true,
+} as const
 
 export interface Layers {
   trajectory: boolean
@@ -48,8 +40,14 @@ interface SimulationState {
   selectedStationId: string
   compareMissionId: string | null
   layers: Layers
-  cameraPreset: CameraPreset
-  viewDomain: ViewDomain
+  /** Distance from the rocket in metres. The single source for adaptive LOD. */
+  zoomDistanceM: number
+  /** User offsets around the auto tracking direction, in radians. */
+  cameraYaw: number
+  cameraPitch: number
+  /** True while the camera is on the default chase framing. */
+  cameraTracking: boolean
+  cameraResetNonce: number
   director: boolean
   showSources: boolean
   showStations: boolean
@@ -71,8 +69,9 @@ interface SimulationState {
   selectStation: (stationId: string) => void
   setCompareMission: (missionId: string | null) => void
   toggleLayer: (layer: LayerKey) => void
-  setCameraPreset: (preset: CameraPreset) => void
-  enterFreeView: (domain: ViewDomain) => void
+  zoomBy: (factor: number) => void
+  orbitBy: (dx: number, dy: number) => void
+  resetCameraFollow: () => void
   setShowSources: (open: boolean) => void
   setShowStations: (open: boolean) => void
   setShowMissionSwitcher: (open: boolean) => void
@@ -94,8 +93,8 @@ export const useSimulationStore = create<SimulationState>((set, get) => ({
   selectedStationId: 'chengdu',
   compareMissionId: null,
   layers: { trajectory: true, orbit: true, links: true, risks: true, labels: true },
-  cameraPreset: 'auto',
-  viewDomain: 'pad',
+  ...followCameraDefaults,
+  cameraResetNonce: 0,
   director: false,
   showSources: false,
   showStations: false,
@@ -111,8 +110,8 @@ export const useSimulationStore = create<SimulationState>((set, get) => ({
       selectedEventId: null,
       selectedRiskId: null,
       compareMissionId: null,
-      cameraPreset: 'auto',
-      viewDomain: 'pad',
+      ...followCameraDefaults,
+      cameraResetNonce: get().cameraResetNonce + 1,
       director: false,
       showMissionSwitcher: false,
       selectedStationId: 'chengdu',
@@ -129,8 +128,8 @@ export const useSimulationStore = create<SimulationState>((set, get) => ({
       director: false,
       selectedEventId: null,
       selectedRiskId: null,
-      cameraPreset: 'auto',
-      viewDomain: 'pad',
+      ...followCameraDefaults,
+      cameraResetNonce: get().cameraResetNonce + 1,
       showSources: false,
       showStations: false,
       showMissionSwitcher: false,
@@ -144,8 +143,8 @@ export const useSimulationStore = create<SimulationState>((set, get) => ({
       director: true,
       selectedEventId: null,
       selectedRiskId: null,
-      cameraPreset: 'auto',
-      viewDomain: 'pad',
+      ...followCameraDefaults,
+      cameraResetNonce: get().cameraResetNonce + 1,
       analysisTab: 'compare',
       showSources: false,
       showStations: false,
@@ -166,13 +165,11 @@ export const useSimulationStore = create<SimulationState>((set, get) => ({
   setRate: (rate) => set({ rate }),
   setTime: (t) => {
     const next = clampTime(t)
-    const state = get()
-    set({ t: next, ...timeCameraPatch(next, state) })
+    set({ t: next })
   },
   seek: (t) => {
     const next = clampTime(t)
-    const state = get()
-    set({ t: next, director: false, selectedEventId: null, ...timeCameraPatch(next, state) })
+    set({ t: next, director: false, selectedEventId: null })
   },
   selectEvent: (eventId) => {
     if (!eventId) {
@@ -189,7 +186,6 @@ export const useSimulationStore = create<SimulationState>((set, get) => ({
       playing: false,
       director: false,
       selectedRiskId: null,
-      ...timeCameraPatch(nextT, get()),
     })
   },
   selectRisk: (riskId) => {
@@ -208,20 +204,29 @@ export const useSimulationStore = create<SimulationState>((set, get) => ({
       selectedStationId: risk.stationId ?? get().selectedStationId,
       playing: false,
       director: false,
-      ...timeCameraPatch(nextT, get()),
     })
   },
   selectStation: (selectedStationId) => set({ selectedStationId }),
   setCompareMission: (compareMissionId) => set({ compareMissionId }),
   toggleLayer: (layer) => set({ layers: { ...get().layers, [layer]: !get().layers[layer] } }),
-  setCameraPreset: (cameraPreset) => {
+  zoomBy: (factor) => {
+    if (!Number.isFinite(factor) || factor <= 0) return
+    set({ zoomDistanceM: clampFollowDistance(get().zoomDistanceM * factor) })
+  },
+  orbitBy: (dx, dy) => {
     const state = get()
     set({
-      cameraPreset,
-      viewDomain: resolveViewDomain(cameraPreset, state.t, state.viewDomain),
+      cameraYaw: state.cameraYaw + dx * 0.0045,
+      cameraPitch: Math.max(-FOLLOW_MAX_PITCH, Math.min(FOLLOW_MAX_PITCH, state.cameraPitch + dy * 0.0038)),
+      cameraTracking: false,
     })
   },
-  enterFreeView: (viewDomain) => set({ cameraPreset: 'free', viewDomain }),
+  resetCameraFollow: () => {
+    set({
+      ...followCameraDefaults,
+      cameraResetNonce: get().cameraResetNonce + 1,
+    })
+  },
   setShowSources: (showSources) => set({ showSources }),
   setShowStations: (showStations) => set({ showStations }),
   setShowMissionSwitcher: (showMissionSwitcher) => set({ showMissionSwitcher }),

@@ -1,8 +1,9 @@
 import { useEffect } from 'react'
 import { T_END } from '../domain/flight'
-import { getMissionModel } from '../domain/model'
-import { LAUNCH_CUT_SEC } from '../scene/scales'
+import { getMissionModel } from '../store/missionData'
 import { useSimulationStore } from '../store/simulation'
+
+const FAST_RATE_AT_SEC = 10
 
 /**
  * The "director" is a tiny deterministic script that drives the same store
@@ -37,7 +38,7 @@ export function DirectorDriver() {
       }
       const now = performance.now()
 
-      if (!fastRate && state.t >= LAUNCH_CUT_SEC) {
+      if (!fastRate && state.t >= FAST_RATE_AT_SEC) {
         fastRate = true
         useSimulationStore.setState({ rate: 12 })
       }
@@ -54,7 +55,6 @@ export function DirectorDriver() {
               selectedRiskId: worstRisk?.id ?? null,
               selectedEventId: null,
               playing: false,
-              cameraPreset: 'auto',
             })
             stage = 1
             stageAt = now

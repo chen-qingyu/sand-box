@@ -54,6 +54,14 @@
   letter-spacing: 0.16em;
 }
 
+.scale-badge-distance {
+  padding-left: 9px;
+  border-left: 1px solid rgba(134, 187, 219, 0.22);
+  color: var(--text);
+  font-size: 9px;
+  letter-spacing: 0.03em;
+}
+
 .scale-badge--inspect .scale-badge-kicker {
   color: var(--amber);
 }
@@ -411,6 +419,77 @@
   color: var(--dim);
   font-size: 9px;
   letter-spacing: 0.02em;
+}
+
+.view-follow-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 154, 86, 0.48);
+  background: linear-gradient(120deg, rgba(85, 46, 22, 0.48), rgba(18, 28, 38, 0.6));
+  color: var(--orange-soft);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    background 0.2s,
+    transform 0.2s;
+}
+
+.view-follow-btn:hover {
+  border-color: rgba(255, 185, 120, 0.8);
+  background: linear-gradient(120deg, rgba(105, 56, 24, 0.58), rgba(22, 35, 48, 0.68));
+}
+
+.view-follow-btn:active {
+  transform: translateY(1px);
+}
+
+.view-follow-btn svg {
+  flex: 0 0 auto;
+}
+
+.view-follow-btn strong,
+.view-follow-btn small {
+  display: block;
+}
+
+.view-follow-btn strong {
+  font-size: 12px;
+  font-weight: 560;
+  letter-spacing: 0.04em;
+}
+
+.view-follow-btn small {
+  margin-top: 2px;
+  color: var(--dim);
+  font-size: 9px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}
+
+.view-follow-btn:not(.is-tracking) {
+  border-color: rgba(123, 220, 255, 0.5);
+  color: var(--cyan-soft);
+}
+
+.view-follow-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+  color: var(--dim);
+  font-size: 9px;
+  letter-spacing: 0.02em;
+}
+
+.view-follow-status span:first-child {
+  color: var(--cyan);
 }
 
 .view-camera-row {

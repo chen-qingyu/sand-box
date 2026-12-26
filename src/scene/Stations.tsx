@@ -8,6 +8,7 @@ import { sampleTrajectory } from '../domain/flight'
 import type { MissionModel } from '../domain/model'
 import { useSimulationStore } from '../store/simulation'
 import { fromKm, unitGeo } from './assets'
+import { EARTH_OVERLAYS_MIN_DISTANCE_M } from './adaptiveCamera'
 import './scene.css'
 
 type SceneVariant = 'overview' | 'replay' | 'mini'
@@ -52,13 +53,11 @@ export function LaunchMarker({ variant }: { variant: SceneVariant }) {
 }
 
 export function StationMarkers({ variant }: { variant: SceneVariant }) {
-  const tq = useSimulationStore((s) => Math.floor(s.t))
-  const preset = useSimulationStore((s) => s.cameraPreset)
-  // City-size rings are ~100 px across in a chase shot and would sit on top of
-  // the rocket. Only draw station geometry when the camera is pulled back.
+  const wideView = useSimulationStore((s) => s.zoomDistanceM >= EARTH_OVERLAYS_MIN_DISTANCE_M)
+  // City-size rings are ~100 px across close to the Earth and would sit on top
+  // of the vehicle. They belong to the wide, whole-globe end of the zoom only.
   if (variant !== 'replay') return null
-  const closeShot = preset === 'auto' && tq < 340
-  if (closeShot) return null
+  if (!wideView) return null
   return (
     <group>
       {STATIONS.map((station) => {
@@ -84,12 +83,9 @@ export function StationMarkers({ variant }: { variant: SceneVariant }) {
 export function StationBeams({ model, variant }: { model: MissionModel; variant: SceneVariant }) {
   const tq = useSimulationStore((s) => Math.floor(s.t))
   const showLinks = useSimulationStore((s) => s.layers.links)
-  const preset = useSimulationStore((s) => s.cameraPreset)
   const visible = useSimulationStore((s) => s.layers.labels)
-  if (variant === 'replay') {
-    const closeShot = preset === 'auto' && tq < 340
-    if (closeShot) return null
-  }
+  const wideView = useSimulationStore((s) => s.zoomDistanceM >= EARTH_OVERLAYS_MIN_DISTANCE_M)
+  if (variant === 'replay' && !wideView) return null
   if (tq < 0) return null
   const showLabels = visible && variant === 'replay'
   const sample = sampleTrajectory(model.trajectory, tq)
@@ -142,10 +138,9 @@ export function StationBeams({ model, variant }: { model: MissionModel; variant:
 export function RiskMarkers({ model, variant }: { model: MissionModel; variant: SceneVariant }) {
   const tq = useSimulationStore((s) => Math.floor(s.t))
   const showRisks = useSimulationStore((s) => s.layers.risks)
-  const preset = useSimulationStore((s) => s.cameraPreset)
+  const wideView = useSimulationStore((s) => s.zoomDistanceM >= EARTH_OVERLAYS_MIN_DISTANCE_M)
   if (!showRisks || variant !== 'replay') return null
-  const closeShot = preset === 'auto' && tq < 340
-  if (closeShot) return null
+  if (!wideView) return null
   const risky = model.risks.filter((r) => r.focusSec > 1)
   return (
     <group>

@@ -42,7 +42,12 @@ export function rocketFrame(model: MissionModel, t: number): RocketFrame {
   const tangent = pb.sub(pa)
   if (tangent.lengthSq() < 1e-12) tangent.copy(radial)
   tangent.normalize()
-  const side = new THREE.Vector3().crossVectors(tangent, radial).normalize()
+  const side = new THREE.Vector3().crossVectors(tangent, radial)
+  if (side.lengthSq() < 1e-12) {
+    side.set(1, 0, 0).addScaledVector(radial, -radial.x)
+    if (side.lengthSq() < 1e-10) side.set(0, 0, 1).addScaledVector(radial, -radial.z)
+  }
+  side.normalize()
   // The global view never draws the vehicle mesh. Keep the frame physical so
   // the camera can look at the marker from behind without reintroducing the
   // old ~7000x illustration scale.

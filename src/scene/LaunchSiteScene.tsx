@@ -3,8 +3,7 @@ import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import type { MissionModel } from '../domain/model'
 import { useSimulationStore } from '../store/simulation'
-import { InspectCameraRig, PadCameraRig } from './CameraRig'
-import { StarField } from './Earth'
+import { ChaseCameraRig } from './CameraRig'
 import { LaunchComplex } from './LaunchComplex'
 import { launchLocalDirection } from './launchFrame'
 import { Rocket } from './Rocket'
@@ -166,6 +165,12 @@ function makeTerrainGeometry(): THREE.PlaneGeometry {
 }
 
 function LocalSky({ sunDir, sunAltitudeDeg }: { sunDir: THREE.Vector3; sunAltitudeDeg: number }) {
+  const skyRef = useRef<THREE.Mesh>(null)
+  useFrame(({ camera }) => {
+    // The dome follows the camera so it stays a backdrop even when the chase
+    // camera pulls far above the pad during a wheel zoom.
+    skyRef.current?.position.copy(camera.position)
+  })
   const palette = useMemo(() => {
     const day = THREE.MathUtils.smoothstep(sunAltitudeDeg, 5, 30)
     return {
@@ -184,7 +189,7 @@ function LocalSky({ sunDir, sunAltitudeDeg }: { sunDir: THREE.Vector3; sunAltitu
     [palette, sunDir],
   )
   return (
-    <mesh renderOrder={-10}>
+    <mesh ref={skyRef} renderOrder={-10}>
       <sphereGeometry args={[14000, 48, 24]} />
       <shaderMaterial
         vertexShader={SKY_VERTEX}
@@ -410,29 +415,12 @@ function PadStage({ model }: { model: MissionModel }) {
       <LaunchComplex />
       <PadExhaust />
       <Rocket model={model} stage="local" />
-      <PadCameraRig model={model} />
+      <ChaseCameraRig model={model} />
     </>
   )
 }
 
-function InspectStage({ model }: { model: MissionModel }) {
-  return (
-    <>
-      <mesh renderOrder={-20}>
-        <sphereGeometry args={[650, 32, 18]} />
-        <meshBasicMaterial color="#050810" side={THREE.BackSide} depthWrite={false} />
-      </mesh>
-      <StarField />
-      <ambientLight intensity={0.3} color="#c7d6f4" />
-      <directionalLight position={[85, 130, 110]} intensity={3.4} color="#fff1dc" />
-      <directionalLight position={[-100, 55, -80]} intensity={1.25} color="#7fb3ff" />
-      <directionalLight position={[0, 70, -120]} intensity={1.1} color="#ffae68" />
-      <Rocket model={model} stage="inspect" />
-      <InspectCameraRig model={model} />
-    </>
-  )
-}
-
-export function LaunchSiteStage({ model, domain }: { model: MissionModel; domain: 'pad' | 'inspect' }) {
-  return domain === 'pad' ? <PadStage model={model} /> : <InspectStage model={model} />
+/** Launch-pad environment used by the near LOD while the rocket is low. */
+export function LaunchPadStage({ model }: { model: MissionModel }) {
+  return <PadStage model={model} />
 }

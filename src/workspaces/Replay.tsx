@@ -7,7 +7,7 @@ import {
   LocateFixed,
   TriangleAlert,
 } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { PlaybackBar } from '../components/PlaybackBar'
 import { CHANNEL_META } from '../data/catalog'
 import { T_END, T_MIN, sampleTrajectory } from '../domain/flight'
@@ -15,8 +15,12 @@ import { formatCount, formatMissionTime, formatStopwatch } from '../domain/forma
 import type { MissionModel } from '../domain/model'
 import { flightPhaseInfo } from '../domain/phase'
 import { SceneCanvas } from '../scene/SceneCanvas'
-import { LAUNCH_CUT_SEC } from '../scene/scales'
-import { resolveViewDomain, useSimulationStore } from '../store/simulation'
+import {
+  formatFollowDistance,
+  globeStageOpacity,
+  markerOpacityForDistance,
+} from '../scene/adaptiveCamera'
+import { useSimulationStore } from '../store/simulation'
 import type { Origin, RiskFinding } from '../domain/types'
 import './Replay.css'
 
@@ -201,20 +205,11 @@ function HudPanel({ model }: { model: MissionModel }) {
 }
 
 function ViewPanel() {
-  const preset = useSimulationStore((s) => s.cameraPreset)
-  const domain = useSimulationStore((s) => resolveViewDomain(s.cameraPreset, s.t, s.viewDomain))
   const layers = useSimulationStore((s) => s.layers)
-  const setCameraPreset = useSimulationStore((s) => s.setCameraPreset)
   const toggleLayer = useSimulationStore((s) => s.toggleLayer)
-  const cancelDirector = useSimulationStore((s) => s.cancelDirector)
-  const [seekNotice, setSeekNotice] = useState<string | null>(null)
-
-  const cameras: Array<{ id: 'auto' | 'overview' | 'launch' | 'inspect'; label: string; hint: string }> = [
-    { id: 'auto', label: '自动', hint: '随飞行阶段自动选尺度：发射场 → 轨道图' },
-    { id: 'overview', label: '全景', hint: '整颗地球的轨道图' },
-    { id: 'launch', label: '发射场', hint: '太原 LC-9 · 1:1 米制；不在窗口时定位到 T−6' },
-    { id: 'inspect', label: '箭体', hint: '检视箭体、分离与抛罩；不是地理视图' },
-  ]
+  const zoomDistanceM = useSimulationStore((s) => s.zoomDistanceM)
+  const tracking = useSimulationStore((s) => s.cameraTracking)
+  const resetCameraFollow = useSimulationStore((s) => s.resetCameraFollow)
   const layerItems: Array<{ key: keyof typeof layers; label: string }> = [
     { key: 'trajectory', label: '弹道' },
     { key: 'orbit', label: '目标轨道' },
@@ -227,41 +222,23 @@ function ViewPanel() {
     <aside className="replay-panel view-panel">
       <div className="rp-head">
         <span className="eyebrow">CAMERA</span>
-        <span className="view-drag-hint">拖拽可自由观察</span>
+        <span className="view-drag-hint">滚轮缩放 · 拖拽环绕</span>
       </div>
-      <div className="view-camera-row">
-        {cameras.map((cam) => (
-          <button
-            key={cam.id}
-            className={`view-cam-btn ${preset === cam.id ? 'is-active' : ''}`}
-            title={cam.hint}
-            onClick={() => {
-              cancelDirector()
-              if (cam.id === 'launch') {
-                const state = useSimulationStore.getState()
-                if (state.t < T_MIN || state.t >= LAUNCH_CUT_SEC) {
-                  useSimulationStore.setState({
-                    t: -6,
-                    playing: false,
-                    selectedEventId: null,
-                  })
-                  setSeekNotice('已定位到 T−6 发射场镜头')
-                  window.setTimeout(() => setSeekNotice(null), 2600)
-                }
-              }
-              setCameraPreset(cam.id)
-            }}
-          >
-            {cam.label}
-          </button>
-        ))}
+      <button
+        className={`view-follow-btn ${tracking ? 'is-tracking' : ''}`}
+        onClick={() => resetCameraFollow()}
+        title="将镜头拉回火箭近景，清除手动环绕，恢复自动跟踪"
+      >
+        <LocateFixed size={15} />
+        <span>
+          <strong>回到火箭近景</strong>
+          <small>{tracking ? '自动跟踪中' : '点击复位 · 恢复自动跟踪'}</small>
+        </span>
+      </button>
+      <div className="view-follow-status" role="status">
+        <span>{tracking ? '自动跟踪' : '手动环绕'}</span>
+        <span className="mono">跟随距离 {formatFollowDistance(zoomDistanceM)}</span>
       </div>
-      {preset === 'free' && <div className="view-free-note">自由视角中 · 点「自动」交还镜头导演</div>}
-      {seekNotice && (
-        <div className="view-free-note" role="status">
-          {seekNotice}
-        </div>
-      )}
 
       <div className="view-layers-head">
         <span className="eyebrow">
@@ -283,11 +260,7 @@ function ViewPanel() {
       </div>
       <div className="view-foot">
         <LocateFixed size={11} />
-        {domain === 'pad'
-          ? '发射场 1:1 米制 · 基地为示意性重建，摆杆与烟尘为艺术化动效'
-          : domain === 'inspect'
-            ? '箭体检视 · 外形 1:1，非地理视图'
-            : '轨道图按真实比例 · 飞行器只以标记显示'}
+        单一自适应跟随 · 近景为 1:1 箭体与发射场；拉远后自然过渡为地球轨道图上的位置标记
       </div>
     </aside>
   )
@@ -351,7 +324,7 @@ function directorCaption(model: MissionModel, t: number): { step: string; title:
     return {
       step: '02 / 起飞',
       title: 'T+0 离架',
-      text: '一级推力约 2.96 MN，起飞质量约 249.6 t（公开资料汇总）。发射场镜头为 1:1 米制；过塔后切到轨道图，只留飞行标记。',
+      text: '一级推力约 2.96 MN，起飞质量约 249.6 t（公开资料汇总）。镜头以 1:1 米制近景跟随火箭；滚轮拉远才会逐渐过渡到地球上的位置标记。',
     }
   }
   if (t < stats.maxQTime) {
@@ -404,16 +377,19 @@ function directorCaption(model: MissionModel, t: number): { step: string; title:
 }
 
 function ScaleBadge() {
-  const domain = useSimulationStore((s) => resolveViewDomain(s.cameraPreset, s.t, s.viewDomain))
-  const text = domain === 'pad'
-    ? '1:1 发射场 · 米制'
-    : domain === 'inspect'
-      ? '箭体检视 · 非地理视'
-      : '轨道图 · 真实比例'
+  const distanceM = useSimulationStore((s) => s.zoomDistanceM)
+  const globe = globeStageOpacity(distanceM)
+  const text =
+    globe >= 0.98
+      ? '地球跟随 · 真实比例'
+      : markerOpacityForDistance(distanceM) > 0.05
+        ? '自适应跟随 · 箭体 → 标记'
+        : '近景跟随 · 1:1 箭体'
   return (
-    <div className={`scale-badge scale-badge--${domain}`} role="status" aria-live="polite">
-      <span className="scale-badge-kicker mono">SCALE</span>
+    <div className={`scale-badge ${globe >= 0.98 ? 'scale-badge--orbit' : ''}`} role="status" aria-live="polite">
+      <span className="scale-badge-kicker mono">FOLLOW</span>
       <span>{text}</span>
+      <span className="scale-badge-distance mono">{formatFollowDistance(distanceM)}</span>
     </div>
   )
 }
@@ -476,4 +452,4 @@ function ViewStack() {
   )
 }
 
-import { getMissionModel as getModel } from '../domain/model'
+import { getMissionModel as getModel } from '../store/missionData'

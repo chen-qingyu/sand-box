@@ -102,33 +102,86 @@ test.describe('SandBox v2 main flows', () => {
     expect(errors).toEqual([])
   })
 
-  test('scale-aware replay: launch complex at 1:1, then the orbital marker', async ({ page }) => {
+  test('adaptive replay keeps a rocket close-up across the old T+10 and T+742 boundaries', async ({ page }) => {
+    const errors = captureErrors(page)
+    await load(page, 'mission=hongtu-1&workspace=replay&t=-10')
+    await expect(page.locator('.scale-badge')).toContainText('近景跟随')
+    await expect(page.locator('.scale-badge')).toContainText('132 m')
+    await expect(page.locator('.view-follow-btn')).toContainText('自动跟踪中')
+    await expect(page.locator('.adaptive-layer--near')).toHaveCount(1)
+    await expect(page.locator('.adaptive-layer--globe')).toHaveCount(0)
+
+    // Advance the shared clock through both old camera cut points. Nothing in
+    // the store may reset the zoom or hand the view to a global camera.
+    await page.evaluate(() => {
+      window.__sandbox.store.setState({ t: 9.7, rate: 12, playing: true })
+    })
+    await page.waitForFunction(() => window.__sandbox.store.getState().t > 12, undefined, { timeout: 5_000 })
+    let s = await state(page)
+    expect(s.zoomDistanceM).toBe(132)
+    expect(s.cameraTracking).toBe(true)
+    await expect(page.locator('.scale-badge')).toContainText('近景跟随')
+    await expect(page.locator('.adaptive-layer--globe')).toHaveCount(0)
+
+    await page.evaluate(() => {
+      window.__sandbox.store.setState({ t: 740, playing: true })
+    })
+    await page.waitForFunction(() => window.__sandbox.store.getState().t > 744, undefined, { timeout: 5_000 })
+    await page.evaluate(() => window.__sandbox.store.setState({ playing: false }))
+    s = await state(page)
+    expect(s.zoomDistanceM).toBe(132)
+    expect(s.cameraTracking).toBe(true)
+    await expect(page.locator('.scale-badge')).toContainText('近景跟随')
+    await expect(page.locator('.adaptive-layer--globe')).toHaveCount(0)
+    expect(errors).toEqual([])
+  })
+
+  test('wheel zoom is continuous, the marker takes over, and the button restores close tracking', async ({ page }) => {
     const errors = captureErrors(page)
     await load(page, 'mission=hongtu-1&workspace=replay&t=300')
-    await expect(page.locator('.scale-badge')).toContainText('轨道图 · 真实比例')
-    await expect(page.locator('.view-foot')).toContainText('轨道图按真实比例')
+    await page.mouse.move(960, 540)
+    await page.mouse.wheel(0, 400)
+    await page.waitForTimeout(350)
+    let s = await state(page)
+    expect(s.zoomDistanceM).toBeGreaterThan(132)
+    expect(s.zoomDistanceM).toBeLessThan(2000)
+    expect(s.cameraTracking).toBe(true)
+    expect(await page.locator('.rocket-screen-marker').evaluate((el) => Number(getComputedStyle(el).opacity))).toBeLessThan(0.2)
 
-    await page.getByRole('button', { name: '发射场', exact: true }).click()
-    const s = await state(page)
-    expect(s.t).toBe(-6)
-    expect(s.cameraPreset).toBe('launch')
-    expect(s.playing).toBe(false)
-    await expect(page.locator('.scale-badge')).toContainText('1:1 发射场')
-    await expect(page.locator('.view-foot')).toContainText('发射场 1:1 米制')
-    await expect(page.locator('.view-foot')).not.toContainText('示意放大')
-    await page.waitForTimeout(900)
+    // A farther wheel step reaches the marker hand-over while still showing the local stage.
+    await page.evaluate(() => window.__sandbox.store.setState({ zoomDistanceM: 3000 }))
+    await page.waitForTimeout(200)
+    expect(await page.locator('.rocket-screen-marker').evaluate((el) => Number(getComputedStyle(el).opacity))).toBeGreaterThan(0.5)
+    await expect(page.locator('.scale-badge')).toContainText('箭体 → 标记')
+    await expect(page.locator('.adaptive-layer--globe')).toHaveCount(0)
 
-    await page.getByRole('button', { name: '自动', exact: true }).click()
-    await page.evaluate(() => {
-      window.__sandbox.store.setState({ t: 9.7, rate: 40, playing: true })
-    })
-    await page.waitForFunction(() => window.__sandbox.store.getState().t > 10.3, undefined, { timeout: 4_000 })
-    await expect(page.locator('.scale-badge')).toContainText('轨道图 · 真实比例')
-    await page.evaluate(() => window.__sandbox.store.setState({ playing: false }))
+    // Keep pulling out: the globe layer mounts and cross-dissolves in.
+    await page.evaluate(() => window.__sandbox.store.setState({ zoomDistanceM: 23_000_000 }))
+    await expect(page.locator('.adaptive-layer--globe')).toHaveCount(1)
+    await expect(page.locator('.scale-badge')).toContainText('地球跟随')
+    await page.waitForTimeout(1_200)
+    expect(await page.locator('.adaptive-layer--near').evaluate((el) => Number(getComputedStyle(el).opacity))).toBe(0)
 
-    await page.getByRole('button', { name: '箭体', exact: true }).click()
-    await expect(page.locator('.scale-badge')).toContainText('箭体检视')
-    await expect(page.locator('.view-foot')).toContainText('非地理视图')
+    // Drag still orbits around the rocket, and the primary button restores the
+    // default close chase with automatic tracking.
+    await page.mouse.move(960, 540)
+    await page.mouse.down()
+    await page.mouse.move(1040, 570, { steps: 6 })
+    await page.mouse.up()
+    s = await state(page)
+    expect(s.cameraTracking).toBe(false)
+    expect(Math.abs(s.cameraYaw) + Math.abs(s.cameraPitch)).toBeGreaterThan(0)
+    await expect(page.locator('.view-follow-status')).toContainText('手动环绕')
+
+    await page.getByRole('button', { name: /回到火箭近景/ }).click()
+    await page.waitForTimeout(250)
+    s = await state(page)
+    expect(s.zoomDistanceM).toBe(132)
+    expect(s.cameraYaw).toBe(0)
+    expect(s.cameraPitch).toBe(0)
+    expect(s.cameraTracking).toBe(true)
+    await expect(page.locator('.scale-badge')).toContainText('近景跟随')
+    await expect(page.locator('.view-follow-btn')).toContainText('自动跟踪中')
     expect(errors).toEqual([])
   })
 

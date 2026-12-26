@@ -36,7 +36,7 @@ function makeBeaconTexture(): THREE.CanvasTexture {
  * at its actual position. The numeric altitude/speed HUD remains the source
  * of truth for the vehicle's real scale.
  */
-export function RocketBeacon({ model }: { model: MissionModel }) {
+export function RocketBeacon({ model, opacity = 0.96 }: { model: MissionModel; opacity?: number }) {
   const sprite = useRef<THREE.Sprite>(null)
   const texture = useMemo(makeBeaconTexture, [])
 
@@ -47,10 +47,12 @@ export function RocketBeacon({ model }: { model: MissionModel }) {
     if (!object) return
     const t = useSimulationStore.getState().t
     const frame = rocketFrame(model, t)
-    // A tiny radial lift keeps the map marker clear of the earth depth buffer;
-    // it is a symbol offset, not a claim about the vehicle's position.
-    const rr = frame.base.clone().normalize()
-    object.position.copy(frame.base).addScaledVector(rr, 0.0008)
+    // The marker is the screen-constant LOD for the real vehicle centre. It is
+    // depth-test-free, so no radial symbol offset is needed and it stays
+    // aligned with the camera target while the globe cross-dissolves in.
+    object.position.copy(frame.center)
+    const material = object.material as THREE.SpriteMaterial
+    material.opacity = opacity
     const perspective = state.camera as THREE.PerspectiveCamera
     const distance = state.camera.position.distanceTo(object.position)
     const worldPerPixel =

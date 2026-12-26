@@ -275,7 +275,7 @@ export function Earth({ sunDir }: { sunDir: THREE.Vector3 }) {
   )
 }
 
-export function StarField() {
+export function StarField({ radius = 60, size = 0.055 }: { radius?: number; size?: number } = {}) {
   const geometry = useMemo(() => {
     const count = 1900
     const positions = new Float32Array(count * 3)
@@ -294,7 +294,7 @@ export function StarField() {
     for (let i = 0; i < count; i++) {
       const theta = rand() * Math.PI * 2
       const z = rand() * 2 - 1
-      const r = 35 + rand() * 55
+      const r = radius * (0.58 + rand() * 0.92)
       const xy = Math.sqrt(1 - z * z)
       positions[i * 3] = Math.cos(theta) * xy * r
       positions[i * 3 + 1] = z * r
@@ -334,7 +334,7 @@ export function StarField() {
     <points geometry={geometry} frustumCulled={false}>
       <pointsMaterial
         map={sprite}
-        size={0.055}
+        size={size}
         sizeAttenuation
         vertexColors
         transparent

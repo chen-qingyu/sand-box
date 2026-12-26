@@ -408,7 +408,7 @@ function CylinderDecal({ texture, angleDeg, centerY, width, height, radius, opac
 /* -------------------------------------------------------------------------- */
 /*  Rocket                                                                    */
 /* -------------------------------------------------------------------------- */
-export function Rocket({ model, stage }: { model: MissionModel; stage: 'local' | 'inspect' }) {
+export function Rocket({ model, stage }: { model: MissionModel; stage: 'local' | 'inspect' | 'chase' }) {
   const group = useRef<THREE.Group>(null)
   const stage1 = useRef<THREE.Group>(null)
   const stage2 = useRef<THREE.Group>(null)
@@ -560,6 +560,13 @@ export function Rocket({ model, stage }: { model: MissionModel; stage: 'local' |
     if (stage === 'local') {
       const pose = rocketLocalPose(model, t)
       g.position.copy(pose.position)
+      g.quaternion.copy(pose.quaternion)
+    } else if (stage === 'chase') {
+      // Floating-origin chase stage: position is the vehicle base, attitude is
+      // still the real trajectory tangent. This stays numerically stable even
+      // when the rocket is thousands of kilometres downrange.
+      const pose = rocketLocalPose(model, t)
+      g.position.set(0, 0, 0)
       g.quaternion.copy(pose.quaternion)
     } else {
       // Inspection is not a geographic view: the vehicle stands at the origin

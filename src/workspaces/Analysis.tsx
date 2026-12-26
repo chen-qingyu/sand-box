@@ -10,7 +10,7 @@ import {
 import { useEffect, useRef } from 'react'
 import { getMission } from '../data/catalog'
 import { formatMissionTime, formatStopwatch } from '../domain/format'
-import { getMissionModel } from '../domain/model'
+import { getMissionModel } from '../store/missionData'
 import { flightPhaseInfo } from '../domain/phase'
 import { SceneCanvas } from '../scene/SceneCanvas'
 import { useThrottledTime } from '../store/hooks'

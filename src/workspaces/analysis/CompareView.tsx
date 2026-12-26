@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react'
 import { MISSIONS, STATIONS } from '../../data/catalog'
 import { formatMissionTime } from '../../domain/format'
 import type { MissionModel } from '../../domain/model'
-import { getMissionModel } from '../../domain/model'
+import { getMissionModel } from '../../store/missionData'
 import { useSimulationStore } from '../../store/simulation'
 
 interface CompareRow {

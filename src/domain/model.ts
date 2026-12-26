@@ -19,7 +19,6 @@ import {
 import { computeCoverage, buildRisks, type CoverageSummary } from './risk'
 import { sunDirectionForDisplay } from './solar'
 import type {
-  ChannelKey,
   Evaluation,
   LinkSample,
   Mission,
@@ -158,28 +157,7 @@ export function getPrimaryModel(): MissionModel {
   return getMissionModel(MISSIONS[0].id)
 }
 
-export function channelSeries(model: MissionModel, key: ChannelKey): Array<{ t: number; value: number | null }> {
-  return model.trajectory.map((sample) => {
-    switch (key) {
-      case 'alt':
-        return { t: sample.t, value: sample.t >= 0 ? sample.altKm : null }
-      case 'speed':
-        return { t: sample.t, value: sample.t >= 0 ? sample.speedKmS : null }
-      case 'downrange':
-        return { t: sample.t, value: sample.t >= 0 ? sample.downrangeKm : null }
-      case 'vz':
-        return { t: sample.t, value: sample.t >= 0 ? sample.verticalSpeedKmS : null }
-      case 'fpa':
-        return { t: sample.t, value: sample.t >= 0 ? sample.fpaDeg : null }
-      case 'gLoad':
-        return { t: sample.t, value: sample.t >= 0 ? sample.gLoad : null }
-      case 'q':
-        return { t: sample.t, value: sample.t >= 0 ? sample.qPa / 1000 : null }
-      case 'mass':
-        return { t: sample.t, value: sample.t >= 0 ? sample.massKg : null }
-    }
-  })
-}
+export { channelSeries } from './series'
 
 export function channelMetaList(): typeof CHANNEL_META {
   return CHANNEL_META

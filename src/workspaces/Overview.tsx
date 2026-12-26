@@ -1,6 +1,6 @@
 import { ArrowRight, Clapperboard, Database, Play, Rocket } from 'lucide-react'
 import { getMission, MISSION_SITE } from '../data/catalog'
-import { getMissionModel } from '../domain/model'
+import { getMissionModel } from '../store/missionData'
 import { formatCount } from '../domain/format'
 import { SceneCanvas } from '../scene/SceneCanvas'
 import { useSimulationStore } from '../store/simulation'

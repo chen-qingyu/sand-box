@@ -2,21 +2,26 @@
   "name": "sandbox-v2",
   "private": true,
   "version": "2.0.0",
-  "description": "SandBox v2 — a cinematic, evidence-first Long March 2D flight replay.",
+  "description": "SandBox v2 — an intranet-ready, full-stack Long March 2D flight replay.",
   "type": "module",
   "scripts": {
-    "dev": "vite --host 127.0.0.1 --port 5173",
-    "build": "tsc --noEmit && vite build",
-    "preview": "vite preview --host 127.0.0.1 --port 4173",
+    "dev": "node scripts/dev.mjs",
+    "dev:web": "vite --host 127.0.0.1 --port 5173",
+    "dev:api": "tsx watch server/index.ts --host 127.0.0.1 --port 8787",
+    "build": "npm run build:web && npm run build:server",
+    "build:web": "tsc --noEmit && vite build",
+    "build:server": "esbuild server/index.ts --bundle --platform=node --format=esm --target=node22 --outfile=dist-server/index.js --sourcemap --log-level=warning",
+    "start": "node dist-server/index.js",
+    "preview": "node dist-server/index.js --host 127.0.0.1 --port 4173",
     "typecheck": "tsc --noEmit",
     "validate:data": "tsx scripts/validate-data.ts",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "lint": "eslint src scripts tests",
+    "lint": "eslint src server scripts tests",
     "verify": "npm run typecheck && npm run lint && npm run validate:data && npm run test && npm run build",
     "verify:all": "npm run verify && npm run test:e2e",
-    "offline": "node scripts/serve-dist.mjs"
+    "offline": "node dist-server/index.js --port 4173"
   },
   "engines": {
     "node": ">=22.13"

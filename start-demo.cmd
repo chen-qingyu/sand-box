@@ -13,8 +13,18 @@ if not exist "dist\index.html" (
   exit /b 1
 )
 
-echo Starting SandBox v2 offline demo...
+if not exist "dist-server\index.js" (
+  echo.
+  echo dist-server\index.js not found.
+  echo Build the API server first:
+  echo   npm run build
+  echo.
+  pause
+  exit /b 1
+)
+
+echo Starting SandBox v2 intranet stack (API + SPA)...
 echo The page will be available at http://127.0.0.1:4173/
 start "" "http://127.0.0.1:4173/"
-node scripts\serve-dist.mjs
+node dist-server\index.js --host 127.0.0.1 --port 4173
 endlocal

@@ -1,7 +1,7 @@
 import { Activity, Clock3, MapPin, Radio } from 'lucide-react'
 import { STATIONS } from '../data/catalog'
 import { formatMissionTime } from '../domain/format'
-import { getMissionModel } from '../domain/model'
+import { getMissionModel } from '../store/missionData'
 import { useSimulationStore } from '../store/simulation'
 import { DrawerShell } from './DrawerShell'
 import './StationDrawer.css'

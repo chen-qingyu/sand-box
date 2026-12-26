@@ -1,6 +1,6 @@
 import { BadgeCheck, Check } from 'lucide-react'
 import { MISSIONS } from '../../data/catalog'
-import { getMissionModel } from '../../domain/model'
+import { getMissionModel } from '../../store/missionData'
 import type { MissionModel } from '../../domain/model'
 
 function scoreColor(score: number): string {

@@ -7,7 +7,7 @@ import { StationDrawer } from './components/StationDrawer'
 import { TopBar } from './components/TopBar'
 import { MISSIONS } from './data/catalog'
 import { T_END, T_MIN } from './domain/flight'
-import { getMissionModel } from './domain/model'
+import { getMissionModel, useMissionData } from './store/missionData'
 import { useSimulationStore, type AnalysisTab, type Workspace } from './store/simulation'
 import { Analysis } from './workspaces/Analysis'
 import { Overview } from './workspaces/Overview'
@@ -100,7 +100,41 @@ function useUrlMirror(missionId: string, workspace: Workspace, analysisTab: Anal
   }, [missionId, workspace, analysisTab])
 }
 
-export default function App() {
+function BootScreen({
+  status,
+  error,
+  onRetry,
+}: {
+  status: 'idle' | 'loading' | 'error'
+  error: string | null
+  onRetry: () => void
+}) {
+  return (
+    <div className="boot-screen" role="status" aria-live="polite">
+      <div className="boot-mark">
+        <span className="boot-mark-dot" />
+        SANDBOX · FLIGHT REPLAY
+      </div>
+      {status === 'error' ? (
+        <>
+          <h1 className="serif">任务数据暂时不可用</h1>
+          <p className="boot-error">{error}</p>
+          <button className="btn btn--primary boot-retry" onClick={onRetry}>
+            重新加载
+          </button>
+          <p className="boot-foot mono">检查内网 API 服务（默认 127.0.0.1:8787）与 /api/v1/health</p>
+        </>
+      ) : (
+        <>
+          <h1 className="serif">正在载入飞行推演</h1>
+          <p className="boot-foot mono">MODEL SERVICE · /api/v1/missions/:id/model</p>
+        </>
+      )}
+    </div>
+  )
+}
+
+function AppReady() {
   const workspace = useSimulationStore((s) => s.workspace)
   const missionId = useSimulationStore((s) => s.missionId)
   const analysisTab = useSimulationStore((s) => s.analysisTab)
@@ -146,4 +180,25 @@ export default function App() {
       {showStations && <StationDrawer />}
     </div>
   )
+}
+
+export default function App() {
+  const status = useMissionData((s) => s.status)
+  const error = useMissionData((s) => s.error)
+  const load = useMissionData((s) => s.load)
+
+  useEffect(() => {
+    void load()
+  }, [load])
+
+  if (status !== 'ready') {
+    return (
+      <BootScreen
+        status={status === 'error' ? 'error' : status === 'idle' ? 'idle' : 'loading'}
+        error={error}
+        onRetry={() => void load(true)}
+      />
+    )
+  }
+  return <AppReady />
 }

@@ -53,6 +53,7 @@ for (const mission of MISSIONS) {
   const site = getLaunchSite(mission.siteId)
   check(site.id === mission.siteId, `${mission.id}: site reference ${site.id}`)
   check(mission.payloadCount > 0, `${mission.id}: payload count`)
+  check(Boolean(mission.payloadSummary), `${mission.id}: payload summary`)
   check(!Number.isNaN(Date.parse(mission.liftoffUtc)), `${mission.id}: ISO liftoff time`)
   check(mission.payloadHighlights.length > 0, `${mission.id}: payload highlights`)
   check(mission.facts.length >= 4, `${mission.id}: public facts`)

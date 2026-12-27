@@ -5,11 +5,11 @@ import { LINK_MODEL } from './link'
 import { formatMissionTime } from './format'
 import { sampleTrajectory } from './flight'
 
-const primary = getMissionModel('hongtu-1')
+const primary = getMissionModel('cz2d-y90')
 
 describe('mission model', () => {
   it('caches one deterministic model per mission', () => {
-    expect(getMissionModel('hongtu-1')).toBe(primary)
+    expect(getMissionModel('cz2d-y90')).toBe(primary)
     expect(getMissionModel('missing-falls-back-to-primary')).toBe(primary)
   })
 
@@ -90,8 +90,11 @@ describe('mission model', () => {
     }
   })
 
-  it('builds all three public archive models with the same consistent schema', () => {
+  it('builds all three launch-task models with the same consistent schema', () => {
     for (const mission of MISSIONS) {
+      expect(mission.id).toMatch(/^cz2d-y\d+$/)
+      expect(mission.name).toMatch(/^长征二号丁 遥/)
+      expect(mission.payloadSummary?.length).toBeGreaterThan(0)
       const model = getMissionModel(mission.id)
       expect(model.mission.id).toBe(mission.id)
       expect(model.trajectory).toHaveLength(801)
@@ -104,7 +107,7 @@ describe('mission model', () => {
     // Lighting is the real solar geometry of each launch epoch: the primary
     // mission lifts off just after local sunset, the other two in daylight.
     expect(primary.sunAltitudeAtSiteDeg).toBeLessThan(0)
-    expect(getMissionModel('yijian-14').sunAltitudeAtSiteDeg).toBeGreaterThan(10)
+    expect(getMissionModel('cz2d-y71').sunAltitudeAtSiteDeg).toBeGreaterThan(10)
     expect(primary.launchSite.latDeg).toBeCloseTo(38.863128, 6)
     expect(primary.launchSite.heightM).toBe(1461)
   })

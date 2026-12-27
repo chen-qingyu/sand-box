@@ -179,7 +179,7 @@ function MissionsAdmin({ can }: { can: (permission: string) => boolean }) {
     const sample = {
       packageSchema: 1,
       payload: {
-        _hint: '请替换为经中心审批的 Mission 载荷；字段结构参照 src/domain/types.ts 的 Mission。',
+        _hint: '请替换为经中心审批的 Mission 对象；字段结构参照 src/domain/types.ts 的 Mission。',
       },
     }
     setImportText(JSON.stringify(sample, null, 2))

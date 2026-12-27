@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useState, type ReactNode } from 'react'
 import { AboutPanel } from './components/AboutPanel'
 import { ClockDriver } from './components/ClockDriver'
 import { DirectorDriver } from './components/DirectorDriver'
 import { LoginScreen } from './components/LoginScreen'
-import { MissionSwitcher } from './components/MissionSwitcher'
+import { MissionSelect } from './components/MissionSelect'
 import { SourcesDrawer } from './components/SourcesDrawer'
 import { StationDrawer } from './components/StationDrawer'
 import { TopBar } from './components/TopBar'
@@ -12,7 +12,7 @@ import { T_END, T_MIN } from './domain/flight'
 import { ReportView } from './report/ReportView'
 import { useAuthStore } from './store/auth'
 import { getMissionModel, useMissionData } from './store/missionData'
-import { useSimulationStore, type AnalysisTab, type Workspace } from './store/simulation'
+import { useSimulationStore, type AnalysisTab, type Screen, type Workspace } from './store/simulation'
 import { AdminWorkspace } from './workspaces/AdminWorkspace'
 import { Analysis } from './workspaces/Analysis'
 import { Overview } from './workspaces/Overview'
@@ -29,7 +29,10 @@ function readInitialLocation() {
   const tab = params.get('tab') as AnalysisTab | null
   const t = Number(params.get('t'))
   const patch: Record<string, unknown> = {}
-  if (missionId && useMissionData.getState().models[missionId]) patch.missionId = missionId
+  if (missionId && useMissionData.getState().models[missionId]) {
+    patch.missionId = missionId
+    patch.screen = 'mission'
+  }
   if (workspace && WORKSPACES.includes(workspace)) patch.workspace = workspace
   if (tab && TABS.includes(tab)) patch.analysisTab = tab
   if (Number.isFinite(t)) patch.t = Math.max(T_MIN, Math.min(T_END, t))
@@ -41,14 +44,13 @@ function useGlobalShortcuts() {
     const onKeyDown = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null
       const state = useSimulationStore.getState()
+      if (state.screen !== 'mission') return
       const field = target?.closest('input, textarea, select, [contenteditable="true"], [role="slider"]')
       const buttonLike = target?.closest('button, a')
 
       if (event.key === 'Escape') {
         if (state.showAbout) {
           useSimulationStore.setState({ showAbout: false })
-        } else if (state.showMissionSwitcher) {
-          useSimulationStore.setState({ showMissionSwitcher: false })
         } else if (state.showSources) {
           useSimulationStore.setState({ showSources: false })
         } else if (state.showStations) {
@@ -81,7 +83,7 @@ function useGlobalShortcuts() {
       }
       if (event.key === 'm' || event.key === 'M') {
         event.preventDefault()
-        useSimulationStore.setState({ showMissionSwitcher: true })
+        state.openMissionSelect()
         return
       }
       if (event.key === '1') state.setWorkspace('overview')
@@ -93,19 +95,27 @@ function useGlobalShortcuts() {
   }, [])
 }
 
-function useUrlMirror(missionId: string, workspace: Workspace, analysisTab: AnalysisTab) {
+function useUrlMirror(screen: Screen, missionId: string, workspace: Workspace, analysisTab: AnalysisTab) {
   useEffect(() => {
     if (new URLSearchParams(window.location.search).has('report')) return
     const params = new URLSearchParams(window.location.search)
-    params.set('mission', missionId)
-    params.set('workspace', workspace)
-    if (workspace === 'analysis') params.set('tab', analysisTab)
-    else params.delete('tab')
-    const next = `${window.location.pathname}?${params.toString()}`
+    if (screen === 'select') {
+      params.delete('mission')
+      params.delete('workspace')
+      params.delete('tab')
+      params.delete('t')
+    } else {
+      params.set('mission', missionId)
+      params.set('workspace', workspace)
+      if (workspace === 'analysis') params.set('tab', analysisTab)
+      else params.delete('tab')
+    }
+    const query = params.toString()
+    const next = `${window.location.pathname}${query ? `?${query}` : ''}`
     if (next !== `${window.location.pathname}${window.location.search}`) {
       window.history.replaceState(null, '', next)
     }
-  }, [missionId, workspace, analysisTab])
+  }, [screen, missionId, workspace, analysisTab])
 }
 
 function BootScreen({
@@ -144,16 +154,40 @@ function BootScreen({
   )
 }
 
+/** Deep links (`?mission=<id>`) fetch only that task's model before the workspace mounts. */
+function ModelBootstrap({ missionId, children }: { missionId: string | null; children: ReactNode }) {
+  const loaded = useMissionData((state) => (missionId ? Boolean(state.models[missionId]) : true))
+  const loadModel = useMissionData((state) => state.loadModel)
+  const [error, setError] = useState<string | null>(null)
+  const [attempt, setAttempt] = useState(0)
+
+  useEffect(() => {
+    if (!missionId || loaded) return
+    let alive = true
+    setError(null)
+    void loadModel(missionId).catch((failure: unknown) => {
+      if (alive) setError(failure instanceof Error ? failure.message : '任务模型加载失败')
+    })
+    return () => {
+      alive = false
+    }
+  }, [missionId, loaded, attempt, loadModel])
+
+  if (!missionId || loaded) return <>{children}</>
+  if (error) return <BootScreen status="error" error={error} onRetry={() => setAttempt((n) => n + 1)} retryLabel="重试" />
+  return <BootScreen status="loading" error={null} onRetry={() => undefined} />
+}
+
 function AppReady() {
+  const screen = useSimulationStore((s) => s.screen)
   const workspace = useSimulationStore((s) => s.workspace)
   const missionId = useSimulationStore((s) => s.missionId)
   const analysisTab = useSimulationStore((s) => s.analysisTab)
   const showSources = useSimulationStore((s) => s.showSources)
   const showStations = useSimulationStore((s) => s.showStations)
-  const showMissionSwitcher = useSimulationStore((s) => s.showMissionSwitcher)
   const showAbout = useSimulationStore((s) => s.showAbout)
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     readInitialLocation()
     if (import.meta.env.DEV) {
       // Development-only hook for Playwright visual/state checks; stripped from production builds.
@@ -165,9 +199,13 @@ function AppReady() {
   }, [])
 
   useGlobalShortcuts()
-  useUrlMirror(missionId, workspace, analysisTab)
+  useUrlMirror(screen, missionId, workspace, analysisTab)
 
   useEffect(() => {
+    if (screen !== 'mission') {
+      document.title = `选择发射任务 · ${APP_NAME}`
+      return
+    }
     const mission = useMissionData.getState().missions.find((item) => item.id === missionId)
     const label =
       workspace === 'overview'
@@ -178,7 +216,9 @@ function AppReady() {
             ? '分析评估'
             : '系统管理'
     document.title = `${label} · ${mission?.name ?? APP_NAME} — ${APP_NAME}`
-  }, [workspace, missionId, analysisTab])
+  }, [screen, workspace, missionId, analysisTab])
+
+  if (screen === 'select') return <MissionSelect />
 
   return (
     <div className={`app app--${workspace}`} data-workspace={workspace}>
@@ -191,7 +231,6 @@ function AppReady() {
         {workspace === 'analysis' && <Analysis />}
         {workspace === 'admin' && <AdminWorkspace />}
       </main>
-      {showMissionSwitcher && <MissionSwitcher />}
       {showSources && <SourcesDrawer />}
       {showStations && <StationDrawer />}
       {showAbout && <AboutPanel />}
@@ -221,7 +260,9 @@ export default function App() {
     if (authStatus !== 'authenticated' || dataStatus !== 'ready' || !missions.length) return
     const state = useSimulationStore.getState()
     if (!missions.some((mission) => mission.id === state.missionId)) {
-      state.setMission(missions.find((mission) => mission.primary)?.id ?? missions[0].id)
+      useSimulationStore.setState({
+        missionId: missions.find((mission) => mission.primary)?.id ?? missions[0].id,
+      })
     }
   }, [authStatus, dataStatus, missions])
 
@@ -258,5 +299,12 @@ export default function App() {
       />
     )
   }
-  return <AppReady />
+  const requestedMissionId = new URLSearchParams(window.location.search).get('mission')
+  const initialMissionId =
+    requestedMissionId && missions.some((mission) => mission.id === requestedMissionId) ? requestedMissionId : null
+  return (
+    <ModelBootstrap missionId={initialMissionId}>
+      <AppReady />
+    </ModelBootstrap>
+  )
 }

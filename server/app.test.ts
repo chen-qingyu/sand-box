@@ -152,12 +152,12 @@ describe('health and access control', () => {
 
   it('enforces CSRF for local cookie mutations', async () => {
     const operator = await login('operator', 'Operator1234')
-    const without = await app.inject({ method: 'POST', url: '/api/v1/missions/hongtu-1/reports', headers: { cookie: operator.cookie }, payload: {} })
+    const without = await app.inject({ method: 'POST', url: '/api/v1/missions/cz2d-y90/reports', headers: { cookie: operator.cookie }, payload: {} })
     expect(without.statusCode).toBe(403)
     expect(without.json().error.code).toBe('CSRF_INVALID')
     const withToken = await app.inject({
       method: 'POST',
-      url: '/api/v1/missions/hongtu-1/reports',
+      url: '/api/v1/missions/cz2d-y90/reports',
       headers: headers(operator, true),
       payload: {},
     })
@@ -170,14 +170,14 @@ describe('health and access control', () => {
     expect(missions.statusCode).toBe(200)
     expect(missions.json().data.length).toBeGreaterThanOrEqual(3)
 
-    const retry = await app.inject({ method: 'GET', url: '/api/v1/missions/hongtu-1/model', headers: headers(viewer) })
+    const retry = await app.inject({ method: 'GET', url: '/api/v1/missions/cz2d-y90/model', headers: headers(viewer) })
     expect(retry.statusCode).toBe(200)
     const meta = retry.json().meta
     expect(Object.keys(meta).filter((key) => /class/i.test(key))).toEqual([])
     expect(meta.revision).toMatch(/^[0-9a-f]{16}$/)
     expect(meta.checksum).toMatch(/^[0-9a-f]{64}$/)
 
-    const report = await app.inject({ method: 'POST', url: '/api/v1/missions/hongtu-1/reports', headers: headers(viewer, true), payload: {} })
+    const report = await app.inject({ method: 'POST', url: '/api/v1/missions/cz2d-y90/reports', headers: headers(viewer, true), payload: {} })
     expect(report.statusCode).toBe(403)
     const users = await app.inject({ method: 'GET', url: '/api/v1/admin/users', headers: headers(viewer) })
     expect(users.statusCode).toBe(403)
@@ -281,7 +281,7 @@ describe('mission package lifecycle and reports', () => {
     const operator = await login('operator', 'Operator1234')
     const created = await app.inject({
       method: 'POST',
-      url: '/api/v1/missions/hongtu-1/reports',
+      url: '/api/v1/missions/cz2d-y90/reports',
       headers: headers(operator, true),
       payload: {},
     })

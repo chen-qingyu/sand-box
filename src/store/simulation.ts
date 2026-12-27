@@ -1,7 +1,7 @@
 import { create } from 'zustand'
-import { getMissionModel } from './missionData'
+import { getMissionModel, useMissionData } from './missionData'
 import { T_END, T_MIN } from '../domain/flight'
-import { MISSIONS, PRIMARY_MISSION } from '../data/catalog'
+import { PRIMARY_MISSION } from '../data/catalog'
 import {
   clampFollowDistance,
   DEFAULT_FOLLOW_DISTANCE_M,
@@ -11,6 +11,8 @@ import {
 export type Workspace = 'overview' | 'replay' | 'analysis' | 'admin'
 export type AnalysisTab = 'compare' | 'telemetry' | 'link' | 'risk' | 'evaluation'
 export type LayerKey = 'trajectory' | 'orbit' | 'links' | 'risks' | 'labels'
+/** `select` is the launch-task picker shown after login; `mission` is the selected task's workspace. */
+export type Screen = 'select' | 'mission'
 
 /** Everything resets together when a new run starts. */
 const followCameraDefaults = {
@@ -30,6 +32,7 @@ export interface Layers {
 
 interface SimulationState {
   missionId: string
+  screen: Screen
   workspace: Workspace
   analysisTab: AnalysisTab
   t: number
@@ -53,10 +56,10 @@ interface SimulationState {
   director: boolean
   showSources: boolean
   showStations: boolean
-  showMissionSwitcher: boolean
   showAbout: boolean
 
-  setMission: (missionId: string) => void
+  chooseMission: (missionId: string) => void
+  openMissionSelect: () => void
   setWorkspace: (workspace: Workspace) => void
   setAnalysisTab: (tab: AnalysisTab) => void
   startReplay: () => void
@@ -78,7 +81,6 @@ interface SimulationState {
   resetCameraFollow: () => void
   setShowSources: (open: boolean) => void
   setShowStations: (open: boolean) => void
-  setShowMissionSwitcher: (open: boolean) => void
   setShowAbout: (open: boolean) => void
   toggleLayersPanel: boolean
   setLayersPanel: (open: boolean) => void
@@ -88,6 +90,7 @@ const clampTime = (t: number) => Math.max(T_MIN, Math.min(T_END, t))
 
 export const useSimulationStore = create<SimulationState>((set, get) => ({
   missionId: PRIMARY_MISSION.id,
+  screen: 'select',
   workspace: 'overview',
   analysisTab: 'compare',
   t: T_MIN,
@@ -104,14 +107,15 @@ export const useSimulationStore = create<SimulationState>((set, get) => ({
   director: false,
   showSources: false,
   showStations: false,
-  showMissionSwitcher: false,
   showAbout: false,
   toggleLayersPanel: false,
 
-  setMission: (missionId) => {
-    if (!MISSIONS.some((mission) => mission.id === missionId)) return
+  chooseMission: (missionId) => {
+    if (!useMissionData.getState().models[missionId]) return
     set({
       missionId,
+      screen: 'mission',
+      workspace: 'overview',
       t: T_MIN,
       playing: false,
       selectedEventId: null,
@@ -121,8 +125,21 @@ export const useSimulationStore = create<SimulationState>((set, get) => ({
       ...followCameraDefaults,
       cameraResetNonce: get().cameraResetNonce + 1,
       director: false,
-      showMissionSwitcher: false,
+      showSources: false,
+      showStations: false,
+      showAbout: false,
       selectedStationId: 'chengdu',
+    })
+  },
+  openMissionSelect: () => {
+    useMissionData.getState().clearModels()
+    set({
+      screen: 'select',
+      playing: false,
+      director: false,
+      showSources: false,
+      showStations: false,
+      showAbout: false,
     })
   },
   setWorkspace: (workspace) => set({ workspace }),
@@ -141,7 +158,6 @@ export const useSimulationStore = create<SimulationState>((set, get) => ({
       cameraResetNonce: get().cameraResetNonce + 1,
       showSources: false,
       showStations: false,
-      showMissionSwitcher: false,
     }),
   startDirector: () =>
     set({
@@ -158,7 +174,6 @@ export const useSimulationStore = create<SimulationState>((set, get) => ({
       analysisTab: 'compare',
       showSources: false,
       showStations: false,
-      showMissionSwitcher: false,
     }),
   cancelDirector: () => {
     if (get().director) set({ director: false })
@@ -240,7 +255,6 @@ export const useSimulationStore = create<SimulationState>((set, get) => ({
   },
   setShowSources: (showSources) => set({ showSources }),
   setShowStations: (showStations) => set({ showStations }),
-  setShowMissionSwitcher: (showMissionSwitcher) => set({ showMissionSwitcher }),
   setShowAbout: (showAbout) => set({ showAbout }),
   setLayersPanel: (toggleLayersPanel) => set({ toggleLayersPanel }),
 }))

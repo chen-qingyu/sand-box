@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import { apiGet, apiPost, ApiError, setCsrfToken, setUnauthorizedHandler } from '../api/client'
 import type { PrincipalView } from '../api/contracts'
 import { useMissionData } from './missionData'
+import { useSimulationStore } from './simulation'
 
 type AuthStatus = 'idle' | 'loading' | 'anonymous' | 'authenticated' | 'error'
 
@@ -54,6 +55,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     }
     applyPrincipal(null)
     useMissionData.getState().reset()
+    useSimulationStore.getState().openMissionSelect()
+    if (typeof window !== 'undefined') window.history.replaceState(null, '', window.location.pathname)
     set({ status: 'anonymous', principal: null, error: null })
   },
   hasPermission: (permission) => Boolean(get().principal?.permissions.includes(permission)),

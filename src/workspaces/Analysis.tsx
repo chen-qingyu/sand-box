@@ -8,7 +8,6 @@ import {
   TriangleAlert,
 } from 'lucide-react'
 import { useEffect, useRef } from 'react'
-import { getMission } from '../data/catalog'
 import { formatMissionTime, formatStopwatch } from '../domain/format'
 import { getMissionModel } from '../store/missionData'
 import { flightPhaseInfo } from '../domain/phase'
@@ -184,7 +183,7 @@ export function Analysis() {
   const cancelDirector = useSimulationStore((s) => s.cancelDirector)
   const setShowSources = useSimulationStore((s) => s.setShowSources)
   const model = getMissionModel(missionId)
-  const mission = getMission(missionId)
+  const mission = model.mission
   const t = useThrottledTime(6)
   const scrollRef = useRef<HTMLDivElement>(null)
 

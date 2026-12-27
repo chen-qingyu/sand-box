@@ -36,6 +36,7 @@ export interface ReportSnapshot {
     liftoffLocal: string
     liftoffUtc: string
     payloadCount: number
+    payloadSummary?: string
     publicOrbit: MissionSummary['publicOrbit']
     revision: string
     revisionId: string
@@ -107,6 +108,7 @@ function buildSnapshot(reportId: string, generatedAt: string, actor: { id: strin
       liftoffLocal: mission.liftoffLocal,
       liftoffUtc: mission.liftoffUtc,
       payloadCount: mission.payloadCount,
+      payloadSummary: mission.payloadSummary,
       publicOrbit: mission.publicOrbit,
       revision: meta.revision,
       revisionId: meta.revisionId,

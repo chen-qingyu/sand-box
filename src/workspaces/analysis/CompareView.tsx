@@ -1,9 +1,9 @@
 import { ArrowLeftRight, Check, Minus } from 'lucide-react'
-import { useMemo, useState } from 'react'
-import { MISSIONS } from '../../data/catalog'
+import { useEffect, useMemo, useState } from 'react'
+import { VEHICLE } from '../../data/catalog'
 import { formatMissionTime } from '../../domain/format'
 import type { MissionModel } from '../../domain/model'
-import { getMissionModel } from '../../store/missionData'
+import { useMissionData } from '../../store/missionData'
 import { useSimulationStore } from '../../store/simulation'
 
 interface CompareRow {
@@ -14,26 +14,48 @@ interface CompareRow {
 
 export function CompareView({ model }: { model: MissionModel }) {
   const mission = model.mission
+  const summaries = useMissionData((state) => state.missions)
+  const models = useMissionData((state) => state.models)
+  const loadModel = useMissionData((state) => state.loadModel)
   const storedOtherId = useSimulationStore((s) => s.compareMissionId)
   const setCompareMission = useSimulationStore((s) => s.setCompareMission)
   const [onlyDiff, setOnlyDiff] = useState(false)
+  const [otherError, setOtherError] = useState<string | null>(null)
+  const [otherAttempt, setOtherAttempt] = useState(0)
 
+  const candidates = useMemo(() => summaries.filter((item) => item.id !== mission.id), [summaries, mission.id])
   const otherId =
-    storedOtherId && storedOtherId !== mission.id && MISSIONS.some((m) => m.id === storedOtherId)
-      ? storedOtherId
-      : MISSIONS.find((m) => m.id !== mission.id)!.id
-  const otherModel = getMissionModel(otherId)
-  const other = otherModel.mission
+    storedOtherId && candidates.some((item) => item.id === storedOtherId) ? storedOtherId : (candidates[0]?.id ?? null)
+  const otherModel = otherId ? models[otherId] : undefined
+  const otherLoaded = Boolean(otherModel)
+  const other = otherModel?.mission
 
-  const rows: CompareRow[] = useMemo(
-    () => [
+  useEffect(() => {
+    if (!otherId || otherLoaded) return
+    let alive = true
+    setOtherError(null)
+    void loadModel(otherId).catch((failure: unknown) => {
+      if (alive) setOtherError(failure instanceof Error ? failure.message : '对比任务模型加载失败')
+    })
+    return () => {
+      alive = false
+    }
+  }, [otherId, otherLoaded, otherAttempt, loadModel])
+
+  const rows = useMemo<CompareRow[]>(() => {
+    if (!other || !otherModel) return []
+    return [
       { label: '任务名称', current: mission.name, other: other.name },
       { label: '任务代号', current: mission.code, other: other.code },
-      { label: '公开称法', current: mission.designation, other: other.designation },
+      { label: '火箭编号', current: mission.designation, other: other.designation },
       { label: '发射时间', current: mission.liftoffLocal, other: other.liftoffLocal },
       { label: '发射场', current: model.launchSite.name, other: otherModel.launchSite.name },
-      { label: '运载火箭', current: '长征二号丁', other: '长征二号丁' },
-      { label: '载荷数量', current: `${mission.payloadCount} 颗`, other: `${other.payloadCount} 颗` },
+      { label: '运载火箭', current: VEHICLE.name, other: VEHICLE.name },
+      {
+        label: '载荷 / 用途',
+        current: mission.payloadSummary ?? '—',
+        other: other.payloadSummary ?? '—',
+      },
       {
         label: '主要载荷',
         current: mission.payloadHighlights.join('、'),
@@ -50,9 +72,35 @@ export function CompareView({ model }: { model: MissionModel }) {
         current: mission.publicOrbit.inclinationLabel,
         other: other.publicOrbit.inclinationLabel,
       },
-    ],
-    [mission, other, model.launchSite.name, otherModel.launchSite.name],
-  )
+    ]
+  }, [mission, other, otherModel, model.launchSite.name])
+
+  if (!otherId) {
+    return (
+      <div className="view-stack">
+        <section className="view-card compare-targets-card">
+          <p className="compare-lead">当前只有一个已发布发射任务，暂无可对比任务。</p>
+        </section>
+      </div>
+    )
+  }
+
+  if (!otherModel || !other) {
+    return (
+      <div className="view-stack">
+        <section className="view-card compare-targets-card">
+          <p className="compare-lead" role="status">
+            {otherError ? otherError : '正在载入对比任务模型…'}
+          </p>
+          {otherError && (
+            <button className="compare-filter" onClick={() => setOtherAttempt((n) => n + 1)}>
+              重试
+            </button>
+          )}
+        </section>
+      </div>
+    )
+  }
 
   const diffCount = rows.filter((row) => row.current !== row.other).length
   const visibleRows = onlyDiff ? rows.filter((row) => row.current !== row.other) : rows
@@ -72,24 +120,26 @@ export function CompareView({ model }: { model: MissionModel }) {
       <section className="view-card compare-targets-card">
         <div className="compare-targets-head">
           <div>
-            <span className="eyebrow">SAME VEHICLE · 同型号任务比对</span>
+            <span className="eyebrow">TASK COMPARE · 发射任务比对</span>
             <p className="compare-lead">
-              选择另一条公开档案，与当前任务并排对照。差异会被高亮；未公开的字段保持「未公开」，不做推测填充。
+              选择另一次发射任务，与当前任务并排对照。差异会被高亮；未公开的字段保持「未公开」，不做推测填充。
             </p>
           </div>
-          <div className="compare-targets" role="group" aria-label="选择对比任务">
-            {MISSIONS.filter((m) => m.id !== mission.id).map((m) => (
-              <button
-                key={m.id}
-                className={`compare-target-btn ${m.id === other.id ? 'is-active' : ''}`}
-                onClick={() => setCompareMission(m.id)}
-                aria-pressed={m.id === other.id}
-              >
-                <span className="mono">{m.code}</span>
-                {m.name}
-              </button>
-            ))}
-          </div>
+          <label className="compare-target-picker">
+            <span className="eyebrow">对比任务</span>
+            <select
+              className="compare-target-select"
+              value={otherId}
+              onChange={(event) => setCompareMission(event.target.value)}
+              aria-label="选择对比任务"
+            >
+              {candidates.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.code} · {item.name} · {item.liftoffLocal}
+                </option>
+              ))}
+            </select>
+          </label>
         </div>
 
         <div className="compare-columns-head">
@@ -154,9 +204,7 @@ export function CompareView({ model }: { model: MissionModel }) {
               <Check size={11} /> 0 项差异
             </span>
           </div>
-          <p className="card-note">
-            两条推演共用 CGWIC 公开的 LM-2D 典型时序节点，因此特征点完全一致。
-          </p>
+          <p className="card-note">两条推演共用 CGWIC 公开的 LM-2D 典型时序节点，因此特征点完全一致。</p>
           <div className="feature-grid">
             {publicEvents.map((event) => (
               <div key={event.id} className="feature-item">

@@ -1,5 +1,5 @@
 import { ArrowRight, Clapperboard, Database, Play, Rocket } from 'lucide-react'
-import { getMission } from '../data/catalog'
+import { VEHICLE } from '../data/catalog'
 import { getMissionModel } from '../store/missionData'
 import { formatCount } from '../domain/format'
 import { SceneCanvas } from '../scene/SceneCanvas'
@@ -8,12 +8,12 @@ import './Overview.css'
 
 export function Overview() {
   const missionId = useSimulationStore((s) => s.missionId)
-  const setShowMissionSwitcher = useSimulationStore((s) => s.setShowMissionSwitcher)
+  const openMissionSelect = useSimulationStore((s) => s.openMissionSelect)
   const setShowSources = useSimulationStore((s) => s.setShowSources)
   const startReplay = useSimulationStore((s) => s.startReplay)
   const startDirector = useSimulationStore((s) => s.startDirector)
-  const mission = getMission(missionId)
   const model = getMissionModel(missionId)
+  const mission = model.mission
   const site = model.launchSite
 
   const titleParts = mission.name.split(' ')
@@ -28,7 +28,7 @@ export function Overview() {
     },
     {
       label: '运载火箭',
-      value: '长二丁',
+      value: VEHICLE.name,
       sub: mission.designation,
     },
     {
@@ -40,9 +40,9 @@ export function Overview() {
           : `${mission.publicOrbit.altitudeLabel} · ${mission.publicOrbit.inclinationLabel.replace('约 ', '')}`,
     },
     {
-      label: '载荷',
-      value: `${mission.payloadCount} 颗`,
-      sub: mission.payloadHighlights.slice(0, 2).join(' · ') + (mission.payloadHighlights.length > 2 ? ' 等' : ''),
+      label: '载荷 / 用途',
+      value: `${mission.payloadCount} 个载荷`,
+      sub: mission.payloadSummary ?? mission.payloadHighlights.slice(0, 2).join(' · '),
     },
   ]
 
@@ -51,10 +51,9 @@ export function Overview() {
       <div className="overview-copy">
         <div className="ov-kicker fade-up" style={{ animationDelay: '40ms' }}>
           <span className="ov-kicker-dot" />
-          <span>任务档案 01</span>
+          <span>发射任务</span>
           <span className="ov-kicker-rule" />
           <span>{mission.code}</span>
-          {mission.primary && <span className="tag tag--orange">主推演</span>}
         </div>
 
         <h1 className="ov-title serif fade-up" style={{ animationDelay: '110ms' }}>
@@ -82,10 +81,10 @@ export function Overview() {
           </button>
           <button
             className="ov-text-btn"
-            onClick={() => setShowMissionSwitcher(true)}
-            title="切换任务档案（M）"
+            onClick={() => openMissionSelect()}
+            title="选择发射任务（M）"
           >
-            切换任务 <span className="mono">M</span>
+            选择发射任务 <span className="mono">M</span>
           </button>
         </div>
 
@@ -150,7 +149,7 @@ export function Overview() {
       <div className="ov-hint mono">
         <span><kbd>Space</kbd> 播放 / 暂停</span>
         <span><kbd>D</kbd> 导播</span>
-        <span><kbd>M</kbd> 切换档案</span>
+        <span><kbd>M</kbd> 选择任务</span>
         <span>拖拽旋转 · 滚轮缩放 · 点击站点</span>
       </div>
     </section>

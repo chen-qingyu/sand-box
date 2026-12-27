@@ -316,7 +316,7 @@ function directorCaption(model: MissionModel, t: number): { step: string; title:
   if (t < 0) {
     return {
       step: '01 / 开场',
-      title: '太原 · 长征二号丁遥 90',
+      title: `${model.launchSite.shortName} · ${model.mission.name}`,
       text: '一颗地球，一次飞行。任务事实来自公开报道，飞行剖面在公开 LM-2D 时序约束下由模型计算。',
     }
   }

@@ -9,7 +9,7 @@ import {
 } from './adaptiveCamera'
 import { ROCKET_HEIGHT_M } from './scales'
 
-const primary = getMissionModel('hongtu-1')
+const primary = getMissionModel('cz2d-y90')
 
 describe('WGS84 adaptive follow camera', () => {
   it('keeps the requested range from the vehicle across the full zoom span', () => {

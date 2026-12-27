@@ -5,11 +5,12 @@ import {
   Info,
   MapPin,
 } from 'lucide-react'
-import { getMission } from '../data/catalog'
 import { APP_NAME } from '../appMeta'
 import { useAuthStore } from '../store/auth'
+import { getMissionModel } from '../store/missionData'
 import { useSimulationStore, type Workspace } from '../store/simulation'
 import { MissionDataBadge } from './MissionDataBadge'
+import { BrandMark } from './BrandMark'
 import './TopBar.css'
 
 const BASE_WORKSPACE_ITEMS: Array<{ id: Workspace; index: string; label: string; en: string }> = [
@@ -33,26 +34,6 @@ const ADMIN_PERMISSIONS = [
   'audit:read',
 ]
 
-function BrandMark() {
-  return (
-    <svg className="brandmark" viewBox="0 0 40 40" aria-hidden="true">
-      <circle cx="20" cy="20" r="8.2" fill="none" stroke="currentColor" strokeWidth="1.5" />
-      <ellipse
-        cx="20"
-        cy="20"
-        rx="16.5"
-        ry="5.4"
-        fill="none"
-        stroke="#ff9b58"
-        strokeWidth="1.4"
-        transform="rotate(-28 20 20)"
-      />
-      <circle cx="20" cy="20" r="2.1" fill="currentColor" />
-      <circle cx="33.2" cy="12.2" r="1.25" fill="#ff9b58" />
-    </svg>
-  )
-}
-
 export function TopBar() {
   const workspace = useSimulationStore((s) => s.workspace)
   const missionId = useSimulationStore((s) => s.missionId)
@@ -60,10 +41,10 @@ export function TopBar() {
   const setWorkspace = useSimulationStore((s) => s.setWorkspace)
   const setShowSources = useSimulationStore((s) => s.setShowSources)
   const setShowStations = useSimulationStore((s) => s.setShowStations)
-  const setShowMissionSwitcher = useSimulationStore((s) => s.setShowMissionSwitcher)
+  const openMissionSelect = useSimulationStore((s) => s.openMissionSelect)
   const setShowAbout = useSimulationStore((s) => s.setShowAbout)
   const cancelDirector = useSimulationStore((s) => s.cancelDirector)
-  const mission = getMission(missionId)
+  const mission = getMissionModel(missionId).mission
   const permissions = useAuthStore((s) => s.principal?.permissions ?? [])
   const canAdmin = ADMIN_PERMISSIONS.some((permission) => permissions.includes(permission))
   const WORKSPACE_ITEMS = canAdmin ? [...BASE_WORKSPACE_ITEMS, ADMIN_WORKSPACE_ITEM] : BASE_WORKSPACE_ITEMS
@@ -138,10 +119,11 @@ export function TopBar() {
         </button>
         <button
           className="mission-switch"
-          onClick={() => setShowMissionSwitcher(true)}
-          aria-label={`切换任务，当前 ${mission.name}`}
+          onClick={() => openMissionSelect()}
+          aria-label={`选择发射任务，当前 ${mission.name}`}
+          title="选择发射任务（M）"
         >
-          <span className="mission-switch-label eyebrow">当前档案</span>
+          <span className="mission-switch-label eyebrow">当前发射任务</span>
           <span className="mission-switch-main">
             <span className="mission-switch-code mono">{mission.code}</span>
             <span className="mission-switch-name">{mission.name}</span>

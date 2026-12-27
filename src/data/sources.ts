@@ -75,6 +75,15 @@ export const SOURCES: Source[] = [
     note: '任务结果与 700 km SSO 1.3 t 能力。',
   },
   {
+    id: 'huanqiu-yijian14',
+    title: '一箭14星发射成功',
+    publisher: '环球时报-环球网',
+    url: 'https://www.163.com/dy/article/HR4FTQNF0514R9OJ.html',
+    date: '2023-01-15',
+    kind: 'media',
+    note: '长征二号丁遥七十一运载火箭、2023-01-15 11:14、太原、14 颗卫星。',
+  },
+  {
     id: 'ucs-satdb',
     title: 'UCS Satellite Database (2023-05-01 text release)',
     publisher: 'Union of Concerned Scientists',

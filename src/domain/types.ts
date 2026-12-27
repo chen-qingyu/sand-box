@@ -36,6 +36,7 @@ export interface SimulationSpec {
   note?: string
 }
 
+/** 一次火箭发射任务。任务以运载火箭和发射批次标识，载荷只是任务的组成部分。 */
 export interface Mission {
   id: string
   name: string
@@ -51,6 +52,8 @@ export interface Mission {
   /** Optional station subset for this mission; omitted means the full ground network. */
   stationIds?: string[]
   payloadCount: number
+  /** 载荷 / 用途的简短说明；载荷不限于卫星。 */
+  payloadSummary?: string
   payloadHighlights: string[]
   facts: MissionFact[]
   publicOrbit: OrbitPublic

@@ -48,13 +48,30 @@ async function stageSnapshot(page: Page) {
 }
 
 test.describe('任务推演评估系统 0.3 WGS84/Cesium main flows', () => {
-  test('overview loads with local assets, the 3D canvas and the primary mission', async ({ page }) => {
+  test('entry is launch-task selection; choosing a task opens the WGS84 overview', async ({ page }) => {
     const errors = captureErrors(page)
     const requests: string[] = []
     page.on('request', (request) => requests.push(request.url()))
     await load(page, '')
-    await expect(page.locator('.ov-title')).toContainText('宏图一号')
-    await expect(page.locator('.ov-title-tail')).toContainText('01 组')
+    await expect(page.locator('.mission-select')).toBeVisible()
+    await expect(page.locator('.ms-title')).toHaveText('选择发射任务')
+    await expect(page.locator('.ms-row')).toHaveCount(3)
+    await expect(page.locator('.ms-row').first()).toContainText('长征二号丁')
+    await expect(page.locator('.ov-title')).toHaveCount(0)
+    expect((await state(page)).screen).toBe('select')
+    expect(requests.filter((url) => url.includes('/api/v1/missions/') && url.endsWith('/model'))).toHaveLength(0)
+
+    await page.getByLabel('搜索发射任务').fill('宏图一号')
+    await expect(page.locator('.ms-row')).toHaveCount(1)
+    await expect(page.locator('.ms-row')).toContainText('CZ2D-Y90')
+    await page.getByRole('button', { name: '重置筛选' }).click()
+    await expect(page.locator('.ms-row')).toHaveCount(3)
+
+    await page.locator('.ms-row[data-mission-id="cz2d-y90"]').click()
+    await expect(page.locator('.mission-select')).toHaveCount(0)
+    await expect(page.locator('.ov-title')).toContainText('长征二号丁')
+    await expect(page.locator('.ov-title-tail')).toContainText('遥九十')
+    await expect(page.locator('.ov-summary')).toContainText('长征二号丁遥九十运载火箭')
     await expect(page.locator('h1')).toBeVisible()
     await expect(page.locator('canvas').first()).toBeVisible()
     await waitForStage(page)
@@ -63,6 +80,12 @@ test.describe('任务推演评估系统 0.3 WGS84/Cesium main flows', () => {
     await expect(page.locator('[data-testid="data-class-badge"]')).toHaveCount(0)
     await expect(page.locator('.ov-stats')).toContainText('18:50')
     await expect(page.locator('.ov-stats')).toContainText('SSO')
+    await expect(page.locator('.ov-stats')).toContainText('个载荷')
+    expect((await state(page)).screen).toBe('mission')
+    expect((await state(page)).missionId).toBe('cz2d-y90')
+    const modelRequests = requests.filter((url) => url.includes('/api/v1/missions/') && url.endsWith('/model'))
+    expect(modelRequests).toHaveLength(1)
+    expect(modelRequests[0]).toContain('/api/v1/missions/cz2d-y90/model')
     expect(await page.title()).toContain('任务推演评估系统')
 
     const externalRequests = requests.filter((url) => {
@@ -75,12 +98,12 @@ test.describe('任务推演评估系统 0.3 WGS84/Cesium main flows', () => {
 
   test('WGS84 globe shows multiple real sites and supports click picking', async ({ page }) => {
     const errors = captureErrors(page)
-    await load(page, 'mission=hongtu-1&workspace=overview')
+    await load(page, 'mission=cz2d-y90&workspace=overview')
     await waitForStage(page)
     await page.waitForTimeout(1800)
 
     const geodetic = await page.evaluate(() => {
-      const model = window.__sandbox.getMissionModel('hongtu-1') as any
+      const model = window.__sandbox.getMissionModel('cz2d-y90') as any
       return {
         lat: model.launchSite.latDeg,
         lon: model.launchSite.lonDeg,
@@ -124,25 +147,31 @@ test.describe('任务推演评估系统 0.3 WGS84/Cesium main flows', () => {
     expect(errors).toEqual([])
   })
 
-  test('mission switcher swaps the public archive and resets mission context', async ({ page }) => {
+  test('launch-task picker is reused from the top bar and choosing a task resets mission context', async ({ page }) => {
     const errors = captureErrors(page)
     await load(page, '')
-    await page.getByRole('button', { name: /切换任务，当前 宏图一号/ }).click()
-    await expect(page.locator('.mission-panel')).toBeVisible()
-    await page.locator('.mission-card', { hasText: '一箭十四星' }).click()
-    await expect(page.locator('.ov-title')).toContainText('一箭十四星')
-    expect((await state(page)).missionId).toBe('yijian-14')
+    await page.locator('.ms-row[data-mission-id="cz2d-y71"]').click()
+    await expect(page.locator('.ov-title')).toContainText('长征二号丁')
+    await expect(page.locator('.ov-title-tail')).toContainText('遥七十一')
+    expect((await state(page)).missionId).toBe('cz2d-y71')
     expect((await state(page)).t).toBe(-10)
-    await expect(page.locator('.mission-panel')).toHaveCount(0)
-    // The mission switcher is a dialog that opens with the API-fetched archive; verify the three cards existed.
-    await page.getByRole('button', { name: /切换任务，当前 一箭十四星/ }).click()
-    await expect(page.locator('.mission-card')).toHaveCount(3)
+    await expect(page.locator('.ov-summary')).toContainText('长征二号丁遥七十一运载火箭')
+    await page.evaluate(() => window.__sandbox.store.setState({ t: 240 }))
+    await page.getByRole('button', { name: /选择发射任务，当前 长征二号丁 遥七十一/ }).click()
+    await expect(page.locator('.mission-select')).toBeVisible()
+    await expect(page.locator('.ms-row')).toHaveCount(3)
+    expect((await state(page)).screen).toBe('select')
+    await expect.poll(() => new URL(page.url()).searchParams.get('mission')).toBeNull()
+    await page.locator('.ms-row[data-mission-id="cz2d-y88"]').click()
+    await expect(page.locator('.ov-title-tail')).toContainText('遥八十八')
+    expect((await state(page)).missionId).toBe('cz2d-y88')
+    expect((await state(page)).t).toBe(-10)
     expect(errors).toEqual([])
   })
 
   test('replay clock, event jump and manual playback stay in sync', async ({ page }) => {
     const errors = captureErrors(page)
-    await load(page, 'mission=hongtu-1&workspace=replay&t=300')
+    await load(page, 'mission=cz2d-y90&workspace=replay&t=300')
     await expect(page.locator('.phase-label')).toHaveText('二级主机飞行')
     await expect(page.locator('.pb-clock-time')).toHaveText('T+05:00.0')
     await expect(page.locator('.pb-play')).toHaveAttribute('aria-label', '播放推演')
@@ -175,7 +204,7 @@ test.describe('任务推演评估系统 0.3 WGS84/Cesium main flows', () => {
 
   test('WGS84 replay is one continuous Cesium stage across the old T+10 and T+742 boundaries', async ({ page }) => {
     const errors = captureErrors(page)
-    await load(page, 'mission=hongtu-1&workspace=replay&t=-10')
+    await load(page, 'mission=cz2d-y90&workspace=replay&t=-10')
     await waitForStage(page)
     await expect(page.locator('.scale-badge')).toContainText('近景跟随')
     await expect(page.locator('.scale-badge')).toContainText('132 m')
@@ -221,7 +250,7 @@ test.describe('任务推演评估系统 0.3 WGS84/Cesium main flows', () => {
 
   test('wheel zoom is continuous, the marker takes over, and the button restores close tracking', async ({ page }) => {
     const errors = captureErrors(page)
-    await load(page, 'mission=hongtu-1&workspace=replay&t=300')
+    await load(page, 'mission=cz2d-y90&workspace=replay&t=300')
     await waitForStage(page)
     await page.mouse.move(960, 540)
     await page.mouse.wheel(0, 400)
@@ -283,10 +312,10 @@ test.describe('任务推演评估系统 0.3 WGS84/Cesium main flows', () => {
 
   test('analysis tabs render, switch and link charts to the shared clock', async ({ page }) => {
     const errors = captureErrors(page)
-    await load(page, 'mission=hongtu-1&workspace=analysis&tab=compare&t=300')
+    await load(page, 'mission=cz2d-y90&workspace=analysis&tab=compare&t=300')
     await expect(page.locator('.an-title')).toHaveText('参数比对')
     await expect(page.locator('.compare-row.is-diff').first()).toBeVisible()
-    await expect(page.locator('.compare-table')).toContainText('载荷数量')
+    await expect(page.locator('.compare-table')).toContainText('载荷 / 用途')
     await expect(page.locator('.live-card')).toBeVisible()
 
     await page.locator('.an-tabs').getByRole('button', { name: /遥测数据/ }).click()
@@ -322,7 +351,7 @@ test.describe('任务推演评估系统 0.3 WGS84/Cesium main flows', () => {
 
   test('risk cards and evidence are reachable and jump the clock', async ({ page }) => {
     const errors = captureErrors(page)
-    await load(page, 'mission=hongtu-1&workspace=analysis&tab=risk&t=300')
+    await load(page, 'mission=cz2d-y90&workspace=analysis&tab=risk&t=300')
     const cards = page.locator('.risk-card')
     await expect(cards).toHaveCount(4)
     const marginCard = cards.filter({ hasText: '成都站' })
@@ -337,6 +366,8 @@ test.describe('任务推演评估系统 0.3 WGS84/Cesium main flows', () => {
     test.setTimeout(75_000)
     const errors = captureErrors(page)
     await load(page, '')
+    await page.locator('.ms-row[data-mission-id="cz2d-y90"]').click()
+    await expect(page.locator('.ov-title')).toContainText('长征二号丁')
     await page.getByRole('button', { name: /汇报导播/ }).first().click()
     await expect(page.locator('.replay')).toBeVisible()
     let s = await state(page)
@@ -373,10 +404,10 @@ test.describe('任务推演评估系统 0.3 WGS84/Cesium main flows', () => {
 
   test('overlay drawers open and close without breaking the canvas', async ({ page }) => {
     const errors = captureErrors(page)
-    await load(page, 'mission=hongtu-1&workspace=overview')
+    await load(page, 'mission=cz2d-y90&workspace=overview')
     await page.getByRole('button', { name: /打开数据来源与方法/ }).click()
     await expect(page.locator('.drawer')).toBeVisible()
-    await expect(page.locator('.source-item')).toHaveCount(18)
+    await expect(page.locator('.source-item')).toHaveCount(19)
     await expect(page.locator('.drawer')).toContainText('模型假设与适用范围')
     await page.keyboard.press('Escape')
     await expect(page.locator('.drawer')).toHaveCount(0)
@@ -391,7 +422,7 @@ test.describe('任务推演评估系统 0.3 WGS84/Cesium main flows', () => {
 
   test('about panel shows 0.3.0 WGS84 identity, data revision and service status', async ({ page }) => {
     const errors = captureErrors(page)
-    await load(page, '')
+    await load(page, 'mission=cz2d-y90&workspace=overview')
     await page.getByRole('button', { name: /打开关于系统/ }).click()
     const panel = page.locator('.about-panel')
     await expect(panel).toBeVisible()
@@ -409,7 +440,7 @@ test.describe('任务推演评估系统 0.3 WGS84/Cesium main flows', () => {
   test('evaluation view generates an immutable report snapshot with print view', async ({ page, context }) => {
     test.setTimeout(60_000)
     const errors = captureErrors(page)
-    await load(page, 'mission=hongtu-1&workspace=analysis&tab=evaluation')
+    await load(page, 'mission=cz2d-y90&workspace=analysis&tab=evaluation')
     await expect(page.locator('.ev-gauge')).toContainText('92')
     await page.getByRole('button', { name: '生成汇报摘要' }).click()
     const link = page.getByRole('link', { name: /打开 \/ 打印汇报摘要/ })
@@ -420,7 +451,8 @@ test.describe('任务推演评估系统 0.3 WGS84/Cesium main flows', () => {
     await report.goto(`http://127.0.0.1:5173${href}`)
     await expect(report.locator('.report-sheet')).toContainText('任务推演评估系统')
     await expect(report.locator('.report-sheet')).toContainText('任务汇报摘要')
-    await expect(report.locator('.report-sheet')).toContainText('宏图一号 01 组')
+    await expect(report.locator('.report-sheet')).toContainText('长征二号丁 遥九十')
+    await expect(report.locator('.report-sheet')).toContainText('宏图一号 01 组 · 4 颗 SAR 卫星')
     await expect(report.locator('.report-record')).toContainText('数据修订')
     await expect(report.locator('.report-record')).toContainText('模型版本')
     await expect(report.locator('.report-disclaimer')).toContainText('模型假设与适用范围')
@@ -434,7 +466,7 @@ test.describe('任务推演评估系统 0.3 WGS84/Cesium main flows', () => {
 
   test('system admin workspace lists data packages, audit chain and system status', async ({ page }) => {
     const errors = captureErrors(page)
-    await load(page, '')
+    await load(page, 'mission=cz2d-y90&workspace=admin')
     await page.getByRole('button', { name: /系统管理/ }).click()
     await expect(page.locator('.admin-root')).toBeVisible()
     await expect(page.locator('[data-testid="admin-revision-row"]')).toHaveCount(3)

@@ -1,7 +1,5 @@
-import { BadgeCheck, Check } from 'lucide-react'
+import { Check } from 'lucide-react'
 import { ReportExportButton } from '../../components/ReportExportButton'
-import { MISSIONS } from '../../data/catalog'
-import { getMissionModel } from '../../store/missionData'
 import type { MissionModel } from '../../domain/model'
 
 function scoreColor(score: number): string {
@@ -96,41 +94,6 @@ export function EvaluationView({ model }: { model: MissionModel }) {
         ))}
       </div>
 
-      <section className="view-card ev-archive-compare">
-        <div className="card-head">
-          <div>
-            <span className="eyebrow">ARCHIVE LADDER · 档案横比</span>
-            <h3 className="card-title serif">同一条公开基线，三条任务</h3>
-          </div>
-          <span className="tag">
-            <BadgeCheck size={11} /> 模型评分
-          </span>
-        </div>
-        <div className="ev-ladder">
-          {MISSIONS.map((mission) => {
-            const item = getMissionModel(mission.id)
-            const score = item.evaluation.total
-            const current = mission.id === model.mission.id
-            return (
-              <div key={mission.id} className={`ev-ladder-row ${current ? 'is-current' : ''}`}>
-                <span className="ev-ladder-name">
-                  <span className="mono">{mission.code}</span>
-                  {mission.name}
-                  {current && <span className="tag tag--orange">当前</span>}
-                </span>
-                <div className="ev-ladder-bar">
-                  <span style={{ width: `${score}%`, background: current ? '#ff9e58' : 'rgba(110,216,255,0.55)' }} />
-                </div>
-                <span className="ev-ladder-score mono">{score}</span>
-              </div>
-            )
-          })}
-        </div>
-        <p className="card-note ev-disclaimer">
-          综合评估由当前模型版本按透明规则计算：它衡量的是推演结果内部的一致性，指标与证据可在上方四个维度中查看。
-          模型假设与适用范围见系统说明。
-        </p>
-      </section>
     </div>
   )
 }

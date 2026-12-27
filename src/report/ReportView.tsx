@@ -94,14 +94,14 @@ export function ReportView({ reportId }: { reportId: string }) {
         </div>
 
         <section className="report-mission">
-          <p className="report-kicker mono">TASK BRIEF</p>
+          <p className="report-kicker mono">LAUNCH BRIEF</p>
           <h2>{mission.name}</h2>
           <p className="report-mission-meta">
             {mission.designation} · {mission.tagline} · 发射时刻 {mission.liftoffLocal}（北京时间）
           </p>
           <dl className="report-facts">
             <div><dt>目标轨道</dt><dd>{mission.publicOrbit.typeLabel} · {mission.publicOrbit.altitudeLabel} · {mission.publicOrbit.inclinationLabel}</dd></div>
-            <div><dt>载荷数量</dt><dd>{mission.payloadCount} 颗</dd></div>
+            <div><dt>载荷 / 用途</dt><dd>{mission.payloadSummary ?? `${mission.payloadCount} 个载荷`}</dd></div>
             <div><dt>任务数据修订</dt><dd className="mono">{mission.revision}</dd></div>
             <div><dt>模型版本 / 校验和</dt><dd className="mono">{s.modelVersion} · {s.modelChecksum.slice(0, 16)}…</dd></div>
             <div><dt>生成人</dt><dd>{s.generatedBy.displayName}</dd></div>

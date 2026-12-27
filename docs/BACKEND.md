@@ -95,11 +95,13 @@ JSON 的 `auth` 段还提供 `proxyUserHeader` / `proxyNameHeader` / `proxyGroup
 
 | 方法 | 路径 | 权限 | 说明 |
 |---|---|---|---|
-| GET | `/api/v1/missions` | `missions:read` | 普通目录：仅 `published` 且未过期的摘要（含 revision、revisionId、approval、modelVersion、appVersion）；`meta: { app, modelVersion }` |
+| GET | `/api/v1/missions` | `missions:read` | 普通目录：仅 `published` 且未过期的摘要，不含模型文档。摘要含 id、name、shortName、code、designation、tagline、liftoffUtc/Local、payloadCount、payloadSummary?、payloadHighlights、siteId、vehicleId、primary、publicOrbit、revision、revisionId、approval、modelVersion、appVersion；`meta: { app, modelVersion }` |
 | GET | `/api/v1/missions/:id/model` | `missions:read` | `data: MissionModel`；`meta` 含 `schemaVersion, appVersion, modelVersion, modelId, revisionId, revision, checksum, inputChecksum, computedAt, computeMs, approval`。首次请求触发计算并写入 `model_artifacts` |
 | POST | `/api/v1/missions/:id/reports` | `reports:create` + CSRF | 生成不可变快照并写审计；201 `data: { id, sha256, createdAt, printUrl, snapshot }`；过期 / 未发布任务 404 |
 | GET | `/api/v1/reports` | `reports:read` | 最近 50 份摘要的元数据 |
 | GET | `/api/v1/reports/:id` | `reports:read` | 完整记录（含 snapshot）；404 `REPORT_NOT_FOUND` |
+
+任务选择页只请求 `/api/v1/missions` 摘要；选中一次发射任务后才请求 `/api/v1/missions/:id/model`，对比任务模型也按需加载。返回任务选择页时前端释放已加载的模型。目录的搜索、年份 / 发射场筛选与分页在客户端完成，面向数十到数百条摘要。
 
 ### 管理
 
@@ -116,7 +118,7 @@ JSON 的 `auth` 段还提供 `proxyUserHeader` / `proxyNameHeader` / `proxyGroup
 | GET | `/api/v1/admin/audit?limit=&outcome=&action=` | `audit:read` | `limit` 1–200（默认 50）、`outcome=success` 或 `failure`、`action` 精确匹配；返回 `data: { items, chain: {ok, checked, brokenAt?}, count }` |
 | GET | `/api/v1/admin/system` | `system:manage` | appInfo、apiContract、migrations{applied, expected}、dbDriver、uptimeSec、counts（修订 / 用户 / 报告 / 审计）、auditChain、build{commit, time} |
 
-`Mission` 的站点约定：`siteId` 必须指向内置发射场注册表（`taiyuan-lc` / `jiuquan` / `xichang` / `wenchang`）；`stationIds` 可选，缺省用全部七个测控站。模型版本为 `lm2d-wgs84-3dof-2026.12`。
+`Mission` 描述一次运载火箭发射：`id` / `name` / `code` / `designation` 标识发射任务与遥号，`vehicleId` 指向运载火箭，`payloadSummary`（可选）概述载荷 / 用途，载荷不限于卫星。`siteId` 必须指向内置发射场注册表（`taiyuan-lc` / `jiuquan` / `xichang` / `wenchang`）；`stationIds` 可选，缺省用全部七个测控站。模型版本为 `lm2d-wgs84-3dof-2026.12`。内置任务 id：`cz2d-y90`、`cz2d-y71`、`cz2d-y88`。
 
 ## 6. 任务数据包状态机
 
@@ -137,7 +139,7 @@ POST import（Zod + buildMissionModel 校验）
 
 ## 7. 汇报快照
 
-`reports.snapshot`（`ReportSnapshot`）包含：`schema`、`reportId`、`generatedAt`、`generatedBy`、`app{name,version,commit}`、`modelVersion`、`modelChecksum`、`inputChecksum`、`modelComputedAt`、`mission`（id、name、shortName、code、designation、tagline、liftoffLocal/Utc、payloadCount、publicOrbit、revision、revisionId、approval）、`ascentStats`、`evaluation`、`risks`、`events`、`coverage`、`linkStats`、`launchAzimuthDeg`、`insertionTimeSec`、`sources`、`disclaimer`、`limitations`。`sha256 = sha256(canonicalJson(snapshot))`，落库后不再变化；打印视图按快照渲染，不读取实时模型。
+`reports.snapshot`（`ReportSnapshot`）包含：`schema`、`reportId`、`generatedAt`、`generatedBy`、`app{name,version,commit}`、`modelVersion`、`modelChecksum`、`inputChecksum`、`modelComputedAt`、`mission`（id、name、shortName、code、designation、tagline、liftoffLocal/Utc、payloadCount、payloadSummary?、publicOrbit、revision、revisionId、approval）、`ascentStats`、`evaluation`、`risks`、`events`、`coverage`、`linkStats`、`launchAzimuthDeg`、`insertionTimeSec`、`sources`、`disclaimer`、`limitations`。`sha256 = sha256(canonicalJson(snapshot))`，落库后不再变化；打印视图按快照渲染，不读取实时模型。
 
 ## 8. 管理 CLI
 
@@ -155,6 +157,6 @@ npx tsx server/admin-cli.ts admin user add admin --display 管理员 --roles sys
 
 ## 9. 测试
 
-- `npm run test`：6 个文件、50 条：`src/domain/{geodesy,flight,link,model}.test.ts` 与 `src/scene/adaptiveCamera.test.ts` 共 33 条；`server/app.test.ts` 17 条（内存 PGlite，无需外部数据库）。
+- `npm run test`：7 个文件、53 条：`src/domain/{geodesy,flight,link,model}.test.ts` 与 `src/scene/adaptiveCamera.test.ts` 共 33 条；`src/components/missionBrowser.test.ts` 3 条（搜索、筛选、分页）；`server/app.test.ts` 17 条（内存 PGlite，无需外部数据库）。
 - `npm run test:e2e`：Playwright / Edge 13 条；`playwright.config.ts` 启动 `npm run dev`（dev-anonymous + PGlite + seed），端口 5173。
 - 修改模型或序列化结构时递增 `MODEL_VERSION`；修改 API 形状时同步本文件与 `API_CONTRACT`。

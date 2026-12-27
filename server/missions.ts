@@ -34,6 +34,10 @@ export interface MissionSummary {
   liftoffUtc: string
   liftoffLocal: string
   payloadCount: number
+  payloadSummary?: string
+  payloadHighlights: string[]
+  siteId: string
+  vehicleId: string
   primary: boolean
   publicOrbit: Mission['publicOrbit']
   modelVersion: string
@@ -116,6 +120,7 @@ const MissionPayloadSchema = z
     siteId: STR.min(1),
     stationIds: z.array(STR.min(1)).max(64).optional(),
     payloadCount: z.number().int().positive(),
+    payloadSummary: STR.min(1).optional(),
     payloadHighlights: z.array(STR),
     facts: z.array(z.object({ label: STR, value: STR }).passthrough()),
     publicOrbit: z.object({ typeLabel: STR, altitudeLabel: STR, inclinationLabel: STR }).passthrough(),
@@ -207,6 +212,10 @@ function toSummary(row: RevisionRow): MissionSummary {
     liftoffUtc: mission.liftoffUtc,
     liftoffLocal: mission.liftoffLocal,
     payloadCount: mission.payloadCount,
+    payloadSummary: mission.payloadSummary,
+    payloadHighlights: mission.payloadHighlights,
+    siteId: mission.siteId,
+    vehicleId: mission.vehicleId,
     primary: Boolean(mission.primary),
     publicOrbit: mission.publicOrbit,
     modelVersion: MODEL_VERSION,

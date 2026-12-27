@@ -11,3 +11,5 @@ coverage/
 release/
 .data/
 .env
+public/cesium/
+.cache/

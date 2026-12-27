@@ -1,81 +1,130 @@
 import { describe, expect, it } from 'vitest'
 import {
   DEG,
-  EARTH_RADIUS_KM,
+  WGS84_A_KM,
+  WGS84_B_KM,
+  WGS84_E2,
+  WGS84_MEAN_RADIUS_KM,
   clamp,
   cross,
   dot,
+  ecefToGeodetic,
   geodeticToEcef,
+  geodesicDistanceKm,
   launchAzimuthDeg,
-  latLonToVec,
   len,
   localBasis,
   lookAngles,
   normalize,
-  vecToLatLon,
+  primeVerticalRadiusKm,
 } from './geodesy'
 
-describe('geodesy', () => {
-  it('round-trips latitude / longitude through the globe frame', () => {
-    for (const [lat, lon] of [
-      [38.863128, 111.589567],
-      [0, 0],
-      [-12.5, -77.3],
-      [70.1, 179.9],
+describe('WGS84 ellipsoidal geodesy', () => {
+  it('uses the WGS84 ellipsoid rather than a sphere', () => {
+    expect(WGS84_A_KM).toBe(6378.137)
+    expect(WGS84_B_KM).toBeCloseTo(6356.752314245, 9)
+    expect(WGS84_MEAN_RADIUS_KM).toBeCloseTo(6371.008771415, 6)
+    expect(WGS84_A_KM - WGS84_B_KM).toBeGreaterThan(21)
+    expect(WGS84_E2).toBeCloseTo(0.00669437999014, 12)
+    expect(geodeticToEcef(0, 0, 0).x).toBeCloseTo(WGS84_A_KM, 10)
+    expect(geodeticToEcef(90, 0, 0).z).toBeCloseTo(WGS84_B_KM, 10)
+    expect(primeVerticalRadiusKm(0)).toBeCloseTo(WGS84_A_KM, 10)
+  })
+
+  it('round-trips geodetic latitude / longitude / ellipsoidal height through ECEF', () => {
+    for (const [lat, lon, heightM] of [
+      [38.863128, 111.589567, 1400],
+      [0, 0, 0],
+      [0, 90, 500],
+      [-12.5, -77.3, 3250],
+      [70.1, 179.9, 12000],
+      [46.4936, 130.77, 350],
     ]) {
-      const v = latLonToVec(lat, lon, 1234)
-      const out = vecToLatLon(v)
-      expect(out.latDeg).toBeCloseTo(lat, 8)
-      expect(out.lonDeg).toBeCloseTo(lon, 8)
-      expect(out.radiusKm).toBeCloseTo(1234, 8)
+      const v = geodeticToEcef(lat, lon, heightM)
+      const out = ecefToGeodetic(v)
+      expect(out.latDeg).toBeCloseTo(lat, 10)
+      expect(out.lonDeg).toBeCloseTo(lon, 10)
+      expect(out.heightM).toBeCloseTo(heightM, 6)
     }
   })
 
-  it('keeps the local basis orthonormal and right-handed enough for look angles', () => {
-    const basis = localBasis(38.863128, 111.589567)
-    expect(len(basis.up)).toBeCloseTo(1, 10)
-    expect(len(basis.north)).toBeCloseTo(1, 10)
-    expect(len(basis.east)).toBeCloseTo(1, 10)
-    expect(dot(basis.up, basis.north)).toBeCloseTo(0, 10)
-    expect(dot(basis.up, basis.east)).toBeCloseTo(0, 10)
-    expect(dot(cross(basis.up, basis.east), basis.north)).toBeCloseTo(1, 10)
+  it('distinguishes geodetic latitude from geocentric direction at 45 degrees', () => {
+    const p = geodeticToEcef(45, 0, 0)
+    const geocentricLatDeg = (Math.atan2(p.z, Math.hypot(p.x, p.y)) * 180) / Math.PI
+    expect(geocentricLatDeg).toBeLessThan(44.9)
+    expect(45 - geocentricLatDeg).toBeGreaterThan(0.18)
+    const { up } = localBasis(45, 0)
+    expect(up.z).toBeCloseTo(Math.sin(45 * DEG), 12)
+    expect(normalize(p).z).toBeLessThan(up.z)
   })
 
-  it('returns 90 degrees elevation for a target straight overhead', () => {
+  it('keeps the local ENU basis orthonormal and right-handed', () => {
+    const basis = localBasis(38.863128, 111.589567)
+    expect(len(basis.up)).toBeCloseTo(1, 12)
+    expect(len(basis.north)).toBeCloseTo(1, 12)
+    expect(len(basis.east)).toBeCloseTo(1, 12)
+    expect(dot(basis.up, basis.north)).toBeCloseTo(0, 12)
+    expect(dot(basis.up, basis.east)).toBeCloseTo(0, 12)
+    expect(dot(basis.north, basis.east)).toBeCloseTo(0, 12)
+    expect(dot(cross(basis.up, basis.east), basis.north)).toBeCloseTo(1, 12)
+    expect(basis.east.y).toBeCloseTo(Math.cos(111.589567 * DEG), 12)
+    expect(basis.north.z).toBeGreaterThan(0)
+  })
+
+  it('returns 90 degrees elevation for a target straight overhead on the ellipsoid normal', () => {
     const observer = geodeticToEcef(0, 0, 0)
     const target = geodeticToEcef(0, 0, 100)
     const angles = lookAngles(observer, target)
-    expect(angles.elevationDeg).toBeCloseTo(90, 6)
-    expect(angles.rangeKm).toBeCloseTo(100, 1)
+    expect(angles.elevationDeg).toBeCloseTo(90, 8)
+    expect(angles.rangeKm).toBeCloseTo(0.1, 8)
   })
 
-  it('keeps the horizon around zero elevation for a distant low target', () => {
+  it('keeps a distant surface target below the local geodetic horizon', () => {
     const observer = geodeticToEcef(0, 0, 0)
-    const target = latLonToVec(0, 30, EARTH_RADIUS_KM)
+    const target = geodeticToEcef(0, 30, 0)
     const angles = lookAngles(observer, target)
-    // The target is 30 degrees of arc away on a sphere at zero altitude: it is
-    // below the local tangent plane by the curvature term.
     expect(angles.elevationDeg).toBeLessThan(0)
     expect(angles.rangeKm).toBeGreaterThan(3000)
+    expect(angles.rangeKm).toBeLessThan(3400)
   })
 
-  it('derives a south-south-west launch azimuth for a 97.44° orbit from Taiyuan', () => {
-    const az = launchAzimuthDeg(38.863128, 97.44)
+  it('computes ellipsoidal geodesic distances (not a spherical great circle)', () => {
+    expect(geodesicDistanceKm(0, 0, 0, 1)).toBeCloseTo(111.3195, 3)
+    expect(geodesicDistanceKm(0, 0, 0, 0)).toBe(0)
+    const poleToEquator = geodesicDistanceKm(90, 0, 0, 0)
+    expect(poleToEquator).toBeCloseTo(10001.9657, 2)
+    expect(poleToEquator).toBeLessThan(WGS84_A_KM * (Math.PI / 2))
+  })
+
+  it('derives a southward launch azimuth consistent with the ellipsoid geometry', () => {
+    const lat = 38.863128
+    const lon = 111.589567
+    const targetInc = 97.44
+    const az = launchAzimuthDeg(lat, targetInc, lon)
     expect(az).toBeGreaterThan(180)
     expect(az).toBeLessThan(200)
-    expect(az).toBeCloseTo(189.57, 1)
-    expect(Math.cos(97.44 * DEG)).toBeCloseTo(
-      Math.cos(38.863128 * DEG) * Math.sin(az * DEG),
-      6,
-    )
+    expect(az).toBeCloseTo(189.57, 0)
+
+    // Check the inclination implied by the geodetic local horizontal vector.
+    const r = geodeticToEcef(lat, lon, 0)
+    const { north, east } = localBasis(lat, lon)
+    const a = az * DEG
+    const dir = {
+      x: north.x * Math.cos(a) + east.x * Math.sin(a),
+      y: north.y * Math.cos(a) + east.y * Math.sin(a),
+      z: north.z * Math.cos(a) + east.z * Math.sin(a),
+    }
+    const h = cross(r, dir)
+    const inc = (Math.acos(h.z / len(h)) * 180) / Math.PI
+    expect(inc).toBeCloseTo(targetInc, 5)
   })
 
   it('clamps values into the requested interval', () => {
     expect(clamp(-1, 0, 1)).toBe(0)
     expect(clamp(2, 0, 1)).toBe(1)
     const n = normalize({ x: 3, y: 4, z: 0 })
-    expect(n.x).toBeCloseTo(0.6, 10)
-    expect(n.y).toBeCloseTo(0.8, 10)
+    expect(n.x).toBeCloseTo(0.6, 12)
+    expect(n.y).toBeCloseTo(0.8, 12)
     expect(n.z).toBe(0)
   })
 })

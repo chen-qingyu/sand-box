@@ -1,7 +1,6 @@
-import { STATIONS } from '../data/catalog'
 import { formatMissionTime } from './format'
 import { LINK_MODEL } from './link'
-import type { LinkSample, Mission, RiskFinding, TaskSegment } from './types'
+import type { GroundStation, LinkSample, Mission, RiskFinding, TaskSegment } from './types'
 
 export interface CoverageSummary {
   gaps: Array<{ startSec: number; endSec: number; durationSec: number }>
@@ -38,11 +37,11 @@ export function computeCoverage(links: Record<string, LinkSample[]>, endSec: num
   return { gaps, coveredSeconds: covered, totalSeconds: total, coverageRatio: covered / total }
 }
 
-function stationName(stationId: string | undefined): string {
-  return STATIONS.find((s) => s.id === stationId)?.name ?? stationId ?? '未知站'
+function stationName(stations: GroundStation[], stationId: string | undefined): string {
+  return stations.find((s) => s.id === stationId)?.name ?? stationId ?? '未知站'
 }
 
-function buildMarginRisks(links: Record<string, LinkSample[]>): RiskFinding[] {
+function buildMarginRisks(links: Record<string, LinkSample[]>, stations: GroundStation[]): RiskFinding[] {
   const findings: RiskFinding[] = []
   for (const [stationId, samples] of Object.entries(links)) {
     let runStart: number | null = null
@@ -60,8 +59,8 @@ function buildMarginRisks(links: Record<string, LinkSample[]>): RiskFinding[] {
           endSec: run[run.length - 1].t,
           focusSec: worst.t,
           stationId,
-          title: `${stationName(stationId)} · 链路余量低于告警门限`,
-          summary: `${stationName(stationId)}任务段末段预测余量最低 ${margin.toFixed(1)} dB，低于 ${LINK_MODEL.warningMarginDb} dB 告警门限。`,
+          title: `${stationName(stations, stationId)} · 链路余量低于告警门限`,
+          summary: `${stationName(stations, stationId)}任务段末段预测余量最低 ${margin.toFixed(1)} dB，低于 ${LINK_MODEL.warningMarginDb} dB 告警门限。`,
           evidence: [
             `${formatMissionTime(run[0].t)}–${formatMissionTime(run[run.length - 1].t)}，持续 ${run.length} s`,
             `最低预测余量 ${margin.toFixed(1)} dB @ ${formatMissionTime(worst.t)}`,
@@ -85,8 +84,9 @@ function buildMarginRisks(links: Record<string, LinkSample[]>): RiskFinding[] {
   return findings
 }
 
-function buildCoverageRisks(links: Record<string, LinkSample[]>, endSec: number): RiskFinding[] {
+function buildCoverageRisks(links: Record<string, LinkSample[]>, endSec: number, stations: GroundStation[]): RiskFinding[] {
   const coverage = computeCoverage(links, endSec)
+  const maskDeg = Math.min(...stations.map((station) => station.maskDeg))
   return coverage.gaps
     .filter((gap) => gap.durationSec >= 60)
     .map((gap) => ({
@@ -96,7 +96,7 @@ function buildCoverageRisks(links: Record<string, LinkSample[]>, endSec: number)
       endSec: gap.endSec,
       focusSec: gap.startSec,
       title: '起飞初段 · 测控覆盖空窗',
-      summary: `按当前测控布站，${formatMissionTime(gap.startSec)} 至 ${formatMissionTime(gap.endSec)} 没有测控站高于 7° 仰角门限。`,
+      summary: `按当前测控布站，${formatMissionTime(gap.startSec)} 至 ${formatMissionTime(gap.endSec)} 没有测控站高于 ${maskDeg}° 仰角门限。`,
       evidence: [
         `空窗时长 ${gap.durationSec} s（告警门限 60 s）`,
         `全程覆盖率 ${(coverage.coverageRatio * 100).toFixed(1)}%（${coverage.coveredSeconds} / ${coverage.totalSeconds} s）`,
@@ -112,9 +112,10 @@ export function buildRisks(
   links: Record<string, LinkSample[]>,
   _taskSegments: TaskSegment[],
   endSec: number,
+  stations: GroundStation[],
 ): RiskFinding[] {
   void mission
-  const findings = [...buildCoverageRisks(links, endSec), ...buildMarginRisks(links)]
+  const findings = [...buildCoverageRisks(links, endSec, stations), ...buildMarginRisks(links, stations)]
   const order = { critical: 0, warning: 1, info: 2 }
   return findings.sort((a, b) => order[a.severity] - order[b.severity] || a.startSec - b.startSec)
 }

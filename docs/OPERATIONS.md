@@ -1,10 +1,10 @@
-# 运维手册 · 任务推演评估系统 0.2.0
+# 运维手册 · 任务推演评估系统 0.3.0
 
 ## 1. 日常检查
 
 | 检查项 | 方式 | 期望 |
 |---|---|---|
-| 存活 | `GET /api/v1/health/live` | 200；`app.version=0.2.0` |
+| 存活 | `GET /api/v1/health/live` | 200；`app.version=0.3.0` |
 | 就绪 | `GET /api/v1/health/ready` | 200 `status=ready`；否则看 `checks.database / checks.migrations` |
 | 服务状态 | sys_admin 登录 → 系统管理 → 系统状态 | 迁移计数一致、审计链完整、计数合理 |
 | 审计链 | CLI `node dist-server/index.js admin audit-verify` 或管理页审计 | `chain.ok = true` |
@@ -29,7 +29,7 @@ pino 访问日志输出到 stdout：生产由 journald / 中心日志代理统�
 4. 下架：填写原因并确认。已过期修订自动从普通目录隐藏，过期后不能发布、不能再生成报告。
 5. 每次导入 / 审批 / 发布 / 下架与 `report.create`、登录、用户变更都在审计日志中。
 
-**0.2 模型限制**：任务数据由当前 3-DOF 模型计算，界面与报告展示模型版本、数据修订与校验和。模型假设与适用范围见 `docs/DESIGN.md`；用作正式任务结论前须完成模型独立验证。
+**0.3 模型限制**：任务数据由当前 3-DOF 模型计算，界面与报告展示模型版本、数据修订与校验和。模型假设与适用范围见 `docs/DESIGN.md`；用作正式任务结论前须完成模型独立验证。
 
 ## 4. 备份与恢复
 
@@ -79,7 +79,7 @@ node dist-server/index.js admin audit-verify
 
 本系统运行期本身完全离线；若统一认证 / 网关故障，`proxy` 模式返回 503 / 401，**不会降级匿名**。按中心应急预案切换到备用认证 / 网关，或由运维临时启用本地账号（`AUTH_MODE=local`，需预置 sys_admin）并记录变更。不得为图省事改为 `dev-anonymous` 对非回环地址开放（启动会拒绝）。
 
-## 6. 0.2 验收清单
+## 6. 0.3 验收清单
 
 - [ ] 干净目标机：解压 → 配置 → `migrate` → 创建 sys_admin → 服务启动 → 重启后自动恢复
 - [ ] `/health/live` 与 `/health/ready` 200；停 PG 时 ready 503、恢复后 200
@@ -91,4 +91,4 @@ node dist-server/index.js admin audit-verify
 - [ ] 一次备份 → 隔离库恢复 → 审计链与旧报告可读
 - [ ] 一次版本回滚演练
 - [ ] 确认页面 / 报告中数据修订、模型版本与校验和可见，模型限制已向使用人说明
-- [ ] 签署：部署人 / 验收人 / 日期 / 版本号 0.2.0
+- [ ] 签署：部署人 / 验收人 / 日期 / 版本号 0.3.0

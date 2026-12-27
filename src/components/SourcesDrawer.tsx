@@ -44,9 +44,9 @@ export function SourcesDrawer() {
             <CircleCheck size={16} /> 先说清楚：这是什么数据
           </div>
           <p>
-            这是 0.2 开发预览中以<strong>公开资料为骨架</strong>的飞行任务推演。任务日期、型号、载荷与轨道来自
-            公开来源；飞行剖面在公开 LM-2D 时序节点的约束下由 3-DOF 模型计算；遥测、链路与评估由模型按
-            确定性规则计算。模型假设与适用范围见下方说明。
+            这是 0.3 开发预览中以<strong>公开资料为骨架</strong>的 WGS84 数字孪生推演。任务日期、型号、载荷与轨道来自
+            公开来源；飞行剖面在公开 LM-2D 时序节点的约束下由 WGS84 椭球上的 3-DOF 模型计算；DEM、影像、站址与
+            场址坐标为公开近似数据；遥测、链路与评估由模型按确定性规则计算。模型假设与适用范围见下方说明。
           </p>
         </section>
 
@@ -100,17 +100,25 @@ export function SourcesDrawer() {
           <div className="method-block">
             <h3>尺度与镜头</h3>
             <p>
-              系统只有一个<strong>自适应跟随视角</strong>，由相机到火箭的距离驱动。近景层以
-              1 场景单位 = 1 m 建档，火箭为 41.056 m，与塔架、车辆处在同一米制尺度；
-              拉远时箭体自然缩成屏幕恒定大小的位置标记，再继续拉远进入以地球半径
-              6371.0088 km 为 1 个单位的真实比例地球层。滚轮可连续往返，右侧按钮一键回到
-              火箭近景；不再按时间切换镜头，也没有把放大后的火箭模型叠在地球上。
+              渲染层是自托管的 CesiumJS：椭球为 WGS84，坐标为 ECEF 米，椭球高以米计。系统只有一个由
+              <strong>相机到火箭的距离</strong>驱动的自适应跟随视角：近景是真实 41.056 m 长二丁的米制圆筒装配，
+              与 Blender 导出的 LC-9 1:1 模型共处同一椭球坐标；拉远时同一套几何连续缩成屏幕标记并进入全球视图。
+              滚轮可连续往返，右侧按钮一键回到火箭近景，镜头全程跟随火箭，不使用旧的球形场景或 Three.js 舞台。
             </p>
             <p>
-              发射工位使用太原卫星发射中心 LC-9 的公开坐标 38.863128°N / 111.589567°E
-              （第三方公开任务页，仅用于几何定位）；长度与层级来自公开型号参数。起飞后的箭底位置由
-              3-DOF 弹道换算到本地米制坐标；相机全程跟随火箭，近景低空时保留发射场环境，
-              约 30 km 以上切到浮点原点的星空箭体近景。发射场在 T+0 之前处于待发状态。
+              太原 LC-9 的坐标为 38.863128°N / 111.589567°E（SpaceLive 公开工位资料，仅用于几何定位），
+              椭球高 1461 m 取自离线 DEM 采样。酒泉、西昌、文昌及 7 个测控站也以 WGS84 经纬高入册，可点击拾取。
+              这些是公开近似场址，不是实测控制点；DEM 是约 0.001°–0.25° 的多级公开高度栅格，高度尚未做
+              似大地水准面改正到 WGS84 椭球高。起飞后的箭底 ECEF 位置直接来自弹道采样，地形、站点与轨迹共享
+              同一个 WGS84 椭球，不存在“球面场景再贴到椭球”的第二套坐标。
+            </p>
+            <h3>地理底座</h3>
+            <p>
+              地球是 WGS84 旋转椭球（a = 6378.137 km，1/f = 298.257223563），纬度是大地纬度，局部东北天由
+              椭球法线构造；地面距离采用 WGS84 测地线（Vincenty）。站点、轨迹与相机全部以 ECEF 为唯一世界坐标。
+              地形使用离线 Heightmap 高度栅格实时采样；影像为自托管 NASA GIBS Blue Marble 与亚洲细节 XYZ
+              瓦片；夜间灯光仅在真实夜半球显示。总览使用任务时刻太阳照明的 Cesium 场景；回放近景为可读性使用
+              跟随相机的头灯，不改变任何数据。
             </p>
             <h3>飞行时序</h3>
             <p>
@@ -121,8 +129,11 @@ export function SourcesDrawer() {
             </p>
             <h3>3-DOF 质心弹道</h3>
             <p>
-              RK4 积分；球形地球平方反比引力、指数大气阻力、分段推力/质量流；发射方位由场址纬度与目标倾角推导
-              （太原 → 97.44° SSO 约 189.57°）。忽略 J2、风、升力、发动机瞬态、分离干扰。
+              RK4（0.05 s）积分；在 WGS84 椭球上使用地固旋转参考系，计入中心引力与 J2 带谐项、离心力、
+              科里奥利项，指数大气阻力按 ECEF 相对速度计算，分段推力/质量流；发射方位由椭球当地东北天与目标
+              倾角数值求解（太原 → 97.44° SSO 约 189.55°）。椭球高为相对 WGS84 椭球的高度，地面射程为椭球
+              测地线。仍忽略风、升力、高阶重力场、发动机瞬态、闭环制导与分离干扰；模型假设与标定参数见
+              flight.ts，不能替代独立验证的弹道模型。
             </p>
             <ul className="method-assumptions">
               {VEHICLE.assumptionNotes.map((note) => (
@@ -131,8 +142,8 @@ export function SourcesDrawer() {
             </ul>
             <h3>测控与电平模型</h3>
             <p>
-              WGS84 球面近似站址到飞行器的方位/俯仰/斜距；仰角高于站址门限（测控站 7°）且处于可见弧段内才计为
-              任务段。预测 SNR 采用透明的简化链路模型：
+              WGS84 椭球上的站址与飞行器 ECEF 位置，使用站址大地法线构造的东北天计算真实方位/俯仰/斜距；
+              仰角高于站址门限（测控站 7°）且处于可见弧段内才计为任务段。预测 SNR 采用透明的简化链路模型：
             </p>
             <pre className="method-formula">{`SNR_pred = ${LINK_MODEL.referenceSnrDb} dB − 20·log10(max(R, ${LINK_MODEL.minimumRangeKm}) / ${LINK_MODEL.referenceRangeKm})
            − max(0, (${LINK_MODEL.lowElevationStartDeg}° − El) / ${LINK_MODEL.lowElevationStartDeg}°) × ${LINK_MODEL.lowElevationPenaltyDb} dB
@@ -142,8 +153,8 @@ margin   = SNR_pred − ${LINK_MODEL.requiredSnrDb} dB      告警 < ${LINK_MODE
               主任务取 530 km / 97.44° 为目标初值，落在 eoPortal 公开的约 520–540 km、97.44°–97.5° 范围内。
             </p>
             <p>
-              日光可读性：按低精度太阳几何估算，宏图一号发射时太原站太阳高度约 −1.2°。为了让地面与晨昏线在屏幕上可读，
-              可视化把日下点东移 16°，使太原站约 11°；这只是艺术化照明，不是天文星历。
+              光照：按任务 UTC 时刻计算太阳几何，宏图一号发射时太原太阳高度约 −1.2°（日落后暮光）。总览的
+              晨昏线、夜半球灯光与真实太阳几何一致，不再把日下点人为东移；回放近景的头灯只是相机补光。
             </p>
           </div>
         </section>
@@ -155,8 +166,12 @@ margin   = SNR_pred − ${LINK_MODEL.requiredSnrDb} dB      告警 < ${LINK_MODE
           </div>
           <ul className="assets-list">
             <li>
-              <span>地球纹理</span> NASA GIBS Blue Marble Shaded Relief &amp; Bathymetry（公有领域）：8K 全球底图 + 8K 亚洲细节图；
-              Solar System Scope 8K 夜景与云层（CC BY 4.0）；高光贴图来自 NASA / three.js 示例仓库（公有领域）。
+              <span>地球影像</span> NASA GIBS Blue Marble Shaded Relief &amp; Bathymetry（公有领域）：8K 全球底图与亚洲细节图，
+              重投影为 1308 张同源 XYZ 瓦片；Solar System Scope 8K 夜景（CC BY 4.0）仅用于真实夜半球。
+            </li>
+            <li>
+              <span>真实地形</span> AWS Open Data Terrain Tiles（Mapzen/Terrarium，公开 DEM）：世界 0.25°、东亚 0.05°、
+              四个发射场 0.001° 的多级高度栅格，离线采样为 Cesium Heightmap 地形；为近似正常高，非测绘成果。
             </li>
             <li>
               <span>字体</span> Noto Sans SC / Noto Serif SC（SIL OFL）· IBM Plex Mono（SIL OFL），全部本地打包。
@@ -165,18 +180,19 @@ margin   = SNR_pred − ${LINK_MODEL.requiredSnrDb} dB      告警 < ${LINK_MODE
               <span>图标</span> Lucide（ISC）。
             </li>
             <li>
-              <span>三维与图表</span> Three.js / React Three Fiber 渲染；所有图表为自制 SVG，无第三方网络请求。
+              <span>三维与图表</span> CesiumJS 1.148.1（Apache-2.0）自托管渲染，WGS84 椭球；其余分析图表为自制 SVG。
+              运行时资源、DEM、影像、模型与 API 全部同源，不访问 Cesium ion、CDN 或外部网络。
             </li>
             <li>
-              <span>发射场与车辆</span> 依据公开的太原 LC-9 发射照片特征，用 Blender 自建的<strong>可视化</strong>基地、
-              车辆与程序化地形；仅用于视觉叙事，不是测绘成果，也不是倾斜摄影或 3D Gaussian Splatting
-              重建。摆杆回收、烟尘与探照灯为艺术化动效，不代表实际任务时序。
+              <span>发射场与车辆</span> LC-9 基地为 Blender 自建的<strong>可视化</strong> GLB（3.29 MB，1:1 米制），
+              经 ENU 矩阵锚定到 WGS84 椭球；箭体近景为真实尺寸的程序化 Cesium 圆筒装配。基地模型仅用于视觉叙事，
+              不是测绘成果，也不是倾斜摄影重建；尚不能替代后期接入的 3D Tiles / 倾斜摄影数据。
             </li>
           </ul>
         </section>
 
         <p className="sources-footnote">
-          任务推演评估系统 0.2.0 · 开发预览 · 模型假设与数据来源见上。
+          任务推演评估系统 0.3.0 · 开发预览 · 模型假设与数据来源见上。
         </p>
       </div>
     </DrawerShell>

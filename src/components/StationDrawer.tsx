@@ -1,5 +1,4 @@
 import { Activity, Clock3, MapPin, Radio } from 'lucide-react'
-import { STATIONS } from '../data/catalog'
 import { formatMissionTime } from '../domain/format'
 import { getMissionModel } from '../store/missionData'
 import { useSimulationStore } from '../store/simulation'
@@ -15,6 +14,7 @@ export function StationDrawer() {
   const setWorkspace = useSimulationStore((s) => s.setWorkspace)
   const setTime = useSimulationStore((s) => s.setTime)
   const cancelDirector = useSimulationStore((s) => s.cancelDirector)
+  const selectedStationId = useSimulationStore((s) => s.selectedStationId)
   const model = getMissionModel(missionId)
 
   return (
@@ -25,10 +25,10 @@ export function StationDrawer() {
     >
       <div className="stations-drawer">
         <p className="station-intro">
-          三个测控站采用公开城市坐标；设备名与站址为任务数据配置，任务段由弹道可见性推导。可用于观察地面站如何随飞行器移动而
-          接续跟踪，实际布站以任务数据为准。
+          {model.stations.length} 个测控站以 WGS84 椭球上的真实经纬高表达；站址来自公开近似资料，控制点精度需实测校准，
+          设备名与链路为任务数据配置，任务段由椭球法线下的可见性推导。点击地球站点标记也会选中此处。
         </p>
-        {STATIONS.map((station, index) => {
+        {model.stations.map((station) => {
           const segment = model.taskSegments.find((s) => s.stationId === station.id)
           const samples = model.links[station.id]
           const activeSamples = samples.filter((s) => s.active && s.elevationDeg !== null)
@@ -41,7 +41,10 @@ export function StationDrawer() {
           const minMargin = accepted.length ? Math.min(...accepted.map((s) => s.marginDb ?? 99)) : null
 
           return (
-            <article key={station.id} className={`station-card ${isActive ? 'is-active' : ''}`}>
+            <article
+              key={station.id}
+              className={`station-card ${isActive ? 'is-active' : ''} ${selectedStationId === station.id ? 'is-selected' : ''}`}
+            >
               <div className="station-card-head">
                 <span className="station-code mono">{station.code}</span>
                 <div>
@@ -49,7 +52,7 @@ export function StationDrawer() {
                   <span className="station-note">{station.note}</span>
                 </div>
                 <span className={`tag ${isActive ? 'tag--orange' : ''}`}>
-                  <Radio size={11} /> {isActive ? '跟踪中' : index === 2 ? '备份弧段' : '待机'}
+                  <Radio size={11} /> {isActive ? '跟踪中' : segment ? '待机' : '未排段'}
                 </span>
               </div>
 
@@ -59,7 +62,7 @@ export function StationDrawer() {
                     <MapPin size={11} /> 站址
                   </span>
                   <span className="station-fact-value mono">
-                    {station.latDeg.toFixed(2)}°N / {station.lonDeg.toFixed(2)}°E
+                    {station.latDeg.toFixed(3)}°N / {station.lonDeg.toFixed(3)}°E · h {station.heightM} m
                   </span>
                 </div>
                 <div>

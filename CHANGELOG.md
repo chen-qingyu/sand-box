@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.3.0 · 开发预览 — 2026-12-27
+
+WGS84 数字孪生地理底座；不保留 0.2 的球形领域坐标或 Three.js 渲染兼容路径。
+
+### 地理底座
+- 渲染层整体切换到 CesiumJS 1.148.1；Three.js / React Three Fiber / postprocessing 及旧 `src/scene` 球面舞台全部移除。
+- 领域层 `geodesy.ts` 改为 WGS84 椭球：大地纬度 / 椭球高、ECEF 互转、椭球法线 ENU、Vincenty 测地线、椭球面发射方位数值求解。
+- 3-DOF 模型改在地固旋转 WGS84 椭球中积分：J2、离心力、科里奥利项；重新标定后主任务约 530.4 km / 7.600 km/s、评估 92 A。模型版本 `lm2d-wgs84-3dof-2026.12`。
+- 发布包 / 构建版本升至 0.3.0。
+
+### 离线真实数据与多站点
+- 新增 AWS Open Data Terrain Tiles（Mapzen/Terrarium）公开 DEM 离线栅格：世界 0.25°、东亚 0.05°、四个发射场 0.001°；Cesium `CustomHeightmapTerrainProvider` 采样，无运行时联网。
+- 新增 NASA GIBS Blue Marble 自托管 XYZ 影像 1308 张（全球 / 亚洲细节 / 夜间灯光），所有瓦片同源。
+- 站点注册表：四个发射场（太原 LC-9、酒泉、西昌、文昌）与七个测控站（太原、成都、三亚、喀什、佳木斯、青岛、昆明），WGS84 经纬高；`MissionModel` 按 `Mission.siteId` / `stationIds` 解析；LC-9 BLEND→GLB 模型经 ENU 锚定到椭球。
+- 移除“日下点东移”艺术化太阳照明；总览使用任务 UTC 真实光照与夜光，回放近景头灯仅作相机补光。
+
+### 交互与镜头
+- 总览地球可拖拽 / 缩放；站点、发射场、风险标记可拾取（`scene.drillPick`），点击站点打开测控抽屉，点击场址打开 WGS84 场址卡片并可进入推演。
+- 单一自适应跟随镜头在 Cesium 中保持近景 1:1 箭体 → 位置标记 → 地球跟随；滚轮、拖拽、回到近景沿用同一 store 契约。真实尺寸箭体为动态 CallbackPositionProperty 圆柱装配。
+- 分析评估小地球同样使用 Cesium；mini 模式隐藏冗余标签。
+
+### 测试与文档
+- 领域 / 场景单测 33、服务端集成 17、Playwright E2E 13；新增 WGS84 站点 / 场址拾取与 Cesium 连续缩放 / 混合光照 E2E。
+- 重写 README / DESIGN 的地理底座、数据边界与验证说明；SourcesDrawer 披露 DEM / 影像 / 椭球 / 模型边界。
+
 ## 0.2.0 · 开发预览 — 2026-12-26
 
 首个面向指挥中心内网的 0.2 基线；不兼容此前的旧接口与身份。

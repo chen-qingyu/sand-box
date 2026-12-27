@@ -1,5 +1,5 @@
 import { ArrowRight, Clapperboard, Database, Play, Rocket } from 'lucide-react'
-import { getMission, MISSION_SITE } from '../data/catalog'
+import { getMission } from '../data/catalog'
 import { getMissionModel } from '../store/missionData'
 import { formatCount } from '../domain/format'
 import { SceneCanvas } from '../scene/SceneCanvas'
@@ -14,6 +14,7 @@ export function Overview() {
   const startDirector = useSimulationStore((s) => s.startDirector)
   const mission = getMission(missionId)
   const model = getMissionModel(missionId)
+  const site = model.launchSite
 
   const titleParts = mission.name.split(' ')
   const titleMain = titleParts[0]
@@ -90,14 +91,14 @@ export function Overview() {
 
         <div className="ov-source-note fade-up" style={{ animationDelay: '410ms' }}>
           <span className="ov-source-line" />
-          <span>{mission.facts[0]?.value} · {mission.siteId === MISSION_SITE.id ? '太原卫星发射中心' : '—'}</span>
+          <span>{mission.facts[0]?.value} · {site.name}</span>
           <button onClick={() => setShowSources(true)} className="ov-source-link">
             <Database size={12} /> 数据来源与方法
           </button>
         </div>
       </div>
 
-      <div className="overview-visual" aria-label="三维地球：太原发射场与公开轨道方向">
+      <div className="overview-visual" aria-label="WGS84 三维地球：真实地形、场址与公开轨道方向">
         <div className="overview-canvas">
           <SceneCanvas variant="overview" />
         </div>
@@ -107,7 +108,7 @@ export function Overview() {
             <span className="eyebrow">ASCENT MODEL</span>
             <div className="ov-instrument-main">
               <Rocket size={15} />
-              <span>3-DOF 质心弹道</span>
+              <span>WGS84 · 3-DOF 质心弹道</span>
             </div>
             <div className="ov-instrument-rows">
               <span>
@@ -124,8 +125,8 @@ export function Overview() {
         <div className="ov-visual-bottom fade-in" style={{ animationDelay: '520ms' }}>
           <div className="ov-coord">
             <span className="eyebrow">OBSERVATION</span>
-            <span className="mono">38.85°N · 111.61°E</span>
-            <span className="ov-coord-note">太原卫星发射中心 · 公开近似场址</span>
+            <span className="mono">{site.latDeg.toFixed(3)}°N · {site.lonDeg.toFixed(3)}°E</span>
+            <span className="ov-coord-note">{site.shortName} · WGS84 · 椭球高 {site.heightM} m</span>
           </div>
           <div className="ov-visual-right">
             <span className="ov-live-dot" />
@@ -150,6 +151,7 @@ export function Overview() {
         <span><kbd>Space</kbd> 播放 / 暂停</span>
         <span><kbd>D</kbd> 导播</span>
         <span><kbd>M</kbd> 切换档案</span>
+        <span>拖拽旋转 · 滚轮缩放 · 点击站点</span>
       </div>
     </section>
   )

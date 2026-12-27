@@ -1,6 +1,6 @@
-# 任务推演评估系统 0.2 · 后端与接口
+# 任务推演评估系统 0.3 · 后端与接口
 
-> 0.2 后端是重写后的新契约，不兼容旧版 `/api/v1/catalog` / `/api/v1/health` 等响应。产品版本 0.2.0；接口路径前缀 `/api/v1` 是协议主版本，二者无关。
+> 0.3 后端是重写后的新契约，不兼容旧版 `/api/v1/catalog` / `/api/v1/health` 等响应。产品版本 0.3.0；接口路径前缀 `/api/v1` 是协议主版本，二者无关。
 
 ## 1. 运行形态
 
@@ -122,6 +122,8 @@ PostgreSQL 16+（生产唯一持久状态）
 | PATCH | `/api/v1/admin/users/:id` | `users:manage` | `{displayName?, roles?, status?, password?}`；至少保留一个角色；不能禁用最后一个可用 sys_admin；改动角色 / 状态 / 重置密码会清会话并写审计 |
 | GET | `/api/v1/admin/audit?limit=&outcome=&action=` | `audit:read` | 倒序条目 + `chain:{ok,checked,brokenAt?}` |
 | GET | `/api/v1/admin/system` | `system:manage` | appInfo、apiContract、迁移计数、dbDriver、uptime、counts（修订 / 用户 / 报告 / 审计）、auditChain、build |
+
+`Mission` 的 WGS84 站点约定：`siteId` 必须指向内置发射场注册表（`taiyuan-lc` / `jiuquan` / `xichang` / `wenchang`）；可选 `stationIds` 选择测控站子集（缺省全部七个）。服务端 `buildMissionModel` 返回的 `MissionModel` 含 `launchSite` 与 `stations`（latDeg / lonDeg / heightM 等），前端不再读取全局场址常量。模型版本为 `lm2d-wgs84-3dof-2026.12`。
 
 旧的 `/api/v1/health`、`/catalog`、`/me` 不再存在，返回 404。
 

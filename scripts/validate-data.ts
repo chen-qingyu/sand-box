@@ -1,4 +1,4 @@
-import { MISSIONS, STATIONS, VEHICLE, MISSION_SITE } from '../src/data/catalog'
+import { LAUNCH_SITES, MISSIONS, STATIONS, VEHICLE, getLaunchSite } from '../src/data/catalog'
 import { PUBLIC_LM2D_TIMELINE } from '../src/data/timeline'
 import { SOURCES } from '../src/data/sources'
 import { getMissionModel } from '../src/domain/model'
@@ -27,21 +27,31 @@ check(missionIds.size === MISSIONS.length, 'mission ids must be unique')
 check(MISSIONS.some((m) => m.primary), 'one mission must be marked primary')
 
 const legacyPlaceholders = ['高达001', '国产凌凌漆', '自然选择号', '蓝色空间号', 'Test 1']
-const catalogText = JSON.stringify({ MISSIONS, STATIONS, VEHICLE })
+const catalogText = JSON.stringify({ MISSIONS, STATIONS, LAUNCH_SITES, VEHICLE })
 for (const placeholder of legacyPlaceholders) {
   check(!catalogText.includes(placeholder), `legacy placeholder leaked into v2 catalog: ${placeholder}`)
 }
 
-check(STATIONS.length === 3, 'expected three illustrative ground stations')
+check(STATIONS.length === 7, 'expected seven WGS84 ground stations')
 for (const station of STATIONS) {
   check(Math.abs(station.latDeg) <= 90 && Math.abs(station.lonDeg) <= 180, `${station.name}: valid lat/lon`)
+  check(Number.isFinite(station.heightM), `${station.name}: finite WGS84 ellipsoidal height`)
   check(station.maskDeg > 0 && station.maskDeg < 20, `${station.name}: elevation mask`)
   check(station.equipmentId.length > 0, `${station.name}: equipment id`)
+  check(sourceIds.has(station.sourceId ?? ''), `${station.name}: source ${station.sourceId} missing`)
+}
+
+check(LAUNCH_SITES.length >= 4, 'expected multiple real launch-site registry entries')
+for (const site of LAUNCH_SITES) {
+  check(Math.abs(site.latDeg) <= 90 && Math.abs(site.lonDeg) <= 180, `${site.name}: valid WGS84 lat/lon`)
+  check(Number.isFinite(site.heightM), `${site.name}: finite ellipsoidal height`)
+  check(sourceIds.has(site.sourceId ?? ''), `${site.name}: source ${site.sourceId} missing`)
 }
 
 for (const mission of MISSIONS) {
   check(mission.vehicleId === VEHICLE.id, `${mission.id}: vehicle reference`)
-  check(mission.siteId === MISSION_SITE.id, `${mission.id}: site reference`)
+  const site = getLaunchSite(mission.siteId)
+  check(site.id === mission.siteId, `${mission.id}: site reference ${site.id}`)
   check(mission.payloadCount > 0, `${mission.id}: payload count`)
   check(!Number.isNaN(Date.parse(mission.liftoffUtc)), `${mission.id}: ISO liftoff time`)
   check(mission.payloadHighlights.length > 0, `${mission.id}: payload highlights`)
@@ -61,7 +71,9 @@ for (const mission of MISSIONS) {
     check(!!event, `${mission.id}: public timeline anchor ${anchor.tSec}s missing`)
   }
   check(model.trajectory.length === 801, `${mission.id}: 801 trajectory samples expected`)
-  check(model.taskSegments.length >= STATIONS.length, `${mission.id}: task segments derived`)
+  check(model.taskSegments.length > 0, `${mission.id}: task segments derived`)
+  check(model.stations.length >= 3, `${mission.id}: multiple ground stations resolved`)
+  check(model.launchSite.id === mission.siteId, `${mission.id}: launchSite resolved from mission.siteId`)
   check(model.risks.some((r) => r.title.includes('链路余量')), `${mission.id}: should contain a link warning in builtin dataset`)
   check(model.risks.some((r) => r.title.includes('覆盖空窗')), `${mission.id}: should contain an early coverage gap`)
   check(model.evaluation.dimensions.length === 4, `${mission.id}: four evaluation dimensions`)

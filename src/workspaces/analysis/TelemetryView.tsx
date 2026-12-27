@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { FileDown, Table2 } from 'lucide-react'
 import { LineChart, type ChartPoint } from '../../components/LineChart'
-import { CHANNEL_META, STATIONS } from '../../data/catalog'
+import { CHANNEL_META } from '../../data/catalog'
 import { T_END, sampleTrajectory } from '../../domain/flight'
 import { formatCount, formatMissionTime } from '../../domain/format'
 import type { MissionModel } from '../../domain/model'
@@ -61,7 +61,7 @@ export function TelemetryView({ model }: { model: MissionModel }) {
 
   const safeT = Math.max(0, Math.min(T_END, t))
   const current = sampleTrajectory(model.trajectory, safeT)
-  const station = STATIONS.find((s) => s.id === selectedStationId) ?? STATIONS[0]
+  const station = model.stations.find((s) => s.id === selectedStationId) ?? model.stations[0]
   const samples = model.links[station.id] ?? []
   const activeSamples = samples.filter(stationActive)
 
@@ -253,7 +253,7 @@ export function TelemetryView({ model }: { model: MissionModel }) {
 
         <div className="tel-station-row">
           <div className="tel-station-tabs" role="group" aria-label="选择测控站">
-            {STATIONS.map((item) => (
+            {model.stations.map((item) => (
               <button
                 key={item.id}
                 className={`tel-station-tab ${item.id === station.id ? 'is-active' : ''}`}

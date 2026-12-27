@@ -1,0 +1,80 @@
+{
+  "schema": "mission-terrain-grids@1",
+  "source": "AWS Open Data Terrain Tiles (Mapzen/Terrarium), public DEM",
+  "verticalDatum": "approx. EGM96 orthometric height (not converted to WGS84 ellipsoidal height)",
+  "encoding": "int16 little-endian metres, row-major, north at row 0",
+  "grids": [
+    {
+      "id": "world",
+      "file": "world.bin",
+      "west": -180,
+      "east": 180,
+      "south": -85,
+      "north": 85,
+      "stepDeg": 0.25,
+      "width": 1440,
+      "height": 680,
+      "maxLevel": 3
+    },
+    {
+      "id": "east-asia",
+      "file": "east-asia.bin",
+      "west": 70,
+      "east": 145,
+      "south": -5,
+      "north": 58,
+      "stepDeg": 0.05,
+      "width": 1500,
+      "height": 1260,
+      "maxLevel": 7
+    },
+    {
+      "id": "site-taiyuan-lc",
+      "file": "site-taiyuan-lc.bin",
+      "west": 111.08875,
+      "east": 111.801875,
+      "south": 38.666875,
+      "north": 39.38,
+      "stepDeg": 0.001,
+      "width": 713,
+      "height": 713,
+      "maxLevel": 12
+    },
+    {
+      "id": "site-jiuquan",
+      "file": "site-jiuquan.bin",
+      "west": 99.83875,
+      "east": 100.551875,
+      "south": 40.77625,
+      "north": 41.489375,
+      "stepDeg": 0.001,
+      "width": 713,
+      "height": 713,
+      "maxLevel": 12
+    },
+    {
+      "id": "site-xichang",
+      "file": "site-xichang.bin",
+      "west": 101.948125,
+      "east": 102.66125,
+      "south": 28.12,
+      "north": 28.833125,
+      "stepDeg": 0.001,
+      "width": 713,
+      "height": 713,
+      "maxLevel": 12
+    },
+    {
+      "id": "site-wenchang",
+      "file": "site-wenchang.bin",
+      "west": 110.385625,
+      "east": 111.09875,
+      "south": 18.979375,
+      "north": 19.6925,
+      "stepDeg": 0.001,
+      "width": 713,
+      "height": 713,
+      "maxLevel": 12
+    }
+  ]
+}

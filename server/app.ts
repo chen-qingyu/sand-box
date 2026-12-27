@@ -127,7 +127,11 @@ function principalView(principal: Principal) {
 }
 
 export function securityHeaders(isProduction: boolean): Record<string, string> {
-  const scriptSrc = isProduction ? "'self'" : "'self' 'unsafe-inline'"
+  // CesiumJS instantiates small WASM helpers (e.g. its geometry / compression
+  // paths). 'wasm-unsafe-eval' allows WebAssembly only; it does not enable JS eval.
+  const scriptSrc = isProduction
+    ? "'self' 'wasm-unsafe-eval'"
+    : "'self' 'unsafe-inline' 'wasm-unsafe-eval'"
   return {
     'Content-Security-Policy': [
       "default-src 'self'",

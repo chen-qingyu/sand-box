@@ -48,6 +48,8 @@ export interface Mission {
   liftoffLocal: string
   vehicleId: string
   siteId: string
+  /** Optional station subset for this mission; omitted means the full ground network. */
+  stationIds?: string[]
   payloadCount: number
   payloadHighlights: string[]
   facts: MissionFact[]
@@ -84,28 +86,34 @@ export interface VehicleSpec {
   assumptionNotes: string[]
 }
 
-export interface LaunchSite {
+export interface SitePosition {
   id: string
   name: string
   shortName: string
+  /** WGS84 geodetic latitude. */
   latDeg: number
+  /** WGS84 longitude, east positive. */
   lonDeg: number
-  altKm: number
+  /** Metres above the WGS84 ellipsoid. */
+  heightM: number
   note: string
+  sourceId?: string
+  /** Optional local asset references for a fully data-driven scene. */
+  modelUrl?: string
+  tilesetUrl?: string
 }
 
-export interface GroundStation {
-  id: string
-  name: string
-  shortName: string
+export interface LaunchSite extends SitePosition {
+  kind: 'launch-site'
   code: string
-  latDeg: number
-  lonDeg: number
-  altKm: number
+}
+
+export interface GroundStation extends SitePosition {
+  kind: 'ttc-station'
+  code: string
   maskDeg: number
   equipmentId: string
   equipmentName: string
-  note: string
 }
 
 export type RiskSeverity = 'info' | 'warning' | 'critical'

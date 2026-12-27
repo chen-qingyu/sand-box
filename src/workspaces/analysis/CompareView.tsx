@@ -1,6 +1,6 @@
 import { ArrowLeftRight, Check, Minus } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import { MISSIONS, STATIONS } from '../../data/catalog'
+import { MISSIONS } from '../../data/catalog'
 import { formatMissionTime } from '../../domain/format'
 import type { MissionModel } from '../../domain/model'
 import { getMissionModel } from '../../store/missionData'
@@ -31,7 +31,7 @@ export function CompareView({ model }: { model: MissionModel }) {
       { label: '任务代号', current: mission.code, other: other.code },
       { label: '公开称法', current: mission.designation, other: other.designation },
       { label: '发射时间', current: mission.liftoffLocal, other: other.liftoffLocal },
-      { label: '发射场', current: '太原卫星发射中心', other: '太原卫星发射中心' },
+      { label: '发射场', current: model.launchSite.name, other: otherModel.launchSite.name },
       { label: '运载火箭', current: '长征二号丁', other: '长征二号丁' },
       { label: '载荷数量', current: `${mission.payloadCount} 颗`, other: `${other.payloadCount} 颗` },
       {
@@ -51,14 +51,14 @@ export function CompareView({ model }: { model: MissionModel }) {
         other: other.publicOrbit.inclinationLabel,
       },
     ],
-    [mission, other],
+    [mission, other, model.launchSite.name, otherModel.launchSite.name],
   )
 
   const diffCount = rows.filter((row) => row.current !== row.other).length
   const visibleRows = onlyDiff ? rows.filter((row) => row.current !== row.other) : rows
 
   const publicEvents = model.events.filter((event) => event.origin === 'public')
-  const segmentRows = STATIONS.map((station) => {
+  const segmentRows = model.stations.map((station) => {
     const a = model.taskSegments.find((segment) => segment.stationId === station.id)
     const b = otherModel.taskSegments.find((segment) => segment.stationId === station.id)
     const fmt = (segment?: (typeof model.taskSegments)[number]) =>

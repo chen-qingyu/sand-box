@@ -1,5 +1,4 @@
 import { ArrowRight, CircleAlert, Info, TriangleAlert } from 'lucide-react'
-import { STATIONS } from '../../data/catalog'
 import { T_END } from '../../domain/flight'
 import { formatMissionTime } from '../../domain/format'
 import type { MissionModel } from '../../domain/model'
@@ -141,7 +140,7 @@ export function RiskView({ model }: { model: MissionModel }) {
               ))}
             </div>
             <div className="risk-coverage-lanes">
-              {STATIONS.map((station) => {
+              {model.stations.map((station) => {
                 const segment = model.taskSegments.find((s) => s.stationId === station.id)
                 return (
                   <div key={station.id} className="risk-coverage-lane">

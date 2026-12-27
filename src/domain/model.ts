@@ -1,4 +1,11 @@
-import { CHANNEL_META, getMission, MISSIONS, MISSION_SITE, STATIONS, VEHICLE } from '../data/catalog'
+import {
+  CHANNEL_META,
+  VEHICLE,
+  getLaunchSite,
+  getMission,
+  getMissionStations,
+  MISSIONS,
+} from '../data/catalog'
 import { BASE_TIMELINE } from '../data/timeline'
 import { buildAccess, summariseLinks, type LinkStats } from './access'
 import { evaluateMission } from './evaluation'
@@ -17,9 +24,11 @@ import {
   scale,
 } from './geodesy'
 import { computeCoverage, buildRisks, type CoverageSummary } from './risk'
-import { sunDirectionForDisplay } from './solar'
+import { sunAtMissionTime } from './solar'
 import type {
   Evaluation,
+  GroundStation,
+  LaunchSite,
   LinkSample,
   Mission,
   RiskFinding,
@@ -29,6 +38,10 @@ import type {
 
 export interface MissionModel {
   mission: Mission
+  /** WGS84 launch site resolved from mission.siteId. */
+  launchSite: LaunchSite
+  /** Ground stations used for access / link derivation for this mission. */
+  stations: GroundStation[]
   trajectory: TrajectorySample[]
   events: TimelineEvent[]
   links: Record<string, LinkSample[]>
@@ -43,8 +56,6 @@ export interface MissionModel {
   insertionTimeSec: number
   sunDir: Vec3
   sunAltitudeAtSiteDeg: number
-  sunActualAltitudeAtSiteDeg: number
-  sunShiftDeg: number
 }
 
 function deltaVec(samples: TrajectorySample[], t: number): Vec3 {
@@ -77,15 +88,17 @@ function buildOrbitRing(trajectory: TrajectorySample[], insertionSec: number): V
 }
 
 export function buildMissionModel(mission: Mission): MissionModel {
+  const launchSite = getLaunchSite(mission.siteId)
+  const stations = getMissionStations(mission)
   const params = buildReferenceAscent(
     mission.simulation.altitudeKm,
     mission.simulation.inclinationDeg,
-    MISSION_SITE,
+    { latDeg: launchSite.latDeg, lonDeg: launchSite.lonDeg, heightM: launchSite.heightM },
   )
   if (mission.simulation.pitchSchedule) params.pitchSchedule = mission.simulation.pitchSchedule
   const ascent = integrateAscent(params, mission.simulation.altitudeKm)
   const trajectory = ascent.samples
-  const { links, taskSegments } = buildAccess(trajectory, mission)
+  const { links, taskSegments } = buildAccess(trajectory, mission, stations)
   const insertionSec = params.payloadSepT
   const endsAt = params.endT
 
@@ -100,7 +113,7 @@ export function buildMissionModel(mission: Mission): MissionModel {
   }
   const events = [...BASE_TIMELINE, maxQEvent].sort((a, b) => a.tSec - b.tSec)
   const coverage = computeCoverage(links, endsAt)
-  const risks = buildRisks(mission, links, taskSegments, endsAt)
+  const risks = buildRisks(mission, links, taskSegments, endsAt, stations)
   const linkStats = summariseLinks(links)
   const evaluation = evaluateMission({
     ascentStats: ascent.stats,
@@ -109,16 +122,15 @@ export function buildMissionModel(mission: Mission): MissionModel {
     linkStats,
     risks,
     trajectorySampleCount: trajectory.length,
+    stationCount: stations.length,
   })
 
-  const sunDisplay = sunDirectionForDisplay(
-    mission.liftoffUtc,
-    MISSION_SITE.latDeg,
-    MISSION_SITE.lonDeg,
-  )
+  const sun = sunAtMissionTime(mission.liftoffUtc, launchSite.latDeg, launchSite.lonDeg)
 
   return {
     mission,
+    launchSite,
+    stations,
     trajectory,
     events,
     links,
@@ -131,10 +143,8 @@ export function buildMissionModel(mission: Mission): MissionModel {
     orbitRing: buildOrbitRing(trajectory, insertionSec),
     launchAzimuthDeg: params.azimuthDeg,
     insertionTimeSec: insertionSec,
-    sunDir: sunDisplay.dir,
-    sunAltitudeAtSiteDeg: sunDisplay.displayAltitudeDeg,
-    sunActualAltitudeAtSiteDeg: sunDisplay.actualAltitudeDeg,
-    sunShiftDeg: sunDisplay.shiftDeg,
+    sunDir: sun.dir,
+    sunAltitudeAtSiteDeg: sun.altitudeDeg,
   }
 }
 
@@ -163,4 +173,4 @@ export function channelMetaList(): typeof CHANNEL_META {
   return CHANNEL_META
 }
 
-export { STATIONS, VEHICLE, MISSION_SITE, CHANNEL_META }
+export { VEHICLE, CHANNEL_META }

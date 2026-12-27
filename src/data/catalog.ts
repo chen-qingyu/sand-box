@@ -84,21 +84,74 @@ export const VEHICLE: VehicleSpec = {
   assumptionNotes: [
     '公开资料只有少量事件时刻与型号级参数，不足以反演完整弹道。这里的弹道是 3 自由度质心模型，用于任务推演。',
     '质量分配、比冲、阻力面积、俯仰程序、游机参数等未公开，集中在 flight.ts 中假设并标定到公开节点与目标轨道。',
-    '模型采用球形地球、地固非旋转参考系，忽略 J2、风、升力、发动机瞬态与分离干扰。',
+    '模型采用 WGS84 椭球、地固旋转参考系（含离心力与科里奥利项）与 J2 带谐项；仍忽略风、升力、高阶重力场、发动机瞬态、闭环制导与分离干扰。',
   ],
 }
 
-export const TAIYUAN_SITE: LaunchSite = {
-  id: 'taiyuan-lc',
-  name: '太原卫星发射中心',
-  shortName: '太原',
-  latDeg: 38.863128,
-  lonDeg: 111.589567,
-  altKm: 1.4,
-  note: 'LC-9 工位公开坐标（SpaceLive 工位资料）；高度 1.4 km 为模型假设。2023 年三发任务均从该工位发射。',
-}
+/**
+ * WGS84 launch-site registry. Positions are public, approximate geodetic
+ * coordinates for the named sites. They are good enough to anchor a
+ * geospatial twin, but they are NOT survey control points. Height is metres
+ * above the WGS84 ellipsoid and is an approximate ellipsoidal height until a
+ * geoid model / site survey replaces it. Models can be attached per site.
+ */
+export const LAUNCH_SITES: LaunchSite[] = [
+  {
+    kind: 'launch-site',
+    id: 'taiyuan-lc',
+    code: 'TSLC',
+    name: '太原卫星发射中心 LC-9',
+    shortName: '太原',
+    latDeg: 38.863128,
+    lonDeg: 111.589567,
+    heightM: 1461,
+    note: 'LC-9 工位公开坐标（SpaceLive）；椭球高 1461 m 取自离线 DEM 采样，属近似值。',
+    sourceId: 'spacelive-lc9',
+    modelUrl: 'models/lc9/launch_complex.glb',
+  },
+  {
+    kind: 'launch-site',
+    id: 'jiuquan',
+    code: 'JSLC',
+    name: '酒泉卫星发射中心',
+    shortName: '酒泉',
+    latDeg: 40.9606,
+    lonDeg: 100.2986,
+    heightM: 1075,
+    note: '公开近似场址（东风着陆场以西发射区）；椭球高与工位级坐标待实测校正。',
+    sourceId: 'public-launch-sites',
+  },
+  {
+    kind: 'launch-site',
+    id: 'xichang',
+    code: 'XSLC',
+    name: '西昌卫星发射中心',
+    shortName: '西昌',
+    latDeg: 28.246,
+    lonDeg: 102.027,
+    heightM: 1863,
+    note: '公开近似场址（四川省冕宁县）；椭球高与工位级坐标待实测校正。',
+    sourceId: 'public-launch-sites',
+  },
+  {
+    kind: 'launch-site',
+    id: 'wenchang',
+    code: 'WSLC',
+    name: '文昌航天发射场',
+    shortName: '文昌',
+    latDeg: 19.614,
+    lonDeg: 110.951,
+    heightM: 10,
+    note: '公开近似场址（海南省文昌市龙楼镇）；椭球高与工位级坐标待实测校正。',
+    sourceId: 'public-launch-sites',
+  },
+]
 
-export const MISSION_SITE = TAIYUAN_SITE
+export function getLaunchSite(siteId: string): LaunchSite {
+  const site = LAUNCH_SITES.find((item) => item.id === siteId)
+  if (!site) throw new Error(`Unknown launch site: ${siteId}`)
+  return site
+}
 
 export const MISSIONS: Mission[] = [
   {
@@ -250,47 +303,131 @@ export function getMission(id: string): Mission {
   return MISSIONS.find((mission) => mission.id === id) ?? PRIMARY_MISSION
 }
 
+/**
+ * Ground-segment site registry, WGS84 geodetic coordinates. Positions are
+ * publicly referenced approximate station sites (city or known observatory
+ * coordinates), not survey control points. Equipment names are illustrative
+ * mission configuration. Use `stationIds` on a Mission to select a subset.
+ */
 export const STATIONS: GroundStation[] = [
   {
+    kind: 'ttc-station',
     id: 'taiyuan',
     name: '太原站',
     shortName: '太原',
     code: 'TY',
     latDeg: 37.94036,
     lonDeg: 112.48699,
-    altKm: 0.8,
+    heightM: 800,
     maskDeg: 7,
     equipmentId: 'TY-01',
     equipmentName: 'TY-01 测控信道',
-    note: '公开城市坐标 · 测控站配置',
+    note: '公开城市坐标近似站址 · 设备为任务配置',
+    sourceId: 'public-ttc-network',
   },
   {
+    kind: 'ttc-station',
     id: 'chengdu',
     name: '成都站',
     shortName: '成都',
     code: 'CD',
     latDeg: 30.65984,
     lonDeg: 104.10194,
-    altKm: 0.5,
+    heightM: 500,
     maskDeg: 7,
     equipmentId: 'CD-01',
     equipmentName: 'CD-01 测控信道',
-    note: '公开城市坐标 · 测控站配置',
+    note: '公开城市坐标近似站址 · 设备为任务配置',
+    sourceId: 'public-ttc-network',
   },
   {
+    kind: 'ttc-station',
     id: 'sanya',
     name: '三亚站',
     shortName: '三亚',
     code: 'SY',
     latDeg: 18.2528,
     lonDeg: 109.5119,
-    altKm: 0.2,
+    heightM: 200,
     maskDeg: 7,
     equipmentId: 'SY-01',
     equipmentName: 'SY-01 测控信道',
-    note: '公开城市坐标 · 测控站配置',
+    note: '公开城市坐标近似站址 · 设备为任务配置',
+    sourceId: 'public-ttc-network',
+  },
+  {
+    kind: 'ttc-station',
+    id: 'kashgar',
+    name: '喀什站',
+    shortName: '喀什',
+    code: 'KS',
+    latDeg: 39.5033,
+    lonDeg: 75.9266,
+    heightM: 1280,
+    maskDeg: 7,
+    equipmentId: 'KS-01',
+    equipmentName: 'KS-01 测控信道',
+    note: '公开资料近似站址（喀什）· 设备为任务配置',
+    sourceId: 'public-ttc-network',
+  },
+  {
+    kind: 'ttc-station',
+    id: 'jiamusi',
+    name: '佳木斯站',
+    shortName: '佳木斯',
+    code: 'JM',
+    latDeg: 46.4936,
+    lonDeg: 130.77,
+    heightM: 350,
+    maskDeg: 7,
+    equipmentId: 'JM-01',
+    equipmentName: 'JM-01 测控信道',
+    note: '公开资料近似站址（佳木斯）· 设备为任务配置',
+    sourceId: 'public-ttc-network',
+  },
+  {
+    kind: 'ttc-station',
+    id: 'qingdao',
+    name: '青岛站',
+    shortName: '青岛',
+    code: 'QD',
+    latDeg: 36.07,
+    lonDeg: 120.33,
+    heightM: 80,
+    maskDeg: 7,
+    equipmentId: 'QD-01',
+    equipmentName: 'QD-01 测控信道',
+    note: '公开城市坐标近似站址 · 设备为任务配置',
+    sourceId: 'public-ttc-network',
+  },
+  {
+    kind: 'ttc-station',
+    id: 'kunming',
+    name: '昆明站',
+    shortName: '昆明',
+    code: 'KM',
+    latDeg: 25.0274,
+    lonDeg: 102.7961,
+    heightM: 1900,
+    maskDeg: 7,
+    equipmentId: 'KM-01',
+    equipmentName: 'KM-01 测控信道',
+    note: '公开深空站近似站址（昆明凤凰山）· 设备为任务配置',
+    sourceId: 'public-ttc-network',
   },
 ]
+
+export function getStation(stationId: string): GroundStation {
+  const station = STATIONS.find((item) => item.id === stationId)
+  if (!station) throw new Error(`Unknown ground station: ${stationId}`)
+  return station
+}
+
+/** Resolve the ground network selected by a mission (defaults to the full registry). */
+export function getMissionStations(mission: Pick<Mission, 'stationIds'>): GroundStation[] {
+  if (!mission.stationIds?.length) return STATIONS
+  return mission.stationIds.map(getStation)
+}
 
 export const CHANNEL_META: Record<string, ChannelMeta> = {
   alt: { key: 'alt', label: '高度', short: 'ALT', unit: 'km', color: '#67d7ff', digits: 1 },

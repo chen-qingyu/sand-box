@@ -6,7 +6,7 @@ export const APP_NAME = '任务推演评估系统'
 export const APP_SUBTITLE = 'MISSION REPLAY & EVALUATION'
 
 /** Bump when the numerical model or its serialized output changes. */
-export const MODEL_VERSION = 'lm2d-3dof-2026.12'
+export const MODEL_VERSION = 'lm2d-wgs84-3dof-2026.12'
 export const API_CONTRACT = '2026.12-v1'
 
 export const BUILD_COMMIT = process.env.BUILD_COMMIT ?? 'dev'

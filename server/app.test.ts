@@ -56,9 +56,9 @@ afterAll(async () => {
 })
 
 describe('identity, config and defaults', () => {
-  it('uses 0.2.0 from package.json as the single product version', () => {
-    expect(pkg.version).toBe('0.2.0')
-    expect(APP_VERSION).toBe('0.2.0')
+  it('uses 0.3.0 from package.json as the single product version', () => {
+    expect(pkg.version).toBe('0.3.0')
+    expect(APP_VERSION).toBe('0.3.0')
     expect(pkg.name).toBe('mission-replay')
   })
 
@@ -87,8 +87,8 @@ describe('health and access control', () => {
   it('exposes live/ready probes with app and model version', async () => {
     const live = await app.inject({ method: 'GET', url: '/api/v1/health/live' })
     expect(live.statusCode).toBe(200)
-    expect(live.json().data.app.version).toBe('0.2.0')
-    expect(live.json().data.app.modelVersion).toBe('lm2d-3dof-2026.12')
+    expect(live.json().data.app.version).toBe('0.3.0')
+    expect(live.json().data.app.modelVersion).toBe('lm2d-wgs84-3dof-2026.12')
     const ready = await app.inject({ method: 'GET', url: '/api/v1/health/ready' })
     expect(ready.statusCode).toBe(200)
     expect(ready.json().data.status).toBe('ready')
@@ -374,7 +374,7 @@ describe('user administration', () => {
     expect(audit.json().data.items.length).toBeLessThanOrEqual(10)
     const system = await app.inject({ method: 'GET', url: '/api/v1/admin/system', headers: headers(admin) })
     expect(system.statusCode).toBe(200)
-    expect(system.json().data.app.version).toBe('0.2.0')
+    expect(system.json().data.app.version).toBe('0.3.0')
     expect(system.json().data.migrations).toEqual({ applied: 1, expected: 1 })
     expect(system.json().data.auditChain.ok).toBe(true)
     expect(system.json().data.counts.reports).toBeGreaterThan(0)

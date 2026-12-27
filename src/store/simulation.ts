@@ -38,6 +38,8 @@ interface SimulationState {
   selectedEventId: string | null
   selectedRiskId: string | null
   selectedStationId: string
+  /** Launch-site id whose map info card is open (click on the globe). */
+  selectedSiteId: string | null
   compareMissionId: string | null
   layers: Layers
   /** Distance from the rocket in metres. The single source for adaptive LOD. */
@@ -68,6 +70,7 @@ interface SimulationState {
   selectEvent: (eventId: string | null) => void
   selectRisk: (riskId: string | null) => void
   selectStation: (stationId: string) => void
+  setSelectedSiteId: (siteId: string | null) => void
   setCompareMission: (missionId: string | null) => void
   toggleLayer: (layer: LayerKey) => void
   zoomBy: (factor: number) => void
@@ -93,6 +96,7 @@ export const useSimulationStore = create<SimulationState>((set, get) => ({
   selectedEventId: null,
   selectedRiskId: null,
   selectedStationId: 'chengdu',
+  selectedSiteId: null,
   compareMissionId: null,
   layers: { trajectory: true, orbit: true, links: true, risks: true, labels: true },
   ...followCameraDefaults,
@@ -112,6 +116,7 @@ export const useSimulationStore = create<SimulationState>((set, get) => ({
       playing: false,
       selectedEventId: null,
       selectedRiskId: null,
+      selectedSiteId: null,
       compareMissionId: null,
       ...followCameraDefaults,
       cameraResetNonce: get().cameraResetNonce + 1,
@@ -131,6 +136,7 @@ export const useSimulationStore = create<SimulationState>((set, get) => ({
       director: false,
       selectedEventId: null,
       selectedRiskId: null,
+      selectedSiteId: null,
       ...followCameraDefaults,
       cameraResetNonce: get().cameraResetNonce + 1,
       showSources: false,
@@ -146,6 +152,7 @@ export const useSimulationStore = create<SimulationState>((set, get) => ({
       director: true,
       selectedEventId: null,
       selectedRiskId: null,
+      selectedSiteId: null,
       ...followCameraDefaults,
       cameraResetNonce: get().cameraResetNonce + 1,
       analysisTab: 'compare',
@@ -210,6 +217,7 @@ export const useSimulationStore = create<SimulationState>((set, get) => ({
     })
   },
   selectStation: (selectedStationId) => set({ selectedStationId }),
+  setSelectedSiteId: (selectedSiteId) => set({ selectedSiteId }),
   setCompareMission: (compareMissionId) => set({ compareMissionId }),
   toggleLayer: (layer) => set({ layers: { ...get().layers, [layer]: !get().layers[layer] } }),
   zoomBy: (factor) => {

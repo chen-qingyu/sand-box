@@ -23,8 +23,10 @@ describe('mission model', () => {
   })
 
   it('derives station task segments from visibility windows', () => {
-    expect(primary.taskSegments).toHaveLength(STATIONS.length)
-    expect(primary.taskSegments.map((s) => s.stationId)).toEqual(['taiyuan', 'chengdu', 'sanya'])
+    expect(primary.stations).toHaveLength(STATIONS.length)
+    expect(new Set(primary.taskSegments.map((s) => s.stationId))).toEqual(
+      new Set(['taiyuan', 'chengdu', 'sanya', 'qingdao', 'kunming']),
+    )
     for (const segment of primary.taskSegments) {
       expect(segment.startSec).toBeGreaterThanOrEqual(0)
       expect(segment.endSec).toBeLessThanOrEqual(790)
@@ -39,7 +41,7 @@ describe('mission model', () => {
   })
 
   it('only populates synthetic equipment telemetry inside a task segment', () => {
-    for (const station of STATIONS) {
+    for (const station of primary.stations) {
       const samples = primary.links[station.id]
       expect(samples).toHaveLength(primary.trajectory.length)
       for (const sample of samples) {
@@ -99,11 +101,12 @@ describe('mission model', () => {
       expect(Number.isFinite(model.sunDir.x)).toBe(true)
       expect(Math.abs(model.sunAltitudeAtSiteDeg)).toBeLessThanOrEqual(90)
     }
-    // The primary mission launches near sunset; display sun is shifted for
-    // legibility, while the other missions are already in daylight.
-    expect(primary.sunShiftDeg).toBeGreaterThan(0)
-    expect(primary.sunActualAltitudeAtSiteDeg).toBeLessThan(5)
-    expect(getMissionModel('yijian-14').sunShiftDeg).toBe(0)
+    // Lighting is the real solar geometry of each launch epoch: the primary
+    // mission lifts off just after local sunset, the other two in daylight.
+    expect(primary.sunAltitudeAtSiteDeg).toBeLessThan(0)
+    expect(getMissionModel('yijian-14').sunAltitudeAtSiteDeg).toBeGreaterThan(10)
+    expect(primary.launchSite.latDeg).toBeCloseTo(38.863128, 6)
+    expect(primary.launchSite.heightM).toBe(1461)
   })
 
   it('builds an orbit ring that begins at the insertion point', () => {

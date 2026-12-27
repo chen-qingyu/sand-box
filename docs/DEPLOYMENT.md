@@ -1,4 +1,4 @@
-# 部署手册 · 任务推演评估系统 0.2.0
+# 部署手册 · 任务推演评估系统 0.3.0
 
 > 面向指挥中心内网的单机 / 虚拟机部署。运行期不能访问外部互联网、不能使用 CDN；所有应用依赖与静态资源随发布包交付。数据库、Node、Nginx 等内网软件按中心规范选用。
 
@@ -24,6 +24,8 @@ DNS / 证书、PG 实例与账号、VLAN / 防火墙放行按中心流程申请�
                                                   └─▶ PostgreSQL 16+（内网，独立实例 / 库）
 ```
 
+`dist/` 现已包含自托管 Cesium 运行时（`cesium/Workers`、`Assets`、`Widgets`、`ThirdParty`，由 `prebuild:web` 从 npm 包同步）、离线 DEM 高度栅格（`terrain/*.bin` + `index.json`）、影像瓦片（`imagery/base|asia|night`）与 LC-9 GLB。Nginx 需按常规静态目录托管整个 `dist/`（`GET /terrain/*.bin` 返回 `application/octet-stream` 即可，浏览器用 `fetch` 读 ArrayBuffer）；不要把 `/cesium/`、`/terrain/`、`/imagery/` 回退到 SPA 的 `index.html`。运行期不需要访问 Cesium ion 或任何外网域名。
+
 ## 3. 准备数据库
 
 ```sql
@@ -44,7 +46,7 @@ npm run build
 npm run release:pack
 ```
 
-生成 `release/mission-replay-0.2.0-<platform>-<arch>.tar.gz` 与包内 `SHA256SUMS`（发布脚本会复制 dist、dist-server、config、deploy、docs、README、CHANGELOG，并从构建机 `node_modules` 按 `npm ls --omit=dev` 的生产依赖闭包复制运行期依赖；前端构建依赖不打入包）。构建机可访问内网 npm 镜像 / 外网；目标机不要求。也可用手工方式复制 `dist/ dist-server/ node_modules/ package.json config/ deploy/ docs/`。
+生成 `release/mission-replay-0.3.0-<platform>-<arch>.tar.gz` 与包内 `SHA256SUMS`（发布脚本会复制 dist、dist-server、config、deploy、docs、README、CHANGELOG，并从构建机 `node_modules` 按 `npm ls --omit=dev` 的生产依赖闭包复制运行期依赖；前端构建依赖不打入包）。构建机可访问内网 npm 镜像 / 外网；目标机不要求。也可用手工方式复制 `dist/ dist-server/ node_modules/ package.json config/ deploy/ docs/`。
 
 校验：`sha256sum -c SHA256SUMS`（Windows: `Get-FileHash` 对照）。
 
@@ -52,15 +54,15 @@ npm run release:pack
 
 ```text
 /opt/mission-replay/
-  current -> releases/0.2.0        # 应用与 dist（只读）
-  releases/0.2.0/
+  current -> releases/0.3.0        # 应用与 dist（只读）
+  releases/0.3.0/
 /etc/mission-replay/
   config.json                      # 由 config/sandbox.example.json 复制修改，权限 0640
   mission-replay.env               # APP_CONFIG=/etc/mission-replay/config.json
 /var/log/mission-replay/           # 可选：若由日志代理采集
 ```
 
-1. 解压发布包到 `/opt/mission-replay/releases/0.2.0`，创建 `current` 链接。
+1. 解压发布包到 `/opt/mission-replay/releases/0.3.0`，创建 `current` 链接。
 2. 复制 `config/sandbox.example.json` → `/etc/mission-replay/config.json`，改 `databaseUrl`、`staticRoot`、`secureCookies: true`。环境变量可覆盖配置。
 3. 创建系统用户：`useradd --system --home /opt/mission-replay --shell /usr/sbin/nologin mission-replay`，应用目录只读授权。
 4. 初始化数据库与管理员：
@@ -97,7 +99,7 @@ Invoke-RestMethod http://127.0.0.1:8787/api/v1/health/live
 Invoke-RestMethod http://127.0.0.1:8787/api/v1/health/ready
 ```
 
-- `live` → 200 且 `app.version = 0.2.0`。
+- `live` → 200 且 `app.version = 0.3.0`。
 - `ready` → `status=ready`、`checks={database:'ok',migrations:'ok'}`；DB 不通或迁移未应用 → 503。
 - 浏览器打开对外 HTTPS 地址 → 登录页 / 开发预览（仅 dev）。用 sys_admin 登录 → 顶栏「系统管理」→ 用户管理建 data_admin / operator / viewer 账号。
 - 用 operator 走一次「分析评估 › 综合评估 › 生成汇报摘要」并打印预览。

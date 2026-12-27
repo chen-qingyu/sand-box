@@ -114,6 +114,7 @@ const MissionPayloadSchema = z
     liftoffLocal: STR.min(1),
     vehicleId: STR.min(1),
     siteId: STR.min(1),
+    stationIds: z.array(STR.min(1)).max(64).optional(),
     payloadCount: z.number().int().positive(),
     payloadHighlights: z.array(STR),
     facts: z.array(z.object({ label: STR, value: STR }).passthrough()),

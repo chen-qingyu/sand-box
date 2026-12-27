@@ -1,21 +1,23 @@
 import {
   DEG,
-  EARTH_RADIUS_KM,
   G0_M_S2,
-  MU_KM3_S2,
+  WGS84_A_KM,
+  WGS84_J2,
+  WGS84_MEAN_RADIUS_KM,
+  WGS84_MU_KM3_S2,
+  WGS84_OMEGA_RAD_S,
   type Vec3,
   add,
   dot,
+  ecefToGeodetic,
   geodeticToEcef,
-  greatCircleKm,
   launchAzimuthDeg,
-  latLonToVec,
   len,
   localBasis,
   normalize,
   scale,
+  surfaceDistanceKm,
   vec,
-  vecToLatLon,
 } from './geodesy'
 
 export interface PitchNode {
@@ -34,7 +36,8 @@ export interface PitchNode {
 export interface AscentParams {
   launchLatDeg: number
   launchLonDeg: number
-  launchAltKm: number
+  /** Geodetic height above the WGS84 ellipsoid, metres. */
+  launchHeightM: number
   azimuthDeg: number
 
   liftOffMassKg: number
@@ -59,25 +62,31 @@ export interface AscentParams {
   pitchSchedule: PitchNode[]
 }
 
-/** Local launch-site origin in the same spherical frame used by the 3-DOF model. */
+/** Launch-site origin in WGS84 geodetic coordinates. */
 export interface LaunchOrigin {
   latDeg: number
   lonDeg: number
-  altKm: number
+  /** Metres above the WGS84 ellipsoid. */
+  heightM: number
 }
 
 export type VehicleStage = 'countdown' | 'stage1' | 'stage2' | 'payload'
 
 export interface TrajectorySample {
   t: number
+  /** ECEF position, km, WGS84. */
   xKm: number
   yKm: number
   zKm: number
+  /** Geodetic latitude, degrees, WGS84. */
   latDeg: number
+  /** Longitude, degrees east, WGS84. */
   lonDeg: number
+  /** Ellipsoidal height above the WGS84 ellipsoid, km. */
   altKm: number
   speedKmS: number
   verticalSpeedKmS: number
+  /** Ground-track distance from the launch site along the WGS84 ellipsoid, km. */
   downrangeKm: number
   fpaDeg: number
   gLoad: number
@@ -138,8 +147,8 @@ export function buildReferenceAscent(
   return {
     launchLatDeg: origin.latDeg,
     launchLonDeg: origin.lonDeg,
-    launchAltKm: origin.altKm,
-    azimuthDeg: launchAzimuthDeg(origin.latDeg, targetIncDeg),
+    launchHeightM: origin.heightM,
+    azimuthDeg: launchAzimuthDeg(origin.latDeg, targetIncDeg, origin.lonDeg),
     liftOffMassKg: 249600,
     stage1DryKg: 12400,
     stage2DryKg: 4500,
@@ -149,8 +158,11 @@ export function buildReferenceAscent(
     exhaustVelocity1: 2600,
     thrust2MainN: 775000,
     exhaustVelocity2Main: 3000,
-    exhaustVelocity2Vernier: 3300,
-    dragCdA: 4.2,
+    // Re-fitted for the rotating WGS84 ellipsoid / J2 model. Like the other
+    // unpublished mass, drag and propulsion assumptions, these are transparent
+    // modelling parameters, not published vehicle data.
+    exhaustVelocity2Vernier: 3335,
+    dragCdA: 3.05,
     stage1SepT,
     fairingT,
     mecoT,
@@ -253,22 +265,31 @@ interface Vec6 {
   v: Vec3
 }
 
+/**
+ * ECEF (earth-fixed, rotating) 3-DOF acceleration:
+ *  - WGS84 point-mass gravity plus the J2 zonal harmonic;
+ *  - centrifugal and Coriolis terms for the rotating frame;
+ *  - thrust along the geodetic local launch azimuth / pitch programme;
+ *  - drag against the co-rotating atmosphere using the ECEF-relative velocity.
+ *
+ * This is an oblate, rotating WGS84 earth. It is still a point-mass model:
+ * no winds, lift, guidance feedback, engine transients or higher harmonics.
+ */
 function acceleration(state: Vec6, t: number, p: AscentParams, m: MassProgram): Vec3 {
   const { r, v } = state
   const rMag = len(r)
-  const rUnit = scale(r, 1 / rMag)
   const vMs = scale(v, 1000)
   const speed = len(vMs)
-  const altM = (rMag - EARTH_RADIUS_KM) * 1000
-  const rho = atmosphereDensity(altM / 1000)
+  const geodetic = ecefToGeodetic(r)
+  const heightKm = geodetic.heightM / 1000
+  const rho = atmosphereDensity(heightKm)
   const dragAccelMs2 = speed > 0 ? -(0.5 * rho * speed * speed * p.dragCdA) / Math.max(1, phaseState(t, p, m).mass) : 0
   const drag = speed > 0 ? scale(vMs, dragAccelMs2 / speed) : vec(0, 0, 0)
 
   const ph = phaseState(t, p, m)
   let thrustAccel = vec(0, 0, 0)
   if (ph.thrustN > 0) {
-    const { latDeg, lonDeg } = vecToLatLon(r)
-    const { up, north, east } = localBasis(latDeg, lonDeg)
+    const { up, north, east } = localBasis(geodetic.latDeg, geodetic.lonDeg)
     const az = p.azimuthDeg * DEG
     const horizontal = normalize(add(scale(north, Math.cos(az)), scale(east, Math.sin(az))))
     const pitch = interpolatePitch(p.pitchSchedule, t) * DEG
@@ -276,15 +297,30 @@ function acceleration(state: Vec6, t: number, p: AscentParams, m: MassProgram): 
     thrustAccel = scale(thrustDirection, ph.thrustN / Math.max(1, ph.mass))
   }
 
-  // Gravity, thrust and drag are all expressed in m/s².
-  const gravityMs2 = scale(rUnit, (-MU_KM3_S2 / (rMag * rMag)) * 1000)
-  return add(add(thrustAccel, gravityMs2), drag)
+  // WGS84 gravity: central term + J2 zonal harmonic, in km/s².
+  const r2 = rMag * rMag
+  const z2 = r.z * r.z
+  const z2r2 = z2 / r2
+  const j2Factor = 1.5 * WGS84_J2 * (WGS84_A_KM * WGS84_A_KM) / r2
+  const muR3 = WGS84_MU_KM3_S2 / (r2 * rMag)
+  const gravity = vec(
+    -muR3 * r.x * (1 + j2Factor * (1 - 5 * z2r2)),
+    -muR3 * r.y * (1 + j2Factor * (1 - 5 * z2r2)),
+    -muR3 * r.z * (1 + j2Factor * (3 - 5 * z2r2)),
+  )
+  // Rotating-frame terms, km/s². Ω = (0, 0, ω).
+  const omega = WGS84_OMEGA_RAD_S
+  const centrifugal = vec(omega * omega * r.x, omega * omega * r.y, 0)
+  const coriolis = vec(2 * omega * v.y, -2 * omega * v.x, 0)
+  const gravityFrame = add(add(gravity, centrifugal), coriolis)
+  const thrustKmS2 = scale(thrustAccel, 0.001)
+  const dragKmS2 = scale(drag, 0.001)
+  return add(add(thrustKmS2, dragKmS2), gravityFrame)
 }
 
 function rk4(state: Vec6, t: number, h: number, p: AscentParams, m: MassProgram): Vec6 {
   const derive = (s: Vec6, tt: number): Vec6 => {
-    const aMs2 = acceleration(s, tt, p, m)
-    return { r: s.v, v: scale(aMs2, 0.001) } // km/s, km/s²
+    return { r: s.v, v: acceleration(s, tt, p, m) } // km/s, km/s²
   }
   const k1 = derive(state, t)
   const s2: Vec6 = { r: add(state.r, scale(k1.r, h / 2)), v: add(state.v, scale(k1.v, h / 2)) }
@@ -300,13 +336,13 @@ function rk4(state: Vec6, t: number, h: number, p: AscentParams, m: MassProgram)
 }
 
 function makeSample(t: number, state: Vec6, p: AscentParams, m: MassProgram, r0: Vec3): TrajectorySample {
-  const { latDeg, lonDeg } = vecToLatLon(state.r)
-  const rMag = len(state.r)
-  const up = normalize(state.r)
+  const geodetic = ecefToGeodetic(state.r)
+  const { latDeg, lonDeg, heightM } = geodetic
+  const up = localBasis(latDeg, lonDeg).up
   const speed = len(state.v)
   const vertical = dot(state.v, up)
   const ph = phaseState(t, p, m)
-  const rho = atmosphereDensity(rMag - EARTH_RADIUS_KM)
+  const rho = atmosphereDensity(heightM / 1000)
   const speedMs = speed * 1000
   return {
     t,
@@ -315,10 +351,10 @@ function makeSample(t: number, state: Vec6, p: AscentParams, m: MassProgram, r0:
     zKm: state.r.z,
     latDeg,
     lonDeg,
-    altKm: rMag - EARTH_RADIUS_KM,
+    altKm: heightM / 1000,
     speedKmS: speed,
     verticalSpeedKmS: vertical,
-    downrangeKm: greatCircleKm(state.r, r0),
+    downrangeKm: surfaceDistanceKm(state.r, r0),
     fpaDeg: speed > 0 ? Math.asin(Math.max(-1, Math.min(1, vertical / speed))) / DEG : 0,
     gLoad: ph.thrustN > 0 ? ph.thrustN / ph.mass / G0_M_S2 : 0,
     qPa: 0.5 * rho * speedMs * speedMs,
@@ -337,12 +373,13 @@ export interface AscentResult {
 
 /**
  * Integrate a point-mass (3-DOF) ascent from rest on the launch pad to payload
- * separation. The earth is spherical and fixed in this frame; J2, winds,
- * guidance feedback and engine transients are intentionally excluded.
+ * separation using the WGS84 ellipsoid, its J2 gravity and the rotating
+ * earth-fixed frame. Winds, lift, guidance feedback and engine transients
+ * remain excluded and the model is not a certified flight-dynamics model.
  */
 export function integrateAscent(p: AscentParams, targetAltKm: number): AscentResult {
   const m = buildMassProgram(p)
-  const r0 = geodeticToEcef(p.launchLatDeg, p.launchLonDeg, p.launchAltKm)
+  const r0 = geodeticToEcef(p.launchLatDeg, p.launchLonDeg, p.launchHeightM)
   let state: Vec6 = { r: r0, v: vec(0, 0, 0) }
   const samples: TrajectorySample[] = []
 
@@ -376,8 +413,8 @@ export function integrateAscent(p: AscentParams, targetAltKm: number): AscentRes
   }
 
   const final = samples[samples.length - 1]
-  const targetR = EARTH_RADIUS_KM + targetAltKm
-  const targetSpeed = Math.sqrt(MU_KM3_S2 / targetR)
+  const targetR = WGS84_MEAN_RADIUS_KM + targetAltKm
+  const targetSpeed = Math.sqrt(WGS84_MU_KM3_S2 / targetR)
   const stats: AscentStats = {
     maxQPa,
     maxQTime,
@@ -427,8 +464,4 @@ export function sampleTrajectory(samples: TrajectorySample[], t: number): Trajec
 
 export function trajectoryVec(sample: TrajectorySample): Vec3 {
   return vec(sample.xKm, sample.yKm, sample.zKm)
-}
-
-export function vecAtRadius(latDeg: number, lonDeg: number, altKm: number): Vec3 {
-  return latLonToVec(latDeg, lonDeg, EARTH_RADIUS_KM + altKm)
 }

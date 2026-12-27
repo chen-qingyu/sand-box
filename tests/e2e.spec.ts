@@ -8,6 +8,13 @@ declare global {
         setState: (patch: Record<string, any>) => void
       }
       getMissionModel: (id: string) => unknown
+      cesium: {
+        variant: string
+        widget: any
+        getSnapshot: () => Record<string, any>
+        screenPointOfStation: (stationId: string) => { x: number; y: number } | null
+        screenPointOfSite: (siteId: string) => { x: number; y: number } | null
+      }
     }
   }
 }
@@ -30,7 +37,17 @@ async function load(page: Page, query: string) {
   await page.waitForFunction(() => Boolean(window.__sandbox))
 }
 
-test.describe('任务推演评估系统 0.2 main flows', () => {
+async function waitForStage(page: Page) {
+  await expect(page.locator('[data-testid="cesium-stage"]')).toHaveAttribute('data-stage-status', 'ready', {
+    timeout: 45_000,
+  })
+}
+
+async function stageSnapshot(page: Page) {
+  return page.evaluate(() => window.__sandbox.cesium.getSnapshot())
+}
+
+test.describe('任务推演评估系统 0.3 WGS84/Cesium main flows', () => {
   test('overview loads with local assets, the 3D canvas and the primary mission', async ({ page }) => {
     const errors = captureErrors(page)
     const requests: string[] = []
@@ -40,6 +57,8 @@ test.describe('任务推演评估系统 0.2 main flows', () => {
     await expect(page.locator('.ov-title-tail')).toContainText('01 组')
     await expect(page.locator('h1')).toBeVisible()
     await expect(page.locator('canvas').first()).toBeVisible()
+    await waitForStage(page)
+    expect((await stageSnapshot(page)).terrainProvider).toBe('CustomHeightmapTerrainProvider')
     await expect(page.locator('[data-testid="mission-data-badge"]')).toContainText('数据修订')
     await expect(page.locator('[data-testid="data-class-badge"]')).toHaveCount(0)
     await expect(page.locator('.ov-stats')).toContainText('18:50')
@@ -51,6 +70,57 @@ test.describe('任务推演评估系统 0.2 main flows', () => {
       return new URL(url).origin !== 'http://127.0.0.1:5173'
     })
     expect(externalRequests).toEqual([])
+    expect(errors).toEqual([])
+  })
+
+  test('WGS84 globe shows multiple real sites and supports click picking', async ({ page }) => {
+    const errors = captureErrors(page)
+    await load(page, 'mission=hongtu-1&workspace=overview')
+    await waitForStage(page)
+    await page.waitForTimeout(1800)
+
+    const geodetic = await page.evaluate(() => {
+      const model = window.__sandbox.getMissionModel('hongtu-1') as any
+      return {
+        lat: model.launchSite.latDeg,
+        lon: model.launchSite.lonDeg,
+        heightM: model.launchSite.heightM,
+        stations: model.stations.length,
+        stationIds: model.stations.map((station: any) => station.id),
+      }
+    })
+    expect(geodetic.lat).toBeCloseTo(38.863128, 6)
+    expect(geodetic.lon).toBeCloseTo(111.589567, 6)
+    expect(geodetic.heightM).toBe(1461)
+    expect(geodetic.stations).toBe(7)
+    expect(geodetic.stationIds).toEqual(['taiyuan', 'chengdu', 'sanya', 'kashgar', 'jiamusi', 'qingdao', 'kunming'])
+
+    const snap = await stageSnapshot(page)
+    expect(snap.variant).toBe('overview')
+    expect(snap.stations).toBe(7)
+    expect(snap.launchSites).toBe(4)
+    expect(snap.terrainProvider).toBe('CustomHeightmapTerrainProvider')
+    expect(String(snap.credits)).toContain('DEM')
+
+    const stationPoint = await page.evaluate(() => window.__sandbox.cesium.screenPointOfStation('chengdu'))
+    expect(stationPoint).not.toBeNull()
+    await page.mouse.click(stationPoint!.x, stationPoint!.y)
+    await expect(page.locator('.drawer')).toBeVisible()
+    await expect(page.locator('.station-card.is-selected')).toHaveCount(1)
+    expect((await state(page)).showStations).toBe(true)
+    expect((await state(page)).selectedStationId).toBe('chengdu')
+    await page.keyboard.press('Escape')
+    await expect(page.locator('.drawer')).toHaveCount(0)
+
+    const launchPoint = await page.evaluate(() => window.__sandbox.cesium.screenPointOfSite('taiyuan-lc'))
+    expect(launchPoint).not.toBeNull()
+    await page.mouse.click(launchPoint!.x, launchPoint!.y)
+    const card = page.locator('.geo-site-card')
+    await expect(card).toBeVisible()
+    await expect(card).toContainText('38.863128')
+    await expect(card).toContainText('111.589567')
+    await expect(card).toContainText('椭球高 1461 m')
+    expect((await state(page)).selectedSiteId).toBe('taiyuan-lc')
     expect(errors).toEqual([])
   })
 
@@ -103,14 +173,19 @@ test.describe('任务推演评估系统 0.2 main flows', () => {
     expect(errors).toEqual([])
   })
 
-  test('adaptive replay keeps a rocket close-up across the old T+10 and T+742 boundaries', async ({ page }) => {
+  test('WGS84 replay is one continuous Cesium stage across the old T+10 and T+742 boundaries', async ({ page }) => {
     const errors = captureErrors(page)
     await load(page, 'mission=hongtu-1&workspace=replay&t=-10')
+    await waitForStage(page)
     await expect(page.locator('.scale-badge')).toContainText('近景跟随')
     await expect(page.locator('.scale-badge')).toContainText('132 m')
     await expect(page.locator('.view-follow-btn')).toContainText('自动跟踪中')
-    await expect(page.locator('.adaptive-layer--near')).toHaveCount(1)
-    await expect(page.locator('.adaptive-layer--globe')).toHaveCount(0)
+    let snap = await stageSnapshot(page)
+    expect(snap.variant).toBe('replay')
+    expect(snap.hasVehicleModel).toBe(true)
+    expect(snap.vehiclePartsShown).toBeGreaterThanOrEqual(5)
+    expect(snap.vehicleMarkerShown).toBe(false)
+    expect(snap.inspectionLighting).toBe(true)
 
     // Advance the shared clock through both old camera cut points. Nothing in
     // the store may reset the zoom or hand the view to a global camera.
@@ -122,7 +197,9 @@ test.describe('任务推演评估系统 0.2 main flows', () => {
     expect(s.zoomDistanceM).toBe(132)
     expect(s.cameraTracking).toBe(true)
     await expect(page.locator('.scale-badge')).toContainText('近景跟随')
-    await expect(page.locator('.adaptive-layer--globe')).toHaveCount(0)
+    snap = await stageSnapshot(page)
+    expect(snap.vehiclePartsShown).toBeGreaterThan(0)
+    await expect(page.locator('[data-testid="cesium-stage"]')).toHaveCount(1)
 
     await page.evaluate(() => {
       window.__sandbox.store.setState({ t: 740, playing: true })
@@ -133,6 +210,11 @@ test.describe('任务推演评估系统 0.2 main flows', () => {
     expect(s.zoomDistanceM).toBe(132)
     expect(s.cameraTracking).toBe(true)
     await expect(page.locator('.scale-badge')).toContainText('近景跟随')
+    snap = await stageSnapshot(page)
+    expect(snap.vehiclePartsShown).toBeGreaterThan(0)
+    expect(snap.hasVehicleModel).toBe(true)
+    // The former split near/globe DOM layers are gone for good.
+    await expect(page.locator('.adaptive-layer--near')).toHaveCount(0)
     await expect(page.locator('.adaptive-layer--globe')).toHaveCount(0)
     expect(errors).toEqual([])
   })
@@ -140,6 +222,7 @@ test.describe('任务推演评估系统 0.2 main flows', () => {
   test('wheel zoom is continuous, the marker takes over, and the button restores close tracking', async ({ page }) => {
     const errors = captureErrors(page)
     await load(page, 'mission=hongtu-1&workspace=replay&t=300')
+    await waitForStage(page)
     await page.mouse.move(960, 540)
     await page.mouse.wheel(0, 400)
     await page.waitForTimeout(350)
@@ -147,21 +230,31 @@ test.describe('任务推演评估系统 0.2 main flows', () => {
     expect(s.zoomDistanceM).toBeGreaterThan(132)
     expect(s.zoomDistanceM).toBeLessThan(2000)
     expect(s.cameraTracking).toBe(true)
-    expect(await page.locator('.rocket-screen-marker').evaluate((el) => Number(getComputedStyle(el).opacity))).toBeLessThan(0.2)
+    let snap = await stageSnapshot(page)
+    expect(snap.vehicleMarkerShown).toBe(false)
+    expect(snap.vehiclePartsShown).toBeGreaterThan(0)
+    expect(snap.inspectionLighting).toBe(true)
 
     // A farther wheel step reaches the marker hand-over while still showing the local stage.
     await page.evaluate(() => window.__sandbox.store.setState({ zoomDistanceM: 3000 }))
-    await page.waitForTimeout(200)
-    expect(await page.locator('.rocket-screen-marker').evaluate((el) => Number(getComputedStyle(el).opacity))).toBeGreaterThan(0.5)
+    await page.waitForTimeout(300)
+    snap = await stageSnapshot(page)
+    expect(snap.vehicleMarkerShown).toBe(true)
+    expect(snap.vehiclePartsShown).toBeGreaterThan(0)
     await expect(page.locator('.scale-badge')).toContainText('箭体 → 标记')
-    await expect(page.locator('.adaptive-layer--globe')).toHaveCount(0)
+    await expect(page.locator('[data-testid="cesium-stage"]')).toHaveCount(1)
 
-    // Keep pulling out: the globe layer mounts and cross-dissolves in.
+    // Keep pulling out: the same ellipsoid scene hands over to the Earth-scale
+    // night-lights / sun-lit view and the metre-scale rocket bodies hide.
     await page.evaluate(() => window.__sandbox.store.setState({ zoomDistanceM: 23_000_000 }))
-    await expect(page.locator('.adaptive-layer--globe')).toHaveCount(1)
+    await page.waitForTimeout(500)
     await expect(page.locator('.scale-badge')).toContainText('地球跟随')
-    await page.waitForTimeout(1_200)
-    expect(await page.locator('.adaptive-layer--near').evaluate((el) => Number(getComputedStyle(el).opacity))).toBe(0)
+    snap = await stageSnapshot(page)
+    expect(snap.inspectionLighting).toBe(false)
+    expect(snap.nightLayerVisible).toBe(true)
+    expect(snap.vehiclePartsShown).toBe(0)
+    expect(snap.vehicleMarkerShown).toBe(true)
+    await expect(page.locator('[data-testid="cesium-stage"]')).toHaveCount(1)
 
     // Drag still orbits around the rocket, and the primary button restores the
     // default close chase with automatic tracking.
@@ -183,6 +276,8 @@ test.describe('任务推演评估系统 0.2 main flows', () => {
     expect(s.cameraTracking).toBe(true)
     await expect(page.locator('.scale-badge')).toContainText('近景跟随')
     await expect(page.locator('.view-follow-btn')).toContainText('自动跟踪中')
+    snap = await stageSnapshot(page)
+    expect(snap.inspectionLighting).toBe(true)
     expect(errors).toEqual([])
   })
 
@@ -214,14 +309,14 @@ test.describe('任务推演评估系统 0.2 main flows', () => {
     await expect(page.locator('.risk-card').filter({ hasText: '链路余量低于告警门限' }).first()).toBeVisible()
 
     await page.locator('.an-tabs').getByRole('button', { name: /链路电平/ }).click()
-    await expect(page.locator('.link-station-card')).toHaveCount(3)
+    await expect(page.locator('.link-station-card')).toHaveCount(7)
     await page.locator('.link-station-card', { hasText: '太原' }).click()
     await expect(page.locator('.link-chart-head')).toContainText('太原站')
 
     await page.locator('.an-tabs').getByRole('button', { name: /综合评估/ }).click()
     await expect(page.locator('.ev-headline')).toBeVisible()
     await expect(page.locator('.ev-dim-card')).toHaveCount(4)
-    await expect(page.locator('.ev-gauge')).toContainText('90')
+    await expect(page.locator('.ev-gauge')).toContainText('92')
     expect(errors).toEqual([])
   })
 
@@ -229,12 +324,12 @@ test.describe('任务推演评估系统 0.2 main flows', () => {
     const errors = captureErrors(page)
     await load(page, 'mission=hongtu-1&workspace=analysis&tab=risk&t=300')
     const cards = page.locator('.risk-card')
-    await expect(cards).toHaveCount(3)
+    await expect(cards).toHaveCount(4)
     const marginCard = cards.filter({ hasText: '成都站' })
     await marginCard.getByRole('button', { name: /定位到该时刻/ }).click()
-    expect((await state(page)).t).toBe(729)
-    expect((await state(page)).selectedRiskId).toBe('chengdu-margin-712')
-    await expect(page.locator('.live-time')).toContainText('T+12:09')
+    expect((await state(page)).t).toBe(731)
+    expect((await state(page)).selectedRiskId).toBe('chengdu-margin-714')
+    await expect(page.locator('.live-time')).toContainText('T+12:11')
     expect(errors).toEqual([])
   })
 
@@ -261,9 +356,9 @@ test.describe('任务推演评估系统 0.2 main flows', () => {
     }, undefined, { timeout: 8_000 })
     s = await state(page)
     expect(s.selectedStationId).toBe('chengdu')
-    expect(s.selectedRiskId).toBe('chengdu-margin-712')
+    expect(s.selectedRiskId).toBe('chengdu-margin-714')
     await expect(page.locator('.link-risk-card')).toContainText('成都站')
-    await expect(page.locator('.link-risk-card')).toContainText('最低预测余量 1.9 dB')
+    await expect(page.locator('.link-risk-card')).toContainText('最低预测余量 1.8 dB')
 
     await page.waitForFunction(() => window.__sandbox.store.getState().analysisTab === 'evaluation', undefined, {
       timeout: 10_000,
@@ -281,30 +376,30 @@ test.describe('任务推演评估系统 0.2 main flows', () => {
     await load(page, 'mission=hongtu-1&workspace=overview')
     await page.getByRole('button', { name: /打开数据来源与方法/ }).click()
     await expect(page.locator('.drawer')).toBeVisible()
-    await expect(page.locator('.source-item')).toHaveCount(15)
+    await expect(page.locator('.source-item')).toHaveCount(18)
     await expect(page.locator('.drawer')).toContainText('模型假设与适用范围')
     await page.keyboard.press('Escape')
     await expect(page.locator('.drawer')).toHaveCount(0)
 
     await page.getByRole('button', { name: /打开测控站点/ }).click()
-    await expect(page.locator('.station-card')).toHaveCount(3)
+    await expect(page.locator('.station-card')).toHaveCount(7)
     await expect(page.locator('.station-card').first()).toContainText('TY-01')
     await page.keyboard.press('Escape')
     await expect(page.locator('.drawer')).toHaveCount(0)
     expect(errors).toEqual([])
   })
 
-  test('about panel shows 0.2.0 identity, data revision and service status', async ({ page }) => {
+  test('about panel shows 0.3.0 WGS84 identity, data revision and service status', async ({ page }) => {
     const errors = captureErrors(page)
     await load(page, '')
     await page.getByRole('button', { name: /打开关于系统/ }).click()
     const panel = page.locator('.about-panel')
     await expect(panel).toBeVisible()
     await expect(panel).toContainText('任务推演评估系统')
-    await expect(panel).toContainText('0.2.0')
+    await expect(panel).toContainText('0.3.0')
     await expect(panel).toContainText('当前任务数据')
     await expect(panel).toContainText('修订')
-    await expect(panel).toContainText('lm2d-3dof-2026.12')
+    await expect(panel).toContainText('lm2d-wgs84-3dof-2026.12')
     await expect(panel).toContainText('开发环境 · 未鉴权')
     await page.keyboard.press('Escape')
     await expect(panel).toHaveCount(0)
@@ -315,7 +410,7 @@ test.describe('任务推演评估系统 0.2 main flows', () => {
     test.setTimeout(60_000)
     const errors = captureErrors(page)
     await load(page, 'mission=hongtu-1&workspace=analysis&tab=evaluation')
-    await expect(page.locator('.ev-gauge')).toContainText('90')
+    await expect(page.locator('.ev-gauge')).toContainText('92')
     await page.getByRole('button', { name: '生成汇报摘要' }).click()
     const link = page.getByRole('link', { name: /打开 \/ 打印汇报摘要/ })
     await expect(link).toBeVisible()
@@ -330,7 +425,7 @@ test.describe('任务推演评估系统 0.2 main flows', () => {
     await expect(report.locator('.report-record')).toContainText('模型版本')
     await expect(report.locator('.report-disclaimer')).toContainText('模型假设与适用范围')
     await expect(report.locator('.report-classification')).toHaveCount(0)
-    await expect(report.locator('.report-sheet')).toContainText('90')
+    await expect(report.locator('.report-sheet')).toContainText('92')
     await expect(report.getByRole('button', { name: /打印 \/ 另存为 PDF/ })).toBeVisible()
     expect(await report.title()).toContain('汇报摘要')
     await report.close()
@@ -350,8 +445,8 @@ test.describe('任务推演评估系统 0.2 main flows', () => {
     await expect(page.locator('.admin-panel-head')).toContainText('完整')
 
     await page.getByRole('button', { name: '系统状态' }).click()
-    await expect(page.locator('.admin-system-grid')).toContainText('0.2.0')
-    await expect(page.locator('.admin-system-grid')).toContainText('lm2d-3dof-2026.12')
+    await expect(page.locator('.admin-system-grid')).toContainText('0.3.0')
+    await expect(page.locator('.admin-system-grid')).toContainText('lm2d-wgs84-3dof-2026.12')
     expect(errors).toEqual([])
   })
 })

@@ -1,4 +1,3 @@
-import { STATIONS } from '../data/catalog'
 import type { LinkStats } from './access'
 import { clamp } from './geodesy'
 import type { AscentStats } from './flight'
@@ -12,6 +11,7 @@ export interface EvaluationInput {
   linkStats: LinkStats
   risks: RiskFinding[]
   trajectorySampleCount: number
+  stationCount: number
 }
 
 const round1 = (value: number) => Math.round(value * 10) / 10
@@ -68,7 +68,7 @@ export function evaluateMission(input: EvaluationInput): Evaluation {
       label: '测控覆盖',
       score: coverageScore,
       weight: 0.25,
-      summary: `${STATIONS.length} 个测控站在任务期间满足仰角门限的时间占比。`,
+      summary: `${input.stationCount} 个测控站在任务期间满足仰角门限的时间占比。`,
       evidence: [
         `覆盖 ${coverage.coveredSeconds} / ${coverage.totalSeconds} s（${(coverage.coverageRatio * 100).toFixed(1)}%）`,
         coverage.gaps.length ? `空窗 ${coverage.gaps.length} 段，最长 ${Math.max(...coverage.gaps.map((g) => g.durationSec))} s` : '无覆盖空窗',

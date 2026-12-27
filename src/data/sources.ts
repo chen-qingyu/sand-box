@@ -101,11 +101,11 @@ export const SOURCES: Source[] = [
   },
   {
     id: 'sss-textures',
-    title: 'Earth textures — 8K night map / clouds',
+    title: 'Earth textures — 8K night map',
     publisher: 'Solar System Scope',
     url: 'https://www.solarsystemscope.com/textures/',
     kind: 'reference',
-    note: 'CC BY 4.0。用作 8K 夜景与云层贴图；项目内已本地打包。',
+    note: 'CC BY 4.0。8K 夜景图重投影为本地夜景瓦片，仅在真实夜半球显示；项目内已本地打包。',
   },
   {
     id: 'nasa-gibs-blue-marble',
@@ -131,6 +131,30 @@ export const SOURCES: Source[] = [
     date: '2023-01-15',
     kind: 'reference',
     note: '公开任务记录将 2023-01-15 长二丁任务列在太原卫星发射中心 Launch Complex 9；同型号 2023 年另两发亦见公开发射页的 LC-9 记录。',
+  },
+  {
+    id: 'public-launch-sites',
+    title: '中国航天发射场公开地理位置资料',
+    publisher: '公开航天与地理资料汇编',
+    url: 'https://en.wikipedia.org/wiki/Chinese_space_program',
+    kind: 'reference',
+    note: '酒泉、西昌、文昌等场址的公开近似坐标（WGS84 经纬度）与量级高程；仅作场址级地理定位，不是工位控制点或测绘成果，椭球高待实测校正。',
+  },
+  {
+    id: 'public-ttc-network',
+    title: '中国深空测控网与地面站公开站址资料',
+    publisher: '公开航天与地理资料汇编',
+    url: 'https://en.wikipedia.org/wiki/Chinese_Deep_Space_Network',
+    kind: 'reference',
+    note: '太原、成都、三亚、喀什、佳木斯、青岛、昆明站的公开近似站址坐标与量级高程；WGS84 椭球上的近似值，不是站区控制点。设备名与任务段为任务配置。',
+  },
+  {
+    id: 'aws-terrain-tiles',
+    title: 'Terrain Tiles — AWS Open Data (Terrarium PNG)',
+    publisher: 'Mapzen / Tilezen · AWS Open Data',
+    url: 'https://registry.opendata.aws/terrain-tiles/',
+    kind: 'dataset',
+    note: '公开 DEM 地形瓦片。离线构建时采样为世界 0.25°、东亚 0.05°、四个发射场 0.001° 高度栅格；为近似正常高，未做似大地水准面改正。',
   },
 ]
 

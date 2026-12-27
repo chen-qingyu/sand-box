@@ -7,11 +7,11 @@ import {
   sampleTrajectory,
   type TrajectorySample,
 } from './flight'
-import { EARTH_RADIUS_KM, len, vecToLatLon } from './geodesy'
+import { WGS84_MEAN_RADIUS_KM, WGS84_MU_KM3_S2, ecefToGeodetic, geodeticToEcef, len } from './geodesy'
 
 function freshPrimary() {
   return integrateAscent(
-  buildReferenceAscent(530, 97.44, { latDeg: 38.863128, lonDeg: 111.589567, altKm: 1.4 }),
+  buildReferenceAscent(530, 97.44, { latDeg: 38.863128, lonDeg: 111.589567, heightM: 1400 }),
     530,
   )
 }
@@ -51,7 +51,10 @@ describe('3-DOF reference ascent', () => {
     expect(Math.abs(ascent.stats.altitudeErrorKm)).toBeLessThan(1)
     expect(Math.abs(ascent.stats.speedErrorKmS)).toBeLessThan(0.08)
     expect(Math.abs(ascent.stats.finalFpaDeg)).toBeLessThan(1.5)
-    expect(ascent.stats.targetSpeedKmS).toBeCloseTo(Math.sqrt(398600.4418 / (EARTH_RADIUS_KM + 530)), 6)
+    expect(ascent.stats.targetSpeedKmS).toBeCloseTo(
+      Math.sqrt(WGS84_MU_KM3_S2 / (WGS84_MEAN_RADIUS_KM + 530)),
+      6,
+    )
   })
 
   it('hits the public LM-2D staging times as mass/thrust discontinuities', () => {
@@ -101,16 +104,27 @@ describe('3-DOF reference ascent', () => {
     expect(sampleTrajectory(samples, 9999).t).toBe(T_END)
   })
 
-  it('stays in its launch azimuth plane (inclination consistent with the launch site)', () => {
+  it('keeps samples on the WGS84 ellipsoid geodetic conversion', () => {
+    for (const sample of [samples[0], samples[200], samples[500], samples[samples.length - 1]]) {
+      const p = geodeticToEcef(sample.latDeg, sample.lonDeg, sample.altKm * 1000)
+      expect(p.x).toBeCloseTo(sample.xKm, 7)
+      expect(p.y).toBeCloseTo(sample.yKm, 7)
+      expect(p.z).toBeCloseTo(sample.zKm, 7)
+      const back = ecefToGeodetic({ x: sample.xKm, y: sample.yKm, z: sample.zKm })
+      expect(back.latDeg).toBeCloseTo(sample.latDeg, 9)
+      expect(back.heightM / 1000).toBeCloseTo(sample.altKm, 7)
+    }
+  })
+
+  it('follows a southward sun-synchronous ground track from Taiyuan', () => {
     const end = samples.find((s) => s.t === 779)!
     const r0 = samples.find((s) => s.t === 0)!
-    // Both launch vector and terminal position should have ~ the same longitude;
-    // the southward ground track is consistent with a ~97.4° sun-synchronous orbit.
     expect(r0.lonDeg).toBeCloseTo(111.61, 1)
     expect(end.lonDeg).toBeLessThan(112)
     expect(end.lonDeg).toBeGreaterThan(100)
-    const ll = vecToLatLon({ x: end.xKm, y: end.yKm, z: end.zKm })
-    expect(len({ x: end.xKm, y: end.yKm, z: end.zKm })).toBeCloseTo(EARTH_RADIUS_KM + end.altKm, 6)
-    expect(ll.latDeg).toBeLessThan(20)
+    expect(end.latDeg).toBeLessThan(20)
+    expect(end.downrangeKm).toBeGreaterThan(2500)
+    // Geodetic height must not be recovered with a spherical radius.
+    expect(len({ x: end.xKm, y: end.yKm, z: end.zKm })).not.toBeCloseTo(WGS84_MEAN_RADIUS_KM + end.altKm, 1)
   })
 })

@@ -1,7 +1,6 @@
 import { useMemo } from 'react'
 import { Clock3, Radio, TriangleAlert } from 'lucide-react'
 import { LineChart } from '../../components/LineChart'
-import { STATIONS } from '../../data/catalog'
 import { T_END } from '../../domain/flight'
 import { formatMissionTime } from '../../domain/format'
 import { LINK_MODEL } from '../../domain/link'
@@ -56,11 +55,12 @@ export function LinkView({ model }: { model: MissionModel }) {
   const selectedRiskId = useSimulationStore((s) => s.selectedRiskId)
   const selectRisk = useSimulationStore((s) => s.selectRisk)
   const seek = useSimulationStore((s) => s.seek)
-  const station = STATIONS.find((s) => s.id === selectedStationId) ?? STATIONS[0]
+  const stations = model.stations
+  const station = stations.find((s) => s.id === selectedStationId) ?? stations[0]
   const samples = model.links[station.id] ?? []
   const statsByStation = useMemo(
-    () => Object.fromEntries(STATIONS.map((s) => [s.id, statsFor(model, s.id)])),
-    [model],
+    () => Object.fromEntries(stations.map((s) => [s.id, statsFor(model, s.id)])),
+    [model, stations],
   )
   const stats = statsByStation[station.id]
   const stationRisks = model.risks.filter((risk) => risk.stationId === station.id)
@@ -109,7 +109,7 @@ export function LinkView({ model }: { model: MissionModel }) {
         </p>
 
         <div className="link-station-cards" role="group" aria-label="选择测控站">
-          {STATIONS.map((item) => {
+          {stations.map((item) => {
             const itemStats = statsByStation[item.id]
             const bad = itemStats.minMarginDb !== null && itemStats.minMarginDb < LINK_MODEL.warningMarginDb
             return (

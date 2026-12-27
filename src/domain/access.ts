@@ -1,8 +1,7 @@
-import { STATIONS } from '../data/catalog'
 import { geodeticToEcef, lookAngles } from './geodesy'
 import { agcFromSnr, LINK_MODEL, linkNoiseDb, marginFromSnr, predictSnrDb } from './link'
 import type { TrajectorySample } from './flight'
-import type { LinkSample, Mission, TaskSegment } from './types'
+import type { GroundStation, LinkSample, Mission, TaskSegment } from './types'
 
 export interface AccessResult {
   links: Record<string, LinkSample[]>
@@ -15,15 +14,16 @@ function sampleTarget(sample: TrajectorySample) {
 
 /**
  * Derive station visibility windows and synthetic equipment telemetry from
- * the shared trajectory. Stations are illustrative city-level sites — these
- * windows are not a real TT&C network schedule.
+ * the shared trajectory using WGS84 geodetic observers. The station list is
+ * resolved per mission; equipment names and the link model are illustrative
+ * configuration, not a real TT&C network schedule.
  */
-export function buildAccess(trajectory: TrajectorySample[], mission: Mission): AccessResult {
+export function buildAccess(trajectory: TrajectorySample[], mission: Mission, stations: GroundStation[]): AccessResult {
   const links: Record<string, LinkSample[]> = {}
   const taskSegments: TaskSegment[] = []
 
-  STATIONS.forEach((station, stationIndex) => {
-    const observer = geodeticToEcef(station.latDeg, station.lonDeg, station.altKm)
+  stations.forEach((station, stationIndex) => {
+    const observer = geodeticToEcef(station.latDeg, station.lonDeg, station.heightM)
     const geometry = trajectory.map((sample) => {
       if (sample.t < 0) return { elevationDeg: null, azimuthDeg: null, rangeKm: null, visible: false }
       const angles = lookAngles(observer, sampleTarget(sample))

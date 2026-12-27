@@ -4,7 +4,7 @@ import { describeConfig, loadConfig } from './config'
 import { createDb } from './db/client'
 import { migrate } from './db/migrations'
 import { APP_NAME, APP_VERSION, MODEL_VERSION } from './meta'
-import { seedDemoMissions } from './missions'
+import { seedBuiltinMissions } from './missions'
 
 function argument(argv: string[], name: string): string | undefined {
   const index = argv.indexOf(name)
@@ -33,9 +33,9 @@ async function main(): Promise<void> {
   // Migrations are idempotent; deployments can also run them explicitly before starting the app.
   const applied = await migrate(db)
   if (applied.length) console.log(`[db] applied migrations: ${applied.join(', ')}`)
-  if (config.seedDemoOnBoot) {
-    const { inserted } = await seedDemoMissions(db)
-    if (inserted) console.log(`[seed] inserted ${inserted} demo mission revision(s)`)
+  if (config.seedBuiltinOnBoot) {
+    const { inserted } = await seedBuiltinMissions(db)
+    if (inserted) console.log(`[seed] inserted ${inserted} reference mission revision(s)`)
   }
 
   const app = buildApp({ config, db })

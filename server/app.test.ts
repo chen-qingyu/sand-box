@@ -6,7 +6,7 @@ import { loadConfig } from './config'
 import { verifyAuditChain } from './audit'
 import { createDb, type Db } from './db/client'
 import { migrate } from './db/migrations'
-import { seedDemoMissions } from './missions'
+import { seedBuiltinMissions } from './missions'
 import { createUserRecord } from './users'
 import { hashPassword, verifyPassword } from './auth-core'
 import pkg from '../package.json'
@@ -37,7 +37,7 @@ function headers(session: Session, csrf = false): Record<string, string> {
 beforeAll(async () => {
   db = await createDb({ driver: 'pglite' })
   await migrate(db)
-  await seedDemoMissions(db)
+  await seedBuiltinMissions(db)
   await db.transaction(async (tx) => {
     await createUserRecord(tx, { username: 'admin', displayName: '系统管理员', password: 'AdminPass123', roles: ['sys_admin'] })
     await createUserRecord(tx, { username: 'operator', displayName: '讲解员', password: 'Operator1234', roles: ['operator'] })
@@ -173,8 +173,7 @@ describe('health and access control', () => {
     const retry = await app.inject({ method: 'GET', url: '/api/v1/missions/hongtu-1/model', headers: headers(viewer) })
     expect(retry.statusCode).toBe(200)
     const meta = retry.json().meta
-    expect(meta.dataClass).toBe('demo')
-    expect(meta.modelClass).toBe('demo')
+    expect(Object.keys(meta).filter((key) => /class/i.test(key))).toEqual([])
     expect(meta.revision).toMatch(/^[0-9a-f]{16}$/)
     expect(meta.checksum).toMatch(/^[0-9a-f]{64}$/)
 
@@ -198,7 +197,7 @@ describe('mission package lifecycle and reports', () => {
     payload.id = 'admin-import-test'
     payload.name = '导入校验任务'
     payload.code = 'IMPORT-TEST'
-    const pkgBody = { packageSchema: 1, dataClass: 'approved', payload }
+    const pkgBody = { packageSchema: 1, payload }
 
     const listBefore = await app.inject({ method: 'GET', url: '/api/v1/missions', headers: headers(viewer) })
     expect(listBefore.json().data.map((item: { id: string }) => item.id)).not.toContain('admin-import-test')
@@ -212,8 +211,7 @@ describe('mission package lifecycle and reports', () => {
     expect(imported.statusCode).toBe(201)
     const revision = imported.json().data
     expect(revision.status).toBe('validated')
-    expect(revision.dataClass).toBe('approved')
-    expect(revision.modelClass).toBe('demo')
+    expect(Object.keys(revision).filter((key) => /class/i.test(key))).toEqual([])
     expect(revision.createdByName).toBe('数据作者')
 
     const duplicate = await app.inject({
@@ -257,14 +255,12 @@ describe('mission package lifecycle and reports', () => {
     const listAfter = await app.inject({ method: 'GET', url: '/api/v1/missions', headers: headers(viewer) })
     const visible = listAfter.json().data.find((item: { id: string }) => item.id === 'admin-import-test')
     expect(visible).toBeTruthy()
-    expect(visible.dataClass).toBe('approved')
     expect(visible.approval.ref).toBe('审批〔2026〕01号')
     expect(visible.approval.approvedByName).toBe('数据审批人')
 
     const model = await app.inject({ method: 'GET', url: '/api/v1/missions/admin-import-test/model', headers: headers(viewer) })
     expect(model.statusCode).toBe(200)
-    expect(model.json().meta.dataClass).toBe('approved')
-    expect(model.json().meta.modelClass).toBe('demo')
+    expect(Object.keys(model.json().meta).filter((key) => /class/i.test(key))).toEqual([])
 
     // Retiring removes it from the published catalog while keeping the audit trail.
     const retired = await app.inject({
@@ -294,9 +290,8 @@ describe('mission package lifecycle and reports', () => {
     expect(data.id).toMatch(/^rpt-/)
     expect(data.sha256).toMatch(/^[0-9a-f]{64}$/)
     expect(data.printUrl).toContain(`/?report=${data.id}`)
-    expect(data.snapshot.disclaimer).toContain('不是真实遥测')
-    expect(data.snapshot.mission.dataClass).toBe('demo')
-    expect(data.snapshot.mission.modelClass).toBe('demo')
+    expect(data.snapshot.disclaimer).toContain('模型假设与适用范围')
+    expect(Object.keys(data.snapshot.mission).filter((key) => /class/i.test(key))).toEqual([])
     expect(data.snapshot.generatedBy.displayName).toBe('讲解员')
     expect(data.snapshot.evaluation.dimensions).toHaveLength(4)
 

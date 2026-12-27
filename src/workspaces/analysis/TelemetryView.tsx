@@ -108,7 +108,7 @@ export function TelemetryView({ model }: { model: MissionModel }) {
         },
         {
           key: 'snrMeasured',
-          label: '实测 SNR（合成）',
+          label: '模型估算 SNR',
           color: '#ff9e58',
           points: samples.map((s) => ({ t: s.t, value: s.active ? s.snrMeasuredDb : null })),
         },
@@ -170,7 +170,7 @@ export function TelemetryView({ model }: { model: MissionModel }) {
             <span className="eyebrow">FLIGHT TELEMETRY · 弹道遥测</span>
             <h3 className="card-title serif">沿同一条弹道，读每一秒</h3>
           </div>
-          <span className="tag tag--orange">合成推演 · 非任务实测</span>
+          <span className="tag tag--orange">模型计算结果</span>
         </div>
         <p className="card-note">
           点击或拖动曲线可把全局时钟和右侧 3D 舞台带到对应时刻。最多同时对比 4 个通道。
@@ -244,7 +244,7 @@ export function TelemetryView({ model }: { model: MissionModel }) {
             <span className="eyebrow">GROUND EQUIPMENT · 地面设备遥测</span>
             <h3 className="card-title serif">测控弧段里的 A / E / AGC / SNR</h3>
           </div>
-          <span className="tag">示意布站 · 合成设备数据</span>
+          <span className="tag">测控站配置 · 模型设备数据</span>
         </div>
         <p className="card-note">
           原型工程里的「数据查询」维度保留在这里：按站点 / 设备查看方位、俯仰、斜距、AGC 电平与信噪比。

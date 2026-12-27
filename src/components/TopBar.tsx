@@ -9,7 +9,7 @@ import { getMission } from '../data/catalog'
 import { APP_NAME } from '../appMeta'
 import { useAuthStore } from '../store/auth'
 import { useSimulationStore, type Workspace } from '../store/simulation'
-import { MissionDataClassBadge } from './DataClassBadge'
+import { MissionDataBadge } from './MissionDataBadge'
 import './TopBar.css'
 
 const BASE_WORKSPACE_ITEMS: Array<{ id: Workspace; index: string; label: string; en: string }> = [
@@ -111,7 +111,7 @@ export function TopBar() {
             <kbd>Esc</kbd>
           </span>
         )}
-        <MissionDataClassBadge missionId={missionId} />
+        <MissionDataBadge missionId={missionId} />
         <button
           className="tb-action"
           onClick={() => setShowStations(true)}

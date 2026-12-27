@@ -49,7 +49,7 @@ export function EvaluationView({ model }: { model: MissionModel }) {
         </div>
 
         <div className="ev-hero-copy">
-          <span className="eyebrow">EVALUATION · 综合评估 · 演示模型</span>
+          <span className="eyebrow">EVALUATION · 综合评估</span>
           <h3 className="ev-headline serif">{evaluation.headline}</h3>
           <p className="ev-verdict">{evaluation.verdict}</p>
           <div className="ev-method-row">
@@ -100,10 +100,10 @@ export function EvaluationView({ model }: { model: MissionModel }) {
         <div className="card-head">
           <div>
             <span className="eyebrow">ARCHIVE LADDER · 档案横比</span>
-            <h3 className="card-title serif">同一条公开基线，三条演示任务</h3>
+            <h3 className="card-title serif">同一条公开基线，三条任务</h3>
           </div>
           <span className="tag">
-            <BadgeCheck size={11} /> 模型评分 · 仅供演示
+            <BadgeCheck size={11} /> 模型评分
           </span>
         </div>
         <div className="ev-ladder">
@@ -127,8 +127,8 @@ export function EvaluationView({ model }: { model: MissionModel }) {
           })}
         </div>
         <p className="card-note ev-disclaimer">
-          综合评估是透明规则下的演示结果：它衡量的是「这条演示弹道与合成遥测」的一致性，不是发射任务可行性结论。
-          所有指标与原始证据都可以在上方四个维度中查看。
+          综合评估由当前模型版本按透明规则计算：它衡量的是推演结果内部的一致性，指标与证据可在上方四个维度中查看。
+          模型假设与适用范围见系统说明。
         </p>
       </section>
     </div>

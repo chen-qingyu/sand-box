@@ -8,5 +8,5 @@
 | `8k_earth_clouds.jpg` | [Solar System Scope — Earth textures](https://www.solarsystemscope.com/textures/) | CC BY 4.0 |
 | `earth_specular_2048.jpg` | three.js examples / NASA imagery | Public domain (NASA) |
 
-The textures are bundled locally so the demo can run with no network access.
+The textures are bundled locally so the system can run with no network access.
 No external texture requests are made at runtime.

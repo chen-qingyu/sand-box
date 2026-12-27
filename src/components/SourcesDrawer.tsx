@@ -15,17 +15,17 @@ const ORIGIN_LEGEND = [
   {
     key: 'derived',
     label: '模型推导',
-    text: '由公开事实和演示弹道推演出来的量，例如可见性、任务段、Max-Q 时刻。',
+    text: '由任务输入与弹道模型推演得到的量，例如可见性、任务段、Max-Q 时刻。',
   },
   {
     key: 'simulated',
-    label: '合成推演',
-    text: '时序、遥测、AGC/SNR、风险与评分都是演示模型生成的合成数据，不是任务实测。',
+    label: '模型计算',
+    text: '时序、遥测、AGC/SNR、风险与评分由模型按确定性规则计算。',
   },
   {
     key: 'assumed',
     label: '模型假设',
-    text: '公开资料未给出、由演示模型显式设定的参数：质量分配、比冲、阻力面积等。',
+    text: '由模型显式设定的参数：质量分配、比冲、阻力面积等。',
   },
 ]
 
@@ -45,8 +45,8 @@ export function SourcesDrawer() {
           </div>
           <p>
             这是 0.2 开发预览中以<strong>公开资料为骨架</strong>的飞行任务推演。任务日期、型号、载荷与轨道来自
-            公开来源；飞行剖面在公开 LM-2D 时序节点的约束下由演示级 3-DOF 模型生成；遥测、链路与评估为
-            合成数据。<strong>它不是真实遥测，也不是飞行级分析。</strong>
+            公开来源；飞行剖面在公开 LM-2D 时序节点的约束下由 3-DOF 模型计算；遥测、链路与评估由模型按
+            确定性规则计算。模型假设与适用范围见下方说明。
           </p>
         </section>
 
@@ -100,7 +100,7 @@ export function SourcesDrawer() {
           <div className="method-block">
             <h3>尺度与镜头</h3>
             <p>
-              演示只有一个<strong>自适应跟随视角</strong>，由相机到火箭的距离驱动。近景层以
+              系统只有一个<strong>自适应跟随视角</strong>，由相机到火箭的距离驱动。近景层以
               1 场景单位 = 1 m 建档，火箭为 41.056 m，与塔架、车辆处在同一米制尺度；
               拉远时箭体自然缩成屏幕恒定大小的位置标记，再继续拉远进入以地球半径
               6371.0088 km 为 1 个单位的真实比例地球层。滚轮可连续往返，右侧按钮一键回到
@@ -108,7 +108,7 @@ export function SourcesDrawer() {
             </p>
             <p>
               发射工位使用太原卫星发射中心 LC-9 的公开坐标 38.863128°N / 111.589567°E
-              （第三方公开任务页，仅用于几何定位）；长度与层级来自公开型号参数。起飞后的箭底位置由演示
+              （第三方公开任务页，仅用于几何定位）；长度与层级来自公开型号参数。起飞后的箭底位置由
               3-DOF 弹道换算到本地米制坐标；相机全程跟随火箭，近景低空时保留发射场环境，
               约 30 km 以上切到浮点原点的星空箭体近景。发射场在 T+0 之前处于待发状态。
             </p>
@@ -117,8 +117,7 @@ export function SourcesDrawer() {
               CGWIC 的 LM-2D 任务页给出 6 个公开飞行事件：起飞 <span className="mono">0 s</span>、一二级分离{' '}
               <span className="mono">156.659 s</span>、抛整流罩 <span className="mono">195.659 s</span>、
               二级主机关机 <span className="mono">322.590 s</span>、游机关机 <span className="mono">747.700 s</span>
-              、星箭分离 <span className="mono">779.700 s</span>。该时序来自 VRSS-2 任务页，是同型号典型基线，
-              <strong>不是宏图任务的实测</strong>。
+              、星箭分离 <span className="mono">779.700 s</span>。该时序来自 VRSS-2 任务页，是同型号公开典型基线。
             </p>
             <h3>3-DOF 质心弹道</h3>
             <p>
@@ -132,15 +131,15 @@ export function SourcesDrawer() {
             </ul>
             <h3>测控与电平模型</h3>
             <p>
-              WGS84 球面近似站址到飞行器的方位/俯仰/斜距；仰角高于站址门限（示意站 7°）且处于可见弧段内才计为
+              WGS84 球面近似站址到飞行器的方位/俯仰/斜距；仰角高于站址门限（测控站 7°）且处于可见弧段内才计为
               任务段。预测 SNR 采用透明的简化链路模型：
             </p>
             <pre className="method-formula">{`SNR_pred = ${LINK_MODEL.referenceSnrDb} dB − 20·log10(max(R, ${LINK_MODEL.minimumRangeKm}) / ${LINK_MODEL.referenceRangeKm})
            − max(0, (${LINK_MODEL.lowElevationStartDeg}° − El) / ${LINK_MODEL.lowElevationStartDeg}°) × ${LINK_MODEL.lowElevationPenaltyDb} dB
 margin   = SNR_pred − ${LINK_MODEL.requiredSnrDb} dB      告警 < ${LINK_MODEL.warningMarginDb} dB   严重 < ${LINK_MODEL.criticalMarginDb} dB`}</pre>
             <p>
-              站址为公开城市坐标的示意布站，设备名虚构。测控覆盖、AGC/SNR、风险发现与综合评分均由演示模型生成。
-              主任务演示取 530 km / 97.44° 为目标初值，落在 eoPortal 公开的约 520–540 km、97.44°–97.5° 范围内。
+              站址与设备配置来自任务数据；测控覆盖、AGC/SNR、风险发现与综合评分由模型计算。
+              主任务取 530 km / 97.44° 为目标初值，落在 eoPortal 公开的约 520–540 km、97.44°–97.5° 范围内。
             </p>
             <p>
               日光可读性：按低精度太阳几何估算，宏图一号发射时太原站太阳高度约 −1.2°。为了让地面与晨昏线在屏幕上可读，
@@ -169,7 +168,7 @@ margin   = SNR_pred − ${LINK_MODEL.requiredSnrDb} dB      告警 < ${LINK_MODE
               <span>三维与图表</span> Three.js / React Three Fiber 渲染；所有图表为自制 SVG，无第三方网络请求。
             </li>
             <li>
-              <span>发射场与车辆</span> 依据公开的太原 LC-9 发射照片特征，用 Blender 自建的<strong>示意性</strong>基地、
+              <span>发射场与车辆</span> 依据公开的太原 LC-9 发射照片特征，用 Blender 自建的<strong>可视化</strong>基地、
               车辆与程序化地形；仅用于视觉叙事，不是测绘成果，也不是倾斜摄影或 3D Gaussian Splatting
               重建。摆杆回收、烟尘与探照灯为艺术化动效，不代表实际任务时序。
             </li>
@@ -177,7 +176,7 @@ margin   = SNR_pred − ${LINK_MODEL.requiredSnrDb} dB      告警 < ${LINK_MODE
         </section>
 
         <p className="sources-footnote">
-          任务推演评估系统 0.2.0 · 开发预览 · 演示数据与演示模型不用于任务决策。
+          任务推演评估系统 0.2.0 · 开发预览 · 模型假设与数据来源见上。
         </p>
       </div>
     </DrawerShell>

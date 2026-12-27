@@ -69,7 +69,7 @@ function buildMarginRisks(links: Record<string, LinkSample[]>): RiskFinding[] {
             `预测 SNR ${worst.snrPredDb?.toFixed(1) ?? '—'} dB，需求门限 ${LINK_MODEL.requiredSnrDb} dB`,
           ],
           recommendation:
-            '演示建议：提前切换至更高仰角站点、延后任务段结束，或提升链路余量。实际任务须由测控总体复核。',
+            '处置建议：提前切换至更高仰角站点、延后任务段结束，或提升链路余量。实际任务须由测控总体复核。',
         })
       }
       runStart = null
@@ -95,15 +95,15 @@ function buildCoverageRisks(links: Record<string, LinkSample[]>, endSec: number)
       startSec: gap.startSec,
       endSec: gap.endSec,
       focusSec: gap.startSec,
-      title: '起飞初段 · 示意测控覆盖空窗',
-      summary: `按示意布站，${formatMissionTime(gap.startSec)} 至 ${formatMissionTime(gap.endSec)} 没有测控站高于 7° 仰角门限。`,
+      title: '起飞初段 · 测控覆盖空窗',
+      summary: `按当前测控布站，${formatMissionTime(gap.startSec)} 至 ${formatMissionTime(gap.endSec)} 没有测控站高于 7° 仰角门限。`,
       evidence: [
         `空窗时长 ${gap.durationSec} s（告警门限 60 s）`,
         `全程覆盖率 ${(coverage.coverageRatio * 100).toFixed(1)}%（${coverage.coveredSeconds} / ${coverage.totalSeconds} s）`,
-        '该时段只有弹上遥测；合成演示数据',
+        '该时段只有弹上遥测；遥测数据由模型计算',
       ],
       recommendation:
-        '示意布站结果，不代表真实测控方案。可考虑增设近场测控站或调整任务段；实际任务须由测控系统论证。',
+        '布站结果可用于分析覆盖薄弱环节。可考虑增设近场测控站或调整任务段；实际任务须由测控系统论证。',
     }))
 }
 

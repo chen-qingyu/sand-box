@@ -10,7 +10,7 @@ const child = spawn(process.execPath, [path.join(root, 'dist-server', 'index.js'
     ...process.env,
     AUTH_MODE: 'dev-anonymous',
     DB_DRIVER: 'pglite',
-    SEED_DEMO: 'true',
+    SEED_BUILTIN: 'true',
   },
 })
 process.on('SIGINT', () => child.kill())

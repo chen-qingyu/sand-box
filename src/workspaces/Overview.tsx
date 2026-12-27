@@ -97,7 +97,7 @@ export function Overview() {
         </div>
       </div>
 
-      <div className="overview-visual" aria-label="三维地球：太原发射场与公开轨道方向示意">
+      <div className="overview-visual" aria-label="三维地球：太原发射场与公开轨道方向">
         <div className="overview-canvas">
           <SceneCanvas variant="overview" />
         </div>
@@ -114,7 +114,7 @@ export function Overview() {
                 发射方位 <b className="mono">{model.launchAzimuthDeg.toFixed(2)}°</b>
               </span>
               <span>
-                演示时长 <b className="mono">800 s</b>
+                推演时长 <b className="mono">800 s</b>
               </span>
             </div>
             <span className="ov-instrument-foot">目标倾角 {mission.simulation.inclinationDeg.toFixed(2)}° → 方位由场址推导</span>
@@ -129,7 +129,7 @@ export function Overview() {
           </div>
           <div className="ov-visual-right">
             <span className="ov-live-dot" />
-            <span>合成推演</span>
+            <span>模型推演</span>
             <span className="ov-visual-sep" />
             <span className="mono">{formatCount(model.trajectory.length)} samples</span>
           </div>

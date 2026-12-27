@@ -82,7 +82,7 @@ export const VEHICLE: VehicleSpec = {
   ],
   sourceIds: ['cgwic-lm2d', 'sast-yijian41', 'wiki-cz2d', 'huijiwiki-cz2d'],
   assumptionNotes: [
-    '公开资料只有少量事件时刻与型号级参数，不足以反演真实弹道。这里的弹道是 3 自由度质心演示模型，不是飞行级仿真。',
+    '公开资料只有少量事件时刻与型号级参数，不足以反演完整弹道。这里的弹道是 3 自由度质心模型，用于任务推演。',
     '质量分配、比冲、阻力面积、俯仰程序、游机参数等未公开，集中在 flight.ts 中假设并标定到公开节点与目标轨道。',
     '模型采用球形地球、地固非旋转参考系，忽略 J2、风、升力、发动机瞬态与分离干扰。',
   ],
@@ -95,7 +95,7 @@ export const TAIYUAN_SITE: LaunchSite = {
   latDeg: 38.863128,
   lonDeg: 111.589567,
   altKm: 1.4,
-  note: 'LC-9 工位公开坐标（SpaceLive 工位资料）；高度 1.4 km 为演示假设。2023 年三发任务均从该工位发射。',
+  note: 'LC-9 工位公开坐标（SpaceLive 工位资料）；高度 1.4 km 为模型假设。2023 年三发任务均从该工位发射。',
 }
 
 export const MISSION_SITE = TAIYUAN_SITE
@@ -191,7 +191,7 @@ export const MISSIONS: Mission[] = [
       inclinationDeg: 97.44,
       pitchSchedule: PITCH_495,
       sourceRef: 'ucs-satdb',
-      note: '以参考载荷轨道为演示目标；不代表整组任务的实际入轨参数。',
+      note: '以参考载荷轨道为模型目标；不代表整组任务的实际入轨参数。',
     },
     sourceIds: ['xinhua-yijian14', 'sast-yijian14', 'ucs-satdb', 'cgwic-lm2d'],
     seed: 20230115,
@@ -237,7 +237,7 @@ export const MISSIONS: Mission[] = [
       altitudeKm: 500,
       inclinationDeg: 97.44,
       pitchSchedule: PITCH_500,
-      note: '目标高度为本演示的模型设定，不是公开任务参数。',
+      note: '目标高度为本模型的设定，不是公开任务参数。',
     },
     sourceIds: ['xinhua-yijian41', 'sast-yijian41', 'cgwic-lm2d'],
     seed: 20230615,
@@ -262,7 +262,7 @@ export const STATIONS: GroundStation[] = [
     maskDeg: 7,
     equipmentId: 'TY-01',
     equipmentName: 'TY-01 测控信道',
-    note: '公开城市坐标 · 示意布站',
+    note: '公开城市坐标 · 测控站配置',
   },
   {
     id: 'chengdu',
@@ -275,7 +275,7 @@ export const STATIONS: GroundStation[] = [
     maskDeg: 7,
     equipmentId: 'CD-01',
     equipmentName: 'CD-01 测控信道',
-    note: '公开城市坐标 · 示意布站',
+    note: '公开城市坐标 · 测控站配置',
   },
   {
     id: 'sanya',
@@ -288,7 +288,7 @@ export const STATIONS: GroundStation[] = [
     maskDeg: 7,
     equipmentId: 'SY-01',
     equipmentName: 'SY-01 测控信道',
-    note: '公开城市坐标 · 示意布站',
+    note: '公开城市坐标 · 测控站配置',
   },
 ]
 

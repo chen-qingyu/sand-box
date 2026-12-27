@@ -62,7 +62,7 @@ for (const mission of MISSIONS) {
   }
   check(model.trajectory.length === 801, `${mission.id}: 801 trajectory samples expected`)
   check(model.taskSegments.length >= STATIONS.length, `${mission.id}: task segments derived`)
-  check(model.risks.some((r) => r.title.includes('链路余量')), `${mission.id}: should contain a link warning in demo dataset`)
+  check(model.risks.some((r) => r.title.includes('链路余量')), `${mission.id}: should contain a link warning in builtin dataset`)
   check(model.risks.some((r) => r.title.includes('覆盖空窗')), `${mission.id}: should contain an early coverage gap`)
   check(model.evaluation.dimensions.length === 4, `${mission.id}: four evaluation dimensions`)
   check(Math.abs(model.evaluation.dimensions.reduce((s, d) => s + d.weight, 0) - 1) < 1e-9, `${mission.id}: weights sum to 1`)
@@ -80,4 +80,4 @@ if (failures > 0) {
   console.error(`\n${failures} data validation check(s) failed`)
   process.exit(1)
 }
-console.log('\n✓ Data validation passed — public facts are sourced, simulated fields are labelled, and every model calibrates within tolerance.')
+console.log('\n✓ Data validation passed — public facts are sourced, model-computed fields are labelled, and every model calibrates within tolerance.')

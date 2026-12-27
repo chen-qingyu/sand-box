@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { apiGet, ApiError } from '../api/client'
 import { APP_NAME, APP_SUBTITLE, APP_VERSION_LABEL } from '../appMeta'
-import { provenanceLabel, provenanceTone } from '../labels'
 import type { ReportRecord } from '../../server/reports'
 import './ReportView.css'
 
@@ -63,7 +62,6 @@ export function ReportView({ reportId }: { reportId: string }) {
 
   const s = record.snapshot
   const mission = s.mission
-  const tone = provenanceTone(mission)
 
   return (
     <main className="report-page">
@@ -89,11 +87,10 @@ export function ReportView({ reportId }: { reportId: string }) {
           </div>
         </header>
 
-        <div className={`report-classification report-classification--${tone}`}>
-          {provenanceLabel(mission)}
-          <span>
-            {mission.dataClass} / {mission.modelClass}
-          </span>
+        <div className="report-record">
+          <span>数据修订 <strong className="mono">{mission.revision}</strong></span>
+          <span>模型版本 <strong className="mono">{s.modelVersion}</strong></span>
+          <span>输入校验和 <strong className="mono">{s.inputChecksum.slice(0, 16)}…</strong></span>
         </div>
 
         <section className="report-mission">
@@ -132,7 +129,7 @@ export function ReportView({ reportId }: { reportId: string }) {
             </dl>
           </div>
           <div className="report-score">
-            <p className="report-kicker mono">DEMO EVALUATION</p>
+            <p className="report-kicker mono">MODEL EVALUATION</p>
             <p className="report-score-total">
               {s.evaluation.total}
               <span>/ 100 · {s.evaluation.grade}</span>

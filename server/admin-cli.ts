@@ -2,7 +2,7 @@ import { loadConfig } from './config'
 import { createDb } from './db/client'
 import { migrate, pendingMigrations } from './db/migrations'
 import { recordAudit } from './audit'
-import { seedDemoMissions } from './missions'
+import { seedBuiltinMissions } from './missions'
 import { createUserRecord, listUsers } from './users'
 import { verifyAuditChain } from './audit'
 
@@ -15,7 +15,7 @@ function usage(): void {
   console.log(`任务推演评估系统 0.2 管理命令
 
   node dist-server/index.js migrate                 执行数据库迁移
-  node dist-server/index.js seed                    写入三条内置演示任务（幂等）
+  node dist-server/index.js seed                    写入三条内置任务数据（幂等）
   node dist-server/index.js admin user list         列出用户
   node dist-server/index.js admin user add <name> [--display 显示名] [--roles sys_admin,data_admin]
                                                    创建用户；密码从 ADMIN_PASSWORD 或 --password 读取
@@ -54,8 +54,8 @@ export async function runAdminCli(argv: string[]): Promise<number> {
 
     if (command === 'seed') {
       await guard()
-      const { inserted } = await seedDemoMissions(db)
-      console.log(inserted ? `已写入 ${inserted} 条 demo 任务修订。` : 'demo 任务已存在（或已有发布中的修订），未改动。')
+      const { inserted } = await seedBuiltinMissions(db)
+      console.log(inserted ? `已写入 ${inserted} 条内置任务数据修订。` : '内置任务数据已存在（或已有发布中的修订），未改动。')
       return 0
     }
 

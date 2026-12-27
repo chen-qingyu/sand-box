@@ -38,7 +38,7 @@ async function fetchAll(signal?: AbortSignal): Promise<Pick<MissionDataState, 'm
     models[document.data.mission.id] = document.data
     meta[document.meta.modelId] = document.meta
   })
-  // The scene / analysis components historically read the typed demo catalog for
+  // The scene / analysis components historically read the typed builtin catalog for
   // static metadata. Replace its entries with the API-published missions so an
   // approved or newly imported package is visible without a rebuild.
   if (summaries.length) {

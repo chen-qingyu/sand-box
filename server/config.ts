@@ -23,7 +23,7 @@ export interface AppConfig {
     groupRoles: Record<string, string[]>
   }
   logLevel: string
-  seedDemoOnBoot: boolean
+  seedBuiltinOnBoot: boolean
 }
 
 const RawFileConfig = z
@@ -48,7 +48,7 @@ const RawFileConfig = z
       })
       .optional(),
     logLevel: z.string().optional(),
-    seedDemoOnBoot: z.boolean().optional(),
+    seedBuiltinOnBoot: z.boolean().optional(),
   })
   .passthrough()
 
@@ -83,7 +83,7 @@ function isLoopbackHost(host: string): boolean {
 /**
  * Configuration precedence: explicit overrides > environment variables > JSON file > defaults.
  * Environment: APP_CONFIG, HOST, PORT, DATABASE_URL, DB_DRIVER, PGLITE_DIR, AUTH_MODE,
- * SESSION_IDLE_MINUTES, SESSION_HOURS, SECURE_COOKIES, TRUSTED_PROXIES, LOG_LEVEL, SEED_DEMO.
+ * SESSION_IDLE_MINUTES, SESSION_HOURS, SECURE_COOKIES, TRUSTED_PROXIES, LOG_LEVEL, SEED_BUILTIN.
  */
 export function loadConfig(
   env: NodeJS.ProcessEnv = process.env,
@@ -133,7 +133,7 @@ export function loadConfig(
       groupRoles: authFile.groupRoles ?? {},
     },
     logLevel: env.LOG_LEVEL ?? file.logLevel ?? 'info',
-    seedDemoOnBoot: envBool(env.SEED_DEMO, file.seedDemoOnBoot ?? mode === 'dev-anonymous'),
+    seedBuiltinOnBoot: envBool(env.SEED_BUILTIN, file.seedBuiltinOnBoot ?? mode === 'dev-anonymous'),
   }
 }
 
@@ -143,6 +143,6 @@ export function describeConfig(config: AppConfig): string {
     port: config.port,
     db: config.db.driver === 'pg' ? 'postgresql' : `pglite:${config.db.dir ?? 'memory'}`,
     auth: config.auth.mode,
-    seedDemoOnBoot: config.seedDemoOnBoot,
+    seedBuiltinOnBoot: config.seedBuiltinOnBoot,
   })
 }

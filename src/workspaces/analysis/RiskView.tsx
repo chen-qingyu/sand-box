@@ -44,7 +44,7 @@ function RiskCard({ risk, index, selected }: { risk: RiskFinding; index: number;
           ))}
         </ul>
         <div className="risk-card-recommendation">
-          <span className="eyebrow">演示建议</span>
+          <span className="eyebrow">处置建议</span>
           {risk.recommendation}
         </div>
         <div className="risk-card-actions">
@@ -85,11 +85,11 @@ export function RiskView({ model }: { model: MissionModel }) {
             <span className="eyebrow">RISK REGISTER · 风险分析</span>
             <h3 className="card-title serif">把风险放回时间轴与地球上</h3>
           </div>
-          <span className="tag tag--amber">演示规则模型 · 非飞行分析结论</span>
+          <span className="tag tag--amber">规则评估 · 模型输出</span>
         </div>
         <p className="card-note">
-          规则门限完全公开：仰角 7°、预测余量 3 dB 告警 / 0 dB 严重、无覆盖空窗 60 s。结论对应演示布站与合成遥测，
-          不代表真实任务风险评估。
+          规则门限完全公开：仰角 7°、预测余量 3 dB 告警 / 0 dB 严重、无覆盖空窗 60 s。结论基于当前测控布站与模型遥测，
+          用于辅助分析，实际任务须结合完整测控方案复核。
         </p>
 
         <div className="risk-overview-grid">
@@ -117,7 +117,7 @@ export function RiskView({ model }: { model: MissionModel }) {
             <div className="risk-kpi">
               <span className="eyebrow">COVERAGE</span>
               <b className="mono">{(model.coverage.coverageRatio * 100).toFixed(1)}%</b>
-              <small>演示测控覆盖</small>
+              <small>测控覆盖</small>
             </div>
           </div>
 
@@ -175,7 +175,7 @@ export function RiskView({ model }: { model: MissionModel }) {
         {!model.risks.length && (
           <section className="view-card risk-empty">
             <span className="tag tag--green">未触发门限</span>
-            <p>在演示阈值下没有发现风险事件。</p>
+            <p>在当前阈值下没有发现风险事件。</p>
           </section>
         )}
       </div>

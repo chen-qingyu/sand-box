@@ -19,14 +19,14 @@ export function StationDrawer() {
 
   return (
     <DrawerShell
-      eyebrow="GROUND SEGMENT · 示意布站"
+      eyebrow="GROUND SEGMENT · 测控布站"
       title="测控站点"
       onClose={() => setShowStations(false)}
     >
       <div className="stations-drawer">
         <p className="station-intro">
-          三个示意站采用公开城市坐标；设备名虚构，任务段由演示弹道可见性推导。可用于观察地面站如何随飞行器移动而
-          接续跟踪，不代表真实测控布站。
+          三个测控站采用公开城市坐标；设备名与站址为任务数据配置，任务段由弹道可见性推导。可用于观察地面站如何随飞行器移动而
+          接续跟踪，实际布站以任务数据为准。
         </p>
         {STATIONS.map((station, index) => {
           const segment = model.taskSegments.find((s) => s.stationId === station.id)

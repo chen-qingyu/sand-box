@@ -69,7 +69,7 @@ export function LoginScreen() {
         </form>
         <div className="login-foot">
           <span className="prov-dot" />
-          内网系统 · 演示数据与演示模型
+          内网系统 · 任务推演与评估
         </div>
       </section>
     </main>

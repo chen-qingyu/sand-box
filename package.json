@@ -25,7 +25,7 @@
     "lint": "eslint src server scripts tests",
     "verify": "npm run typecheck && npm run lint && npm run validate:data && npm run test && npm run build",
     "verify:all": "npm run verify && npm run test:e2e",
-    "offline": "node scripts/offline-demo.mjs"
+    "offline": "node scripts/offline-preview.mjs"
   },
   "engines": {
     "node": ">=22.13"

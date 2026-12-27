@@ -69,7 +69,7 @@ npm run release:pack
 cd /opt/mission-replay/current
 export APP_CONFIG=/etc/mission-replay/config.json
 node dist-server/index.js migrate
-node dist-server/index.js seed            # 仅写入演示任务，可重复执行
+node dist-server/index.js seed            # 写入三条内置任务数据，可重复执行
 ADMIN_PASSWORD='<强密码>' node dist-server/index.js admin user add admin --display 管理员 --roles sys_admin --password '<强密码>'
 ```
 

@@ -3,7 +3,7 @@ import { BASE_TIMELINE } from '../data/timeline'
 import { buildAccess, summariseLinks, type LinkStats } from './access'
 import { evaluateMission } from './evaluation'
 import {
-  buildDemoAscent,
+  buildReferenceAscent,
   integrateAscent,
   sampleTrajectory,
   type AscentStats,
@@ -77,7 +77,7 @@ function buildOrbitRing(trajectory: TrajectorySample[], insertionSec: number): V
 }
 
 export function buildMissionModel(mission: Mission): MissionModel {
-  const params = buildDemoAscent(
+  const params = buildReferenceAscent(
     mission.simulation.altitudeKm,
     mission.simulation.inclinationDeg,
     MISSION_SITE,
@@ -95,7 +95,7 @@ export function buildMissionModel(mission: Mission): MissionModel {
     label: '最大动压 Max-Q',
     short: 'Max-Q',
     phase: 'ascent',
-    description: `演示弹道积分的动压峰值约 ${(ascent.stats.maxQPa / 1000).toFixed(1)} kPa。该节点由模型派生，不是公开遥测。`,
+    description: `弹道积分的动压峰值约 ${(ascent.stats.maxQPa / 1000).toFixed(1)} kPa。该节点由模型派生。`,
     origin: 'derived',
   }
   const events = [...BASE_TIMELINE, maxQEvent].sort((a, b) => a.tSec - b.tSec)

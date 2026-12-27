@@ -121,7 +121,7 @@ export const SOURCES: Source[] = [
     publisher: 'SpaceLive',
     url: 'https://spacelive.cn/launch/64f098a3-73c2-40ab-b80b-372275149980?timezone=Asia%2fShanghai',
     kind: 'reference',
-    note: '第三方发射任务页：LC-9 工位经纬度为 38.863128°N / 111.589567°E。工位坐标用于三维演示的几何定位，不是官方测绘数据。',
+    note: '第三方发射任务页：LC-9 工位经纬度为 38.863128°N / 111.589567°E。工位坐标用于三维场景的几何定位，不是官方测绘数据。',
   },
   {
     id: 'flightatlas-yijian14',

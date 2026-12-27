@@ -9,8 +9,6 @@ import type { Db, DbTx } from './db/client'
 import { HttpError } from './errors'
 import { APP_VERSION, MODEL_VERSION } from './meta'
 
-export type DataClass = 'demo' | 'approved'
-export type ModelClass = 'demo' | 'validated'
 export type RevisionStatus = 'draft' | 'validated' | 'approved' | 'published' | 'retired'
 
 export interface Actor {
@@ -39,8 +37,6 @@ export interface MissionSummary {
   primary: boolean
   publicOrbit: Mission['publicOrbit']
   modelVersion: string
-  dataClass: DataClass
-  modelClass: ModelClass
   revision: string
   revisionId: string
   approval: ApprovalInfo | null
@@ -66,8 +62,6 @@ export interface ModelDocumentMeta {
   modelId: string
   revisionId: string
   revision: string
-  dataClass: DataClass
-  modelClass: ModelClass
   checksum: string
   inputChecksum: string
   computedAt: string
@@ -85,8 +79,6 @@ interface RevisionRow {
   mission_id: string
   revision: string
   title: string
-  data_class: DataClass
-  model_class: ModelClass
   payload: Mission | string
   checksum: string
   status: RevisionStatus
@@ -143,8 +135,6 @@ export const MissionPackageSchema = z
   .object({
     packageSchema: z.literal(1),
     missionId: STR.min(1).optional(),
-    dataClass: z.enum(['demo', 'approved']),
-    modelClass: z.literal('demo').optional(),
     payload: MissionPayloadSchema,
   })
   .passthrough()
@@ -219,8 +209,6 @@ function toSummary(row: RevisionRow): MissionSummary {
     primary: Boolean(mission.primary),
     publicOrbit: mission.publicOrbit,
     modelVersion: MODEL_VERSION,
-    dataClass: row.data_class,
-    modelClass: row.model_class,
     revision: row.revision,
     revisionId: row.id,
     approval: approvalOf(row),
@@ -308,11 +296,11 @@ export async function importMissionRevision(
     if (dupe.rows.length) throw new HttpError(409, 'DUPLICATE_REVISION', '相同修订已存在')
     const inserted = await tx.query<RevisionRow>(
       `insert into mission_revisions
-        (id, mission_id, revision, title, data_class, model_class, payload, checksum, status,
+        (id, mission_id, revision, title, payload, checksum, status,
          created_by, created_by_name, validated_at)
-       values ($1,$2,$3,$4,$5,'demo',$6::jsonb,$7,'validated',$8,$9,now())
+       values ($1,$2,$3,$4,$5::jsonb,$6,'validated',$7,$8,now())
        returning *`,
-      [id, mission.id, revision, mission.name, pkg.dataClass, JSON.stringify(mission), checksum, actor.id, actor.displayName],
+      [id, mission.id, revision, mission.name, JSON.stringify(mission), checksum, actor.id, actor.displayName],
     )
     await recordAudit(tx, {
       actorId: actor.id,
@@ -321,7 +309,7 @@ export async function importMissionRevision(
       targetType: 'mission_revision',
       targetId: id,
       requestId,
-      details: { missionId: mission.id, revision, dataClass: pkg.dataClass, checksum },
+      details: { missionId: mission.id, revision, checksum },
     })
     const enriched = await tx.query<RevisionRow>(
       `${REVISION_SELECT} where r.id = $1`,
@@ -496,8 +484,6 @@ function metaFor(
     modelId: row.mission_id,
     revisionId: row.id,
     revision: row.revision,
-    dataClass: row.data_class,
-    modelClass: row.model_class,
     checksum,
     inputChecksum: row.checksum,
     computedAt,
@@ -506,8 +492,8 @@ function metaFor(
   }
 }
 
-/** Seed the three built-in demo missions. Idempotent; never overwrites newer published revisions silently. */
-export async function seedDemoMissions(db: Db): Promise<{ inserted: number }> {
+/** Seed the three built-in reference missions. Idempotent; never overwrites newer published revisions silently. */
+export async function seedBuiltinMissions(db: Db): Promise<{ inserted: number }> {
   let inserted = 0
   for (const mission of MISSIONS) {
     const payload = mission as unknown as Mission
@@ -536,9 +522,9 @@ export async function seedDemoMissions(db: Db): Promise<{ inserted: number }> {
       const id = randomUUID()
       await tx.query(
         `insert into mission_revisions
-          (id, mission_id, revision, title, data_class, model_class, payload, checksum, status,
+          (id, mission_id, revision, title, payload, checksum, status,
            validated_at, published_at)
-         values ($1,$2,$3,$4,'demo','demo',$5::jsonb,$6,'published',now(),now())`,
+         values ($1,$2,$3,$4,$5::jsonb,$6,'published',now(),now())`,
         [id, mission.id, revision, mission.name, JSON.stringify(payload), checksum],
       )
       await recordAudit(tx, {
@@ -546,7 +532,7 @@ export async function seedDemoMissions(db: Db): Promise<{ inserted: number }> {
         action: 'mission.seed',
         targetType: 'mission_revision',
         targetId: id,
-        details: { missionId: mission.id, revision, dataClass: 'demo' },
+        details: { missionId: mission.id, revision },
       })
       inserted += 1
     })

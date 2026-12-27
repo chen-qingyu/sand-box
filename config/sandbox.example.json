@@ -11,5 +11,5 @@
     "secureCookies": true
   },
   "logLevel": "info",
-  "seedDemoOnBoot": false
+  "seedBuiltinOnBoot": false
 }

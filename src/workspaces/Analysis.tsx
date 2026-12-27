@@ -36,7 +36,7 @@ const TABS: Array<{
     index: '01',
     label: '参数比对',
     en: 'PARAMETER DIFF',
-    blurb: '同型号任务并排对照。公开事实、模型推导与合成推演分层呈现，差异一眼可见。',
+    blurb: '同型号任务并排对照。公开事实、模型推导与模型计算分层呈现，差异一眼可见。',
     Icon: ChartNoAxesCombined,
   },
   {
@@ -52,7 +52,7 @@ const TABS: Array<{
     index: '03',
     label: '链路电平',
     en: 'LINK MARGIN',
-    blurb: '每个示意站任务段内的预测 SNR、实测 SNR（合成）与需求门限，低仰角风险有据可查。',
+    blurb: '每个测控站任务段内的预测 SNR、模型估算 SNR 与需求门限，低仰角风险有据可查。',
     Icon: Radio,
   },
   {
@@ -60,7 +60,7 @@ const TABS: Array<{
     index: '04',
     label: '风险分析',
     en: 'RISK REGISTER',
-    blurb: '把覆盖空窗与链路余量告警放回时间轴和地球。每条发现都有证据、门限与演示建议。',
+    blurb: '把覆盖空窗与链路余量告警放回时间轴和地球。每条发现都有证据、门限与处置建议。',
     Icon: TriangleAlert,
   },
   {
@@ -68,7 +68,7 @@ const TABS: Array<{
     index: '05',
     label: '综合评估',
     en: 'EVALUATION',
-    blurb: '四个维度、透明等权、证据可展开。它评估的是这条演示弹道的自洽性，不是任务可行性结论。',
+    blurb: '四个维度、透明等权、证据可展开。它评估的是推演结果内部的一致性，模型假设与适用范围见系统说明。',
     Icon: BadgeCheck,
   },
 ]
@@ -141,7 +141,7 @@ function LiveStage({ model }: { model: ReturnType<typeof getMissionModel> }) {
 
       <div className="live-risk-card">
         <div className="live-risk-head">
-            <span className="eyebrow">DEMO SCORECARD</span>
+            <span className="eyebrow">EVALUATION SCORECARD</span>
           <span className="live-risk-grade mono">{model.evaluation.grade}</span>
         </div>
         <div className="live-risk-row">
@@ -243,7 +243,7 @@ export function Analysis() {
 
         <div className="an-nav-foot">
           <button className="an-source-btn" onClick={() => setShowSources(true)}>
-            <BadgeCheck size={13} /> 公开资料 + 合成推演
+            <BadgeCheck size={13} /> 公开资料 + 模型推演
           </button>
           <span className="eyebrow">MISSION REPLAY &amp; EVALUATION</span>
         </div>

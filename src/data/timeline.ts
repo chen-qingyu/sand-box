@@ -3,7 +3,7 @@ import type { TimelineEvent } from '../domain/types'
 /**
  * Public baseline: the six LM-2D flight events published on CGWIC's VRSS-2
  * mission page. They are a same-vehicle baseline, not telemetry from the
- * missions shown in this demo.
+ * missions in this dataset.
  */
 export const PUBLIC_LM2D_TIMELINE = [
   { tSec: 0, label: '火箭起飞', short: '起飞' },
@@ -21,7 +21,7 @@ export const BASE_TIMELINE: TimelineEvent[] = [
     label: '终端倒计时',
     short: 'T-10',
     phase: 'terminal',
-    description: '演示从终端倒计时刻切入。倒计时的具体节点为叙事设定，非公开任务数据。',
+    description: '从终端倒计时刻切入。倒计时的具体节点为叙事设定，非公开任务数据。',
     origin: 'simulated',
   },
   {
@@ -30,7 +30,7 @@ export const BASE_TIMELINE: TimelineEvent[] = [
     label: '一级发动机点火',
     short: '点火',
     phase: 'ascent',
-    description: '一级发动机推力爬升，牵制释放前建立推力。该时刻为演示模型设定。',
+    description: '一级发动机推力爬升，牵制释放前建立推力。该时刻为模型设定。',
     origin: 'simulated',
   },
   {
@@ -49,7 +49,7 @@ export const BASE_TIMELINE: TimelineEvent[] = [
     label: '程序转弯',
     short: '程序转弯',
     phase: 'ascent',
-    description: '公开典型时序中的程序转弯时刻；演示弹道的俯仰程序在此时段前后连续下压。',
+    description: '公开典型时序中的程序转弯时刻；弹道的俯仰程序在此时段前后连续下压。',
     origin: 'derived',
     sourceId: 'huijiwiki-cz2d',
   },
@@ -99,7 +99,7 @@ export const BASE_TIMELINE: TimelineEvent[] = [
     label: '星箭分离 · 入轨',
     short: '星箭分离',
     phase: 'insertion',
-    description: '公开 LM-2D 飞行时序的星箭分离节点。演示进入目标太阳同步轨道。',
+    description: '公开 LM-2D 飞行时序的星箭分离节点。进入目标太阳同步轨道。',
     origin: 'public',
     sourceId: 'cgwic-lm2d',
   },

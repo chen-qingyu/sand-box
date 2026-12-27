@@ -12,7 +12,7 @@ Nginx / 中心网关（TLS，可选统一认证注入身份头）
    └─ /api → Fastify 5（Node 22）
                 ├─ auth-core / users：本地账号、角色权限、会话
                 ├─ audit：只追加哈希链
-                ├─ missions：数据包校验、状态机、Demo 模型构建与缓存
+                ├─ missions：数据包校验、状态机、模型构建与缓存
                 ├─ reports：不可变汇报摘要
                 └─ Zod 校验 / 统一错误 / 安全头 / 请求 ID
 PostgreSQL 16+（生产唯一持久状态）
@@ -39,7 +39,7 @@ PostgreSQL 16+（生产唯一持久状态）
 | `SECURE_COOKIES` | false（HTTPS 反代下设 true） | 会话 Cookie Secure 标志 |
 | `TRUSTED_PROXIES` | `127.0.0.1,::1` | proxy 模式信任的代理 IP / IPv4 CIDR |
 | `AUTH_*` 相关 header 与组映射 | `x-remote-user` / `x-remote-name` / `x-remote-groups` | 可在 JSON 配置 `auth` 段改头名与 `groupRoles` 组到角色映射 |
-| `SEED_DEMO` | dev-anonymous 时 true | 启动时写入三条内置 demo 任务（幂等） |
+| `SEED_BUILTIN` | dev-anonymous 时 true | 启动时写入三条内置任务数据（幂等） |
 | `STATIC_ROOT` | `<repo>/dist` | SPA 静态目录 |
 | `LOG_LEVEL` | `info` | pino 日志级别 |
 
@@ -77,7 +77,7 @@ PostgreSQL 16+（生产唯一持久状态）
 | `users` | 本地账号：username 唯一、display_name、password_hash、status(active/disabled)、must_change_password、last_login_at |
 | `user_roles` | user_id + role 多对多（viewer/operator/data_admin/sys_admin） |
 | `sessions` | token_hash 主键、user_id FK、csrf_token、时间、ip、user_agent；过期清理 |
-| `mission_revisions` | 任务数据修订：mission_id + revision 唯一；data_class / model_class；payload jsonb；checksum；status 五态；created_by(_name)、approved_by(_name)、approval_ref/scope、valid_until、published/retired 字段；CHECK 审批人 ≠ 作者；部分唯一索引 `(mission_id) where status='published'` 保证同任务单发布 |
+| `mission_revisions` | 任务数据修订：mission_id + revision 唯一；payload jsonb；checksum；status 五态；created_by(_name)、approved_by(_name)、approval_ref/scope、valid_until、published/retired 字段；CHECK 审批人 ≠ 作者；部分唯一索引 `(mission_id) where status='published'` 保证同任务单发布 |
 | `model_artifacts` | `(revision_id, model_version)` 主键，payload jsonb 模型结果、checksum、computed_at、compute_ms；首次请求计算并缓存 |
 | `reports` | 不可变汇报快照：id、mission_id、revision_id FK、model_version、snapshot jsonb、sha256、created_by(_name)、created_at；无 UPDATE/DELETE 接口 |
 | `audit_log` | 只追加哈希链（见上） |
@@ -102,8 +102,8 @@ PostgreSQL 16+（生产唯一持久状态）
 
 | 方法 | 路径 | 权限 | 说明 |
 |---|---|---|---|
-| GET | `/api/v1/missions` | `missions:read` | 普通目录：只返回 `published` 且未过期的任务摘要（含 dataClass/modelClass/revision/revisionId/approval/appVersion） |
-| GET | `/api/v1/missions/:id/model` | `missions:read` | `{data: MissionModel, meta}`；meta 含 modelVersion、appVersion、revision、revisionId、dataClass、modelClass、checksum（模型 checksum）、inputChecksum、computedAt、computeMs、approval |
+| GET | `/api/v1/missions` | `missions:read` | 普通目录：只返回 `published` 且未过期的任务摘要（含 revision/revisionId/approval/appVersion） |
+| GET | `/api/v1/missions/:id/model` | `missions:read` | `{data: MissionModel, meta}`；meta 含 modelVersion、appVersion、revision、revisionId、checksum（模型 checksum）、inputChecksum、computedAt、computeMs、approval |
 | POST | `/api/v1/missions/:id/reports` | `reports:create` + CSRF | 生成不可变快照并审计；201 `{id, sha256, createdAt, printUrl, snapshot}` |
 | GET | `/api/v1/reports` | `reports:read` | 最近 50 份摘要元数据 |
 | GET | `/api/v1/reports/:id` | `reports:read` | 完整快照（登录可读）；404 `REPORT_NOT_FOUND` |
@@ -113,7 +113,7 @@ PostgreSQL 16+（生产唯一持久状态）
 | 方法 | 路径 | 权限 | 说明 |
 |---|---|---|---|
 | GET | `/api/v1/admin/missions` | data_admin 任一权限或 `system:manage` | 全部修订含状态、作者、审批信息、isExpired |
-| POST | `/api/v1/admin/missions/import` | `missions:draft` | body `{packageSchema:1, dataClass:'demo'|'approved', payload: Mission}`；校验通过即 `validated`；重复修订 409 |
+| POST | `/api/v1/admin/missions/import` | `missions:draft` | body `{packageSchema:1, missionId?, payload: Mission}`；校验通过即 `validated`；重复修订 409 |
 | POST | `/api/v1/admin/missions/:revisionId/approve` | `missions:approve` | `{approvalRef, approvalScope, validUntil}`；作者不能审批自己；仅 validated |
 | POST | `/api/v1/admin/missions/:revisionId/publish` | `missions:publish` | 仅 approved、未过期；已有其他 published 时 409 `ANOTHER_REVISION_PUBLISHED` |
 | POST | `/api/v1/admin/missions/:revisionId/retire` | `missions:retire` | `{reason?}`；validated / approved / published → retired |
@@ -138,19 +138,19 @@ POST import (Zod + buildMissionModel 校验)
                                                                                                retired
 ```
 
-- `modelClass` 在 0.2 的导入接口中只接受 `demo`（缺省即 demo）；`validated` 留给 0.3。
+- 数据包不携带数据或模型等级字段；通过校验与审批发布即作为普通任务数据。模型版本只由 `MODEL_VERSION` 标记，用于追溯计算结果。
 - 修订内容插入后只读；任何修改都是新 revision。过期判定以数据库 `now()` 比较 `valid_until`；过期数据不进入普通目录，发布时 409 `APPROVAL_EXPIRED`。
 - 发布与审批写审计；审批自审 403 `SELF_APPROVAL_FORBIDDEN`；重复导入 409 `DUPLICATE_REVISION`。
 
 ## 7. 汇报快照
 
-`reports.snapshot`（`ReportSnapshot`，`server/reports.ts`）包含：schema、reportId、generatedAt、generatedBy、app{name,version,commit}、modelVersion、modelChecksum、inputChecksum、modelComputedAt、mission{id,name,shortName,code,designation,tagline,liftoffLocal/Utc,payloadCount,publicOrbit,dataClass,modelClass,revision,revisionId,approval}、ascentStats、evaluation、risks、events、coverage、linkStats、launchAzimuthDeg、insertionTimeSec、sources、disclaimer、limitations。`sha256 = sha256(canonicalJson(snapshot))`（按报告 id 与生成时间生成，不随再次读取变化）。打印视图前端按快照渲染，不再取实时模型。
+`reports.snapshot`（`ReportSnapshot`，`server/reports.ts`）包含：schema、reportId、generatedAt、generatedBy、app{name,version,commit}、modelVersion、modelChecksum、inputChecksum、modelComputedAt、mission{id,name,shortName,code,designation,tagline,liftoffLocal/Utc,payloadCount,publicOrbit,revision,revisionId,approval}、ascentStats、evaluation、risks、events、coverage、linkStats、launchAzimuthDeg、insertionTimeSec、sources、disclaimer、limitations。`sha256 = sha256(canonicalJson(snapshot))`（按报告 id 与生成时间生成，不随再次读取变化）。打印视图前端按快照渲染，不再取实时模型。
 
 ## 8. 管理 CLI
 
 ```powershell
 npm run db:migrate                 # tsx server/admin-cli.ts migrate
-npm run db:seed                    # 写入 / 确认三条 demo 任务
+npm run db:seed                    # 写入 / 确认三条内置任务数据
 npm run admin -- user list
 npm run admin -- user add admin --display 管理员 --roles sys_admin,data_admin --password '***'
 npm run admin -- audit-verify

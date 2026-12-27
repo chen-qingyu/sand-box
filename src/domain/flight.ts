@@ -24,7 +24,7 @@ export interface PitchNode {
 }
 
 /**
- * Parameters for the demonstration-grade 3-DOF ascent.
+ * Parameters for the 3-DOF ascent.
  *
  * Nothing in here is flight data. Where a value is not published (propellant
  * split, drag area, pitch schedule) it is a transparent modelling assumption.
@@ -124,7 +124,7 @@ export const DEFAULT_PITCH_SCHEDULE: PitchNode[] = [
   { t: 790, deg: 0 },
 ]
 
-export function buildDemoAscent(
+export function buildReferenceAscent(
   targetAltKm: number,
   targetIncDeg: number,
   origin: LaunchOrigin,
@@ -209,7 +209,7 @@ function interpolatePitch(nodes: PitchNode[], t: number): number {
 function atmosphereDensity(altKm: number): number {
   if (altKm > 120) return 0
   const h = Math.max(0, altKm)
-  // Piecewise exponential fit keeps the lower atmosphere and the mesosphere plausible enough for a demo.
+  // Piecewise exponential fit keeps the lower atmosphere and the mesosphere plausible for mission replay.
   const rho0 = 1.225
   const scaleHeightKm = h < 25 ? 7.8 : 6.8
   return rho0 * Math.exp(-h / scaleHeightKm)
@@ -337,7 +337,7 @@ export interface AscentResult {
 
 /**
  * Integrate a point-mass (3-DOF) ascent from rest on the launch pad to payload
- * separation. The earth is spherical and fixed in this demo frame; J2, winds,
+ * separation. The earth is spherical and fixed in this frame; J2, winds,
  * guidance feedback and engine transients are intentionally excluded.
  */
 export function integrateAscent(p: AscentParams, targetAltKm: number): AscentResult {

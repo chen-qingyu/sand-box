@@ -27,7 +27,7 @@ import './Replay.css'
 const ORIGIN_LABEL: Record<Origin, string> = {
   public: '公开基线',
   derived: '模型推导',
-  simulated: '合成',
+  simulated: '模型',
   assumed: '模型假设',
 }
 
@@ -172,9 +172,9 @@ function HudPanel({ model }: { model: MissionModel }) {
   return (
     <aside className="replay-panel hud-panel">
       <div className="rp-head">
-        <span className="eyebrow">TELEMETRY · 演示遥测</span>
+        <span className="eyebrow">TELEMETRY · 遥测</span>
         <span className="hud-live">
-          <span className="hud-live-dot" /> SIM
+          <span className="hud-live-dot" /> TRACK
         </span>
       </div>
       <div className="hud-grid">
@@ -317,7 +317,7 @@ function directorCaption(model: MissionModel, t: number): { step: string; title:
     return {
       step: '01 / 开场',
       title: '太原 · 长征二号丁遥 90',
-      text: '一颗地球，一次飞行。任务事实来自公开报道，飞行剖面在公开 LM-2D 时序约束下由演示模型生成。',
+      text: '一颗地球，一次飞行。任务事实来自公开报道，飞行剖面在公开 LM-2D 时序约束下由模型计算。',
     }
   }
   if (t < 17) {
@@ -338,7 +338,7 @@ function directorCaption(model: MissionModel, t: number): { step: string; title:
     return {
       step: '04 / 最大动压',
       title: `Max-Q · ${(stats.maxQPa / 1000).toFixed(1)} kPa`,
-      text: `动压峰值出现在 ${formatMissionTime(stats.maxQTime)}，由演示弹道积分求得的派生量。`,
+      text: `动压峰值出现在 ${formatMissionTime(stats.maxQTime)}，由弹道积分求得的派生量。`,
     }
   }
   if (t < fairing) {
@@ -372,7 +372,7 @@ function directorCaption(model: MissionModel, t: number): { step: string; title:
   return {
     step: '09 / 入轨',
     title: `星箭分离 · ${stats.finalAltKm.toFixed(0)} km`,
-    text: `演示入轨速度 ${stats.finalSpeedKmS.toFixed(2)} km/s，路径角 ${stats.finalFpaDeg.toFixed(2)}°；目标为太阳同步轨道。`,
+    text: `入轨速度 ${stats.finalSpeedKmS.toFixed(2)} km/s，路径角 ${stats.finalFpaDeg.toFixed(2)}°；目标为太阳同步轨道。`,
   }
 }
 
@@ -438,7 +438,7 @@ export function Replay() {
         <PlaybackBar model={model} />
       </div>
       <div className="replay-credit mono">
-        PUBLIC FACTS · 3-DOF DEMO MODEL · {model.mission.code} / {model.mission.designation}
+        PUBLIC FACTS · 3-DOF MODEL · {model.mission.code} / {model.mission.designation}
       </div>
     </section>
   )

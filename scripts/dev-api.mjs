@@ -18,7 +18,7 @@ const child = spawn(
       PORT: apiPort,
       AUTH_MODE: process.env.AUTH_MODE ?? 'dev-anonymous',
       DB_DRIVER: process.env.DB_DRIVER ?? 'pglite',
-      SEED_DEMO: process.env.SEED_DEMO ?? 'true',
+      SEED_BUILTIN: process.env.SEED_BUILTIN ?? 'true',
     },
   },
 )

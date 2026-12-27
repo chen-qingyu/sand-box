@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   T_END,
   T_MIN,
-  buildDemoAscent,
+  buildReferenceAscent,
   integrateAscent,
   sampleTrajectory,
   type TrajectorySample,
@@ -11,12 +11,12 @@ import { EARTH_RADIUS_KM, len, vecToLatLon } from './geodesy'
 
 function freshPrimary() {
   return integrateAscent(
-  buildDemoAscent(530, 97.44, { latDeg: 38.863128, lonDeg: 111.589567, altKm: 1.4 }),
+  buildReferenceAscent(530, 97.44, { latDeg: 38.863128, lonDeg: 111.589567, altKm: 1.4 }),
     530,
   )
 }
 
-describe('3-DOF demonstration ascent', () => {
+describe('3-DOF reference ascent', () => {
   const ascent = freshPrimary()
   const samples = ascent.samples
 

@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import { X, LogOut } from 'lucide-react'
 import { apiGet } from '../api/client'
 import { APP_NAME, APP_SUBTITLE, APP_VERSION_LABEL } from '../appMeta'
-import { provenanceLabel } from '../labels'
 import { useAuthStore } from '../store/auth'
 import { useMissionData } from '../store/missionData'
 import { useSimulationStore } from '../store/simulation'
@@ -48,11 +47,11 @@ export function AboutPanel() {
         <p className="about-version mono">{APP_VERSION_LABEL}</p>
 
         <div className="about-provenance">
-          <span className="eyebrow">当前任务数据性质</span>
-          <strong>{meta ? provenanceLabel(meta) : '加载中…'}</strong>
+          <span className="eyebrow">当前任务数据</span>
+          <strong>{meta ? `修订 ${meta.revision.slice(0, 12)} · 模型 ${meta.modelVersion}` : '加载中…'}</strong>
           {meta && (
             <span className="mono">
-              {meta.dataClass} / {meta.modelClass} · revision {meta.revision.slice(0, 12)} · model {meta.modelVersion}
+              校验和 {meta.checksum.slice(0, 16)}…{meta.approval ? ` · 审批 ${meta.approval.ref}` : ''}
             </span>
           )}
         </div>
@@ -81,7 +80,7 @@ export function AboutPanel() {
         </div>
 
         <div className="about-notes">
-          <p><strong>数据边界：</strong>0.2 内置任务为公开资料 + 合成推演；弹道是演示级 3-DOF 模型，不是飞行级仿真，不用于任务决策。</p>
+          <p><strong>模型说明：</strong>0.2 采用球形地球、指数大气的 3-DOF 质心弹道与简化链路模型，模型假设与适用范围见系统说明。</p>
           <p><strong>离线运行：</strong>页面字体、贴图、三维模型与 API 全部同源，不访问 CDN 或外部网络。</p>
           <p><strong>资产归属：</strong>NASA GIBS Blue Marble（公有领域）；Solar System Scope 贴图（CC BY 4.0）；Noto Sans / Serif SC 与 IBM Plex Mono（SIL OFL）；Lucide（ISC）。</p>
         </div>

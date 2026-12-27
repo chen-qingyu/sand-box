@@ -54,7 +54,7 @@ export function MissionSwitcher() {
         </div>
         <p className="mission-panel-lead">
           三条档案均为 2023 年太原卫星发射中心的长征二号丁任务。任务事实来自公开报道；飞行剖面、
-          遥测与评估为合成推演。
+          遥测与评估由模型计算。
         </p>
 
         <div className="mission-cards">

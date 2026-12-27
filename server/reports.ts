@@ -7,12 +7,12 @@ import { APP_NAME, APP_VERSION, BUILD_COMMIT, MODEL_VERSION } from './meta'
 import { checksumOf, getMissionModelDocument, type CachedMissionModel, type MissionSummary } from './missions'
 
 export const REPORT_DISCLAIMER =
-  '本报告由任务推演评估系统的演示级 3-DOF 模型与公开资料 / 合成数据生成，不是真实遥测，不构成任务可行性、安全性或决策结论。'
+  '本报告由任务推演评估系统按生成时刻的数据修订、模型版本与计算结果存档；模型假设与适用范围见下方限制。'
 
 export const REPORT_LIMITATIONS = [
-  '弹道采用球形地球、指数大气、分段推力 / 质量流的演示级 3-DOF 质心模型，未包含 J2、风、升力、闭环制导与分离扰动。',
-  '遥测、AGC / SNR、测控任务段、风险与综合评分均由确定性演示模型生成；测控站为示意布站。',
-  '发射场与箭体为示意性可视化重建，不是测绘级复原。',
+  '弹道采用球形地球、指数大气、分段推力 / 质量流的 3-DOF 质心模型，未包含 J2、风、升力、闭环制导、发动机瞬态与分离扰动。',
+  '遥测、AGC / SNR、测控任务段、风险与综合评分由当前模型版本按确定性规则计算。',
+  '发射场与箭体为可视化模型，不是测绘级复原。',
 ]
 
 export interface ReportSnapshot {
@@ -36,8 +36,6 @@ export interface ReportSnapshot {
     liftoffUtc: string
     payloadCount: number
     publicOrbit: MissionSummary['publicOrbit']
-    dataClass: string
-    modelClass: string
     revision: string
     revisionId: string
     approval: MissionSummary['approval']
@@ -109,8 +107,6 @@ function buildSnapshot(reportId: string, generatedAt: string, actor: { id: strin
       liftoffUtc: mission.liftoffUtc,
       payloadCount: mission.payloadCount,
       publicOrbit: mission.publicOrbit,
-      dataClass: meta.dataClass,
-      modelClass: meta.modelClass,
       revision: meta.revision,
       revisionId: meta.revisionId,
       approval: meta.approval,
@@ -158,7 +154,7 @@ export async function createReport(
       targetType: 'report',
       targetId: id,
       requestId,
-      details: { missionId, revisionId: doc.meta.revisionId, sha256, dataClass: doc.meta.dataClass, modelClass: doc.meta.modelClass },
+      details: { missionId, revisionId: doc.meta.revisionId, sha256 },
     })
     return {
       id,

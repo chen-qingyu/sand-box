@@ -28,6 +28,6 @@ echo The page will be available at http://127.0.0.1:4173/
 start "" "http://127.0.0.1:4173/"
 set AUTH_MODE=dev-anonymous
 set DB_DRIVER=pglite
-set SEED_DEMO=true
+set SEED_BUILTIN=true
 node dist-server\index.js --host 127.0.0.1 --port 4173
 endlocal

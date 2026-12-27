@@ -44,8 +44,6 @@ create table if not exists mission_revisions (
   mission_id text not null,
   revision text not null,
   title text not null,
-  data_class text not null check (data_class in ('demo', 'approved')),
-  model_class text not null check (model_class in ('demo', 'validated')),
   payload jsonb not null,
   checksum text not null,
   status text not null check (status in ('draft', 'validated', 'approved', 'published', 'retired')),

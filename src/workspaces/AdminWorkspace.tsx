@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { apiGet, apiPatch, apiPost, ApiError } from '../api/client'
 import { useAuthStore } from '../store/auth'
-import { provenanceLabel } from '../labels'
 import type { AdminRevision } from '../../server/missions'
 import type { UserView } from '../../server/users'
 import './AdminWorkspace.css'
@@ -175,10 +174,9 @@ function MissionsAdmin({ can }: { can: (permission: string) => boolean }) {
     })
   }
 
-  const importDemoTemplate = () => {
+  const loadPackageTemplate = () => {
     const sample = {
       packageSchema: 1,
-      dataClass: 'approved',
       payload: {
         _hint: '请替换为经中心审批的 Mission 载荷；字段结构参照 src/domain/types.ts 的 Mission。',
       },
@@ -205,8 +203,8 @@ function MissionsAdmin({ can }: { can: (permission: string) => boolean }) {
         <details className="admin-import">
           <summary>导入任务数据包（JSON）</summary>
           <p className="admin-hint">
-            包为 <code>{'{ packageSchema: 1, dataClass: "demo" | "approved", payload: Mission }'}</code>。
-            0.2 仅支持演示模型，导入后自动通过 Zod 与模型构建校验。
+            包为 <code>{'{ packageSchema: 1, payload: Mission }'}</code>。
+            导入后自动通过 Zod 与模型构建校验，并进入已校验状态。
           </p>
           <textarea
             className="admin-textarea mono"
@@ -220,7 +218,7 @@ function MissionsAdmin({ can }: { can: (permission: string) => boolean }) {
             <button className="admin-button admin-button--primary" onClick={onImport} disabled={busy || !importText.trim()}>
               校验并导入
             </button>
-            <button className="admin-button" onClick={importDemoTemplate}>
+            <button className="admin-button" onClick={loadPackageTemplate}>
               查看包结构示例
             </button>
           </div>
@@ -232,7 +230,6 @@ function MissionsAdmin({ can }: { can: (permission: string) => boolean }) {
           <thead>
             <tr>
               <th>任务 / 修订</th>
-              <th>数据性质</th>
               <th>状态</th>
               <th>作者 / 时间</th>
               <th>审批信息</th>
@@ -248,9 +245,6 @@ function MissionsAdmin({ can }: { can: (permission: string) => boolean }) {
                     <strong>{item.name}</strong>
                     <div className="mono admin-sub">{item.id} · {item.revision.slice(0, 12)}</div>
                     <div className="admin-sub">{item.designation}</div>
-                  </td>
-                  <td>
-                    <span className={`admin-chip admin-chip--${item.dataClass}`}>{provenanceLabel(item)}</span>
                   </td>
                   <td>
                     <span className={`admin-status admin-status--${item.status}`}>
@@ -343,7 +337,7 @@ function MissionsAdmin({ can }: { can: (permission: string) => boolean }) {
               )
             })}
             {!items.length && (
-              <tr><td colSpan={6} className="admin-empty">暂无任务数据修订</td></tr>
+              <tr><td colSpan={5} className="admin-empty">暂无任务数据修订</td></tr>
             )}
           </tbody>
         </table>
@@ -644,7 +638,7 @@ function SystemAdmin() {
           </dl>
           <p className="admin-hint">
             运行期只允许同源请求；字体、贴图、模型等静态资源全部随发布包托管，不访问 CDN 或外部网络。
-            生产环境请使用 PostgreSQL（<code>DATABASE_URL</code>）；PGlite 仅用于本地开发 / 离线演示。
+            生产环境请使用 PostgreSQL（<code>DATABASE_URL</code>）；PGlite 仅用于本地开发 / 离线预览。
           </p>
         </>
       )}

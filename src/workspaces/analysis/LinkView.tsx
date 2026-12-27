@@ -77,7 +77,7 @@ export function LinkView({ model }: { model: MissionModel }) {
       },
       {
         key: 'snrMeasured',
-        label: '实测 SNR（合成）',
+        label: '模型估算 SNR',
         color: '#ff9e58',
         dashed: true,
         points: samples.map((s) => ({ t: s.t, value: s.active ? s.snrMeasuredDb : null })),
@@ -101,10 +101,10 @@ export function LinkView({ model }: { model: MissionModel }) {
             <span className="eyebrow">LINK MARGIN · 电平预测</span>
             <h3 className="card-title serif">信号电平与链路余量</h3>
           </div>
-          <span className="tag tag--orange">演示链路模型 · 非真实接收数据</span>
+          <span className="tag tag--orange">链路模型输出</span>
         </div>
         <p className="card-note">
-          按站点选择任务段，查看预测 SNR、实测 SNR（合成）与需求门限。余量 = 预测 SNR − 需求 SNR；
+          按站点选择任务段，查看预测 SNR、模型估算 SNR 与需求门限。余量 = 预测 SNR − 需求 SNR；
           低仰角或远距离会让余量下降。
         </p>
 
@@ -147,7 +147,7 @@ export function LinkView({ model }: { model: MissionModel }) {
           <div className="link-risk-copy">
             <div className="link-risk-kicker eyebrow">
               {activeRisk.severity === 'critical' ? 'CRITICAL' : 'WARNING'} · {formatMissionTime(activeRisk.startSec)} –{' '}
-              {formatMissionTime(activeRisk.endSec)} · 演示模型输出
+              {formatMissionTime(activeRisk.endSec)} · 模型输出
             </div>
             <strong>{activeRisk.title}</strong>
             <p>{activeRisk.summary}</p>
@@ -196,7 +196,7 @@ export function LinkView({ model }: { model: MissionModel }) {
 
         <div className="link-chart-wrap">
           <LineChart
-            ariaLabel={`${station.name} 预测与实测 SNR 曲线`}
+            ariaLabel={`${station.name} 预测与模型 SNR 曲线`}
             series={series}
             tMin={0}
             tMax={T_END}
@@ -217,7 +217,7 @@ export function LinkView({ model }: { model: MissionModel }) {
               <i style={{ background: '#6ed8ff' }} /> 预测 SNR
             </span>
             <span>
-              <i style={{ background: '#ff9e58' }} /> 实测 SNR（合成，虚线）
+              <i style={{ background: '#ff9e58' }} /> 模型估算 SNR（虚线）
             </span>
             <span>
               <i style={{ background: '#ffc76a' }} /> 需求/告警门限
@@ -237,7 +237,7 @@ export function LinkView({ model }: { model: MissionModel }) {
           </code>
           <p>
             需求 SNR {LINK_MODEL.requiredSnrDb} dB；预测余量 = SNR_pred − {LINK_MODEL.requiredSnrDb} dB；余量 &lt; 3 dB
-            记 warning，&lt; 0 dB 记 critical。所有 SNR / AGC 数值均为演示模型生成的合成数据。
+            记 warning，&lt; 0 dB 记 critical。SNR / AGC 数值由当前链路模型计算。
           </p>
         </div>
       </section>

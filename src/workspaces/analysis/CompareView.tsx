@@ -155,7 +155,7 @@ export function CompareView({ model }: { model: MissionModel }) {
             </span>
           </div>
           <p className="card-note">
-            两条推演共用 CGWIC 公开的 LM-2D 典型时序节点，因此特征点完全一致。节点不是任务实测。
+            两条推演共用 CGWIC 公开的 LM-2D 典型时序节点，因此特征点完全一致。
           </p>
           <div className="feature-grid">
             {publicEvents.map((event) => (
@@ -172,13 +172,13 @@ export function CompareView({ model }: { model: MissionModel }) {
           <div className="card-head">
             <div>
               <span className="eyebrow">TASK SEGMENTS · 任务段</span>
-              <h3 className="card-title serif">示意测控弧段</h3>
+              <h3 className="card-title serif">测控弧段</h3>
             </div>
             <span className="tag tag--amber">
               <ArrowLeftRight size={11} /> {segmentDiffs} 项差异
             </span>
           </div>
-          <p className="card-note">任务段由各任务的演示弹道与示意布站推导，因此会随轨迹略有变化。</p>
+          <p className="card-note">任务段由各任务的弹道与测控布站推导，因此会随轨迹略有变化。</p>
           <div className="segment-compare">
             {segmentRows.map(({ station, current, other: otherValue }) => {
               const diff = current !== otherValue

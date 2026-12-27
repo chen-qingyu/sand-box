@@ -1,0 +1,55 @@
+# HTTPS reverse proxy for 任务推演评估系统 0.2.0.
+# Adjust server_name, certificate paths, and the auth identity headers for your centre.
+
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name mission-replay.example.internal;
+
+    ssl_certificate     /etc/nginx/tls/mission-replay.crt;
+    ssl_certificate_key /etc/nginx/tls/mission-replay.key;
+    ssl_protocols TLSv1.2 TLSv1.3;
+
+    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+
+    root /opt/mission-replay/current/dist;
+    index index.html;
+
+    # The Node process also sets these headers; Nginx repeats them for directly served static files.
+    add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "same-origin" always;
+    add_header X-Frame-Options "DENY" always;
+
+    location /api/ {
+        proxy_pass http://127.0.0.1:8787;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Request-Id $request_id;
+
+        # --- proxy-auth mode (optional) -------------------------------------
+        # The gateway MUST strip any client-supplied X-Remote-* headers first,
+        # then set them from the verified SSO identity. Example only:
+        # proxy_set_header X-Remote-User   $upstream_http_x_authenticated_user;
+        # proxy_set_header X-Remote-Name   $upstream_http_x_authenticated_name;
+        # proxy_set_header X-Remote-Groups $upstream_http_x_authenticated_groups;
+        # --------------------------------------------------------------------
+
+        proxy_read_timeout 60s;
+        proxy_send_timeout 60s;
+        client_max_body_size 6m;
+    }
+
+    location /assets/ {
+        try_files $uri =404;
+        expires 1y;
+        add_header Cache-Control "public, max-age=31536000, immutable";
+    }
+
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}

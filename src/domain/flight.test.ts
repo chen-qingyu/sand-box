@@ -11,7 +11,7 @@ import { EARTH_RADIUS_KM, len, vecToLatLon } from './geodesy'
 
 function freshPrimary() {
   return integrateAscent(
-    buildDemoAscent(530, 97.44, { latDeg: 38.863128, lonDeg: 111.589567, altKm: 1.4 }),
+  buildDemoAscent(530, 97.44, { latDeg: 38.863128, lonDeg: 111.589567, altKm: 1.4 }),
     530,
   )
 }

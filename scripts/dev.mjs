@@ -56,8 +56,11 @@ process.on('SIGTERM', () => shutdown(0))
 start(tsxCli, ['server/index.ts', '--host', '127.0.0.1', '--port', apiPort], {
   HOST: '127.0.0.1',
   PORT: apiPort,
+  AUTH_MODE: 'dev-anonymous',
+  DB_DRIVER: 'pglite',
+  SEED_DEMO: 'true',
 })
-await waitForApi(`http://127.0.0.1:${apiPort}/api/v1/health`)
+await waitForApi(`http://127.0.0.1:${apiPort}/api/v1/health/ready`)
 start(viteCli, ['--host', '127.0.0.1', '--port', webPort, '--strictPort'], {
   VITE_API_TARGET: `http://127.0.0.1:${apiPort}`,
 })

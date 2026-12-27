@@ -44,7 +44,7 @@ export function SourcesDrawer() {
             <CircleCheck size={16} /> 先说清楚：这是什么数据
           </div>
           <p>
-            这是一个<strong>以公开资料为骨架</strong>的火箭飞行推演演示。任务日期、型号、载荷与轨道来自
+            这是 0.2 开发预览中以<strong>公开资料为骨架</strong>的飞行任务推演。任务日期、型号、载荷与轨道来自
             公开来源；飞行剖面在公开 LM-2D 时序节点的约束下由演示级 3-DOF 模型生成；遥测、链路与评估为
             合成数据。<strong>它不是真实遥测，也不是飞行级分析。</strong>
           </p>
@@ -177,7 +177,7 @@ margin   = SNR_pred − ${LINK_MODEL.requiredSnrDb} dB      告警 < ${LINK_MODE
         </section>
 
         <p className="sources-footnote">
-          SandBox v2 · 个人作品集重制。原 Qt/OSGEarth 原型保留在 git 标签 <span className="mono">v1-qt-prototype</span>。
+          任务推演评估系统 0.2.0 · 开发预览 · 演示数据与演示模型不用于任务决策。
         </p>
       </div>
     </DrawerShell>

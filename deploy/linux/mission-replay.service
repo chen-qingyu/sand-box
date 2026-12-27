@@ -1,0 +1,33 @@
+[Unit]
+Description=Mission Replay 0.2 - flight replay evaluation system
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=mission-replay
+Group=mission-replay
+WorkingDirectory=/opt/mission-replay/current
+EnvironmentFile=/etc/mission-replay/mission-replay.env
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/node dist-server/index.js
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=20
+KillSignal=SIGTERM
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+LockPersonality=true
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=mission-replay
+
+[Install]
+WantedBy=multi-user.target

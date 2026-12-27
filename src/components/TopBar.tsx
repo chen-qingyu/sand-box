@@ -2,16 +2,35 @@ import {
   BookOpen,
   ChevronDown,
   Clapperboard,
+  Info,
   MapPin,
 } from 'lucide-react'
 import { getMission } from '../data/catalog'
+import { APP_NAME } from '../appMeta'
+import { useAuthStore } from '../store/auth'
 import { useSimulationStore, type Workspace } from '../store/simulation'
+import { MissionDataClassBadge } from './DataClassBadge'
 import './TopBar.css'
 
-const WORKSPACE_ITEMS: Array<{ id: Workspace; index: string; label: string; en: string }> = [
+const BASE_WORKSPACE_ITEMS: Array<{ id: Workspace; index: string; label: string; en: string }> = [
   { id: 'overview', index: '01', label: '态势总览', en: 'OVERVIEW' },
   { id: 'replay', index: '02', label: '任务推演', en: 'FLIGHT REPLAY' },
   { id: 'analysis', index: '03', label: '分析评估', en: 'ANALYSIS' },
+]
+const ADMIN_WORKSPACE_ITEM: { id: Workspace; index: string; label: string; en: string } = {
+  id: 'admin',
+  index: '04',
+  label: '系统管理',
+  en: 'ADMIN',
+}
+const ADMIN_PERMISSIONS = [
+  'missions:draft',
+  'missions:approve',
+  'missions:publish',
+  'missions:retire',
+  'users:manage',
+  'system:manage',
+  'audit:read',
 ]
 
 function BrandMark() {
@@ -42,8 +61,12 @@ export function TopBar() {
   const setShowSources = useSimulationStore((s) => s.setShowSources)
   const setShowStations = useSimulationStore((s) => s.setShowStations)
   const setShowMissionSwitcher = useSimulationStore((s) => s.setShowMissionSwitcher)
+  const setShowAbout = useSimulationStore((s) => s.setShowAbout)
   const cancelDirector = useSimulationStore((s) => s.cancelDirector)
   const mission = getMission(missionId)
+  const permissions = useAuthStore((s) => s.principal?.permissions ?? [])
+  const canAdmin = ADMIN_PERMISSIONS.some((permission) => permissions.includes(permission))
+  const WORKSPACE_ITEMS = canAdmin ? [...BASE_WORKSPACE_ITEMS, ADMIN_WORKSPACE_ITEM] : BASE_WORKSPACE_ITEMS
 
   const go = (next: Workspace) => {
     cancelDirector()
@@ -55,13 +78,13 @@ export function TopBar() {
       <button
         className="brand"
         onClick={() => go('overview')}
-        aria-label="SandBox — 返回态势总览"
+        aria-label={`${APP_NAME} — 返回态势总览`}
         title="返回态势总览"
       >
         <BrandMark />
         <span className="brand-copy">
-          <span className="brand-name">SANDBOX</span>
-          <span className="brand-sub">FLIGHT REPLAY · 02</span>
+          <span className="brand-name">{APP_NAME}</span>
+          <span className="brand-sub">MISSION REPLAY</span>
         </span>
       </button>
 
@@ -88,10 +111,7 @@ export function TopBar() {
             <kbd>Esc</kbd>
           </span>
         )}
-        <span className="prov-badge" title="公开资料为骨架；弹道、遥测与评分由确定性演示模型生成">
-          <span className="prov-dot" />
-          公开资料 <span className="prov-plus">+</span> 合成推演
-        </span>
+        <MissionDataClassBadge missionId={missionId} />
         <button
           className="tb-action"
           onClick={() => setShowStations(true)}
@@ -107,6 +127,14 @@ export function TopBar() {
         >
           <BookOpen size={15} />
           <span>来源与方法</span>
+        </button>
+        <button
+          className="tb-action"
+          onClick={() => setShowAbout(true)}
+          aria-label="打开关于系统"
+        >
+          <Info size={15} />
+          <span>关于</span>
         </button>
         <button
           className="mission-switch"

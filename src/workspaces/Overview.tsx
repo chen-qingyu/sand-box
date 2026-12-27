@@ -77,7 +77,7 @@ export function Overview() {
             <ArrowRight size={15} />
           </button>
           <button className="btn ov-cta-ghost" onClick={startDirector} title="自动播放约 90 秒的完整叙事（D）">
-            <Clapperboard size={16} /> 一键导播
+            <Clapperboard size={16} /> 汇报导播
           </button>
           <button
             className="ov-text-btn"

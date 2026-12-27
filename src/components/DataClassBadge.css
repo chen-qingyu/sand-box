@@ -1,0 +1,27 @@
+.data-badge--approved {
+  border-color: rgba(103, 215, 255, 0.3);
+  background: rgba(16, 42, 55, 0.5);
+  color: #b4dbea;
+}
+
+.data-badge--approved .prov-dot {
+  background: var(--cyan);
+  box-shadow: 0 0 10px rgba(103, 215, 255, 0.8);
+}
+
+.data-badge--validated {
+  border-color: rgba(124, 226, 182, 0.3);
+  background: rgba(13, 43, 33, 0.5);
+  color: #bfead7;
+}
+
+.data-badge--validated .prov-dot {
+  background: #7ce2b6;
+  box-shadow: 0 0 10px rgba(124, 226, 182, 0.8);
+}
+
+@media (max-width: 1580px) {
+  .prov-badge.data-badge {
+    display: inline-flex;
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "host": "127.0.0.1",
+  "port": 8787,
+  "staticRoot": "/opt/mission-replay/current/dist",
+  "databaseUrl": "postgresql://mission_replay:CHANGE_ME@127.0.0.1:5432/mission_replay",
+  "dbDriver": "pg",
+  "auth": {
+    "mode": "local",
+    "sessionIdleMinutes": 30,
+    "sessionHours": 8,
+    "secureCookies": true
+  },
+  "logLevel": "info",
+  "seedDemoOnBoot": false
+}

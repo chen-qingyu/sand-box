@@ -1,0 +1,52 @@
+.report-export {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 14px;
+  align-items: flex-start;
+}
+
+.report-export-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border: 1px solid rgba(255, 138, 61, 0.45);
+  border-radius: 7px;
+  background: rgba(46, 28, 15, 0.55);
+  color: #ffd2ad;
+  font-size: 12px;
+}
+
+.report-export-btn:hover:not(:disabled) {
+  background: rgba(68, 41, 20, 0.7);
+}
+
+.report-export-btn:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+.report-export-result {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  color: var(--text-2);
+  font-size: 11px;
+}
+
+.report-export-result a {
+  color: var(--cyan-soft);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.report-export-result .mono {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.report-export-error {
+  color: #ff9c86;
+  font-size: 11px;
+}

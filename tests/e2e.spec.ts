@@ -30,7 +30,7 @@ async function load(page: Page, query: string) {
   await page.waitForFunction(() => Boolean(window.__sandbox))
 }
 
-test.describe('SandBox v2 main flows', () => {
+test.describe('任务推演评估系统 0.2 main flows', () => {
   test('overview loads with local assets, the 3D canvas and the primary mission', async ({ page }) => {
     const errors = captureErrors(page)
     const requests: string[] = []
@@ -40,10 +40,12 @@ test.describe('SandBox v2 main flows', () => {
     await expect(page.locator('.ov-title-tail')).toContainText('01 组')
     await expect(page.locator('h1')).toBeVisible()
     await expect(page.locator('canvas').first()).toBeVisible()
-    await expect(page.locator('.prov-badge')).toContainText('合成推演')
+    await expect(page.locator('.prov-badge').first()).toContainText('演示数据')
+    await expect(page.locator('.prov-badge').first()).toContainText('演示模型')
+    await expect(page.locator('.prov-badge').first()).toContainText('不用于任务决策')
     await expect(page.locator('.ov-stats')).toContainText('18:50')
     await expect(page.locator('.ov-stats')).toContainText('SSO')
-    expect(await page.title()).toContain('飞行推演')
+    expect(await page.title()).toContain('任务推演评估系统')
 
     const externalRequests = requests.filter((url) => {
       if (!url.startsWith('http')) return false
@@ -241,7 +243,7 @@ test.describe('SandBox v2 main flows', () => {
     test.setTimeout(75_000)
     const errors = captureErrors(page)
     await load(page, '')
-    await page.getByRole('button', { name: /一键导播/ }).first().click()
+    await page.getByRole('button', { name: /汇报导播/ }).first().click()
     await expect(page.locator('.replay')).toBeVisible()
     let s = await state(page)
     expect(s.director).toBe(true)
@@ -290,6 +292,65 @@ test.describe('SandBox v2 main flows', () => {
     await expect(page.locator('.station-card').first()).toContainText('TY-01')
     await page.keyboard.press('Escape')
     await expect(page.locator('.drawer')).toHaveCount(0)
+    expect(errors).toEqual([])
+  })
+
+  test('about panel shows 0.2.0 identity, provenance and service status', async ({ page }) => {
+    const errors = captureErrors(page)
+    await load(page, '')
+    await page.getByRole('button', { name: /打开关于系统/ }).click()
+    const panel = page.locator('.about-panel')
+    await expect(panel).toBeVisible()
+    await expect(panel).toContainText('任务推演评估系统')
+    await expect(panel).toContainText('0.2.0')
+    await expect(panel).toContainText('演示数据 · 演示模型 · 不用于任务决策')
+    await expect(panel).toContainText('lm2d-3dof-2026.12')
+    await expect(panel).toContainText('开发环境 · 未鉴权')
+    await page.keyboard.press('Escape')
+    await expect(panel).toHaveCount(0)
+    expect(errors).toEqual([])
+  })
+
+  test('evaluation view generates an immutable report snapshot with print view', async ({ page, context }) => {
+    test.setTimeout(60_000)
+    const errors = captureErrors(page)
+    await load(page, 'mission=hongtu-1&workspace=analysis&tab=evaluation')
+    await expect(page.locator('.ev-gauge')).toContainText('90')
+    await page.getByRole('button', { name: '生成汇报摘要' }).click()
+    const link = page.getByRole('link', { name: /打开 \/ 打印汇报摘要/ })
+    await expect(link).toBeVisible()
+    const href = await link.getAttribute('href')
+    expect(href).toMatch(/^\/\?report=rpt-/)
+    const report = await context.newPage()
+    await report.goto(`http://127.0.0.1:5173${href}`)
+    await expect(report.locator('.report-sheet')).toContainText('任务推演评估系统')
+    await expect(report.locator('.report-sheet')).toContainText('任务汇报摘要')
+    await expect(report.locator('.report-sheet')).toContainText('宏图一号 01 组')
+    await expect(report.locator('.report-classification')).toContainText('演示数据 · 演示模型 · 不用于任务决策')
+    await expect(report.locator('.report-disclaimer')).toContainText('不是真实遥测')
+    await expect(report.locator('.report-sheet')).toContainText('90')
+    await expect(report.getByRole('button', { name: /打印 \/ 另存为 PDF/ })).toBeVisible()
+    expect(await report.title()).toContain('汇报摘要')
+    await report.close()
+    expect(errors).toEqual([])
+  })
+
+  test('system admin workspace lists data packages, audit chain and system status', async ({ page }) => {
+    const errors = captureErrors(page)
+    await load(page, '')
+    await page.getByRole('button', { name: /系统管理/ }).click()
+    await expect(page.locator('.admin-root')).toBeVisible()
+    await expect(page.locator('[data-testid="admin-revision-row"]')).toHaveCount(3)
+    await expect(page.locator('.admin-root')).toContainText('演示数据 · 演示模型 · 不用于任务决策')
+    await expect(page.locator('.admin-root')).toContainText('已发布')
+
+    await page.getByRole('button', { name: '审计日志' }).click()
+    await expect(page.locator('.admin-table--audit')).toContainText('mission.seed')
+    await expect(page.locator('.admin-panel-head')).toContainText('完整')
+
+    await page.getByRole('button', { name: '系统状态' }).click()
+    await expect(page.locator('.admin-system-grid')).toContainText('0.2.0')
+    await expect(page.locator('.admin-system-grid')).toContainText('lm2d-3dof-2026.12')
     expect(errors).toEqual([])
   })
 })

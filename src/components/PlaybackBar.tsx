@@ -95,7 +95,7 @@ export function PlaybackBar({ model }: { model: MissionModel }) {
             onClick={() => startDirector()}
             title="自动播放约 90 秒的完整叙事（D）"
           >
-            <Clapperboard size={14} /> 一键导播
+            <Clapperboard size={14} /> 汇报导播
           </button>
         </div>
       </div>

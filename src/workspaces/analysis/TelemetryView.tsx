@@ -155,7 +155,7 @@ export function TelemetryView({ model }: { model: MissionModel }) {
     const url = URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
-    link.download = `sandbox-${model.mission.id}-${station.id}-telemetry.csv`
+    link.download = `mission-replay-${model.mission.id}-${station.id}-telemetry.csv`
     document.body.appendChild(link)
     link.click()
     link.remove()

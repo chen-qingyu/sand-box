@@ -1,4 +1,5 @@
 import { BadgeCheck, Check } from 'lucide-react'
+import { ReportExportButton } from '../../components/ReportExportButton'
 import { MISSIONS } from '../../data/catalog'
 import { getMissionModel } from '../../store/missionData'
 import type { MissionModel } from '../../domain/model'
@@ -62,6 +63,7 @@ export function EvaluationView({ model }: { model: MissionModel }) {
               <Check size={12} /> 总分 = Σ(得分 × 权重)
             </span>
           </div>
+          <ReportExportButton missionId={model.mission.id} />
         </div>
       </section>
 

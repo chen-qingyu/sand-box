@@ -1,20 +1,25 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
+import { AboutPanel } from './components/AboutPanel'
 import { ClockDriver } from './components/ClockDriver'
 import { DirectorDriver } from './components/DirectorDriver'
+import { LoginScreen } from './components/LoginScreen'
 import { MissionSwitcher } from './components/MissionSwitcher'
 import { SourcesDrawer } from './components/SourcesDrawer'
 import { StationDrawer } from './components/StationDrawer'
 import { TopBar } from './components/TopBar'
-import { MISSIONS } from './data/catalog'
+import { APP_NAME, APP_SUBTITLE } from './appMeta'
 import { T_END, T_MIN } from './domain/flight'
+import { ReportView } from './report/ReportView'
+import { useAuthStore } from './store/auth'
 import { getMissionModel, useMissionData } from './store/missionData'
 import { useSimulationStore, type AnalysisTab, type Workspace } from './store/simulation'
+import { AdminWorkspace } from './workspaces/AdminWorkspace'
 import { Analysis } from './workspaces/Analysis'
 import { Overview } from './workspaces/Overview'
 import { Replay } from './workspaces/Replay'
 import './App.css'
 
-const WORKSPACES: Workspace[] = ['overview', 'replay', 'analysis']
+const WORKSPACES: Workspace[] = ['overview', 'replay', 'analysis', 'admin']
 const TABS: AnalysisTab[] = ['compare', 'telemetry', 'link', 'risk', 'evaluation']
 
 function readInitialLocation() {
@@ -24,7 +29,7 @@ function readInitialLocation() {
   const tab = params.get('tab') as AnalysisTab | null
   const t = Number(params.get('t'))
   const patch: Record<string, unknown> = {}
-  if (missionId && MISSIONS.some((m) => m.id === missionId)) patch.missionId = missionId
+  if (missionId && useMissionData.getState().models[missionId]) patch.missionId = missionId
   if (workspace && WORKSPACES.includes(workspace)) patch.workspace = workspace
   if (tab && TABS.includes(tab)) patch.analysisTab = tab
   if (Number.isFinite(t)) patch.t = Math.max(T_MIN, Math.min(T_END, t))
@@ -40,7 +45,9 @@ function useGlobalShortcuts() {
       const buttonLike = target?.closest('button, a')
 
       if (event.key === 'Escape') {
-        if (state.showMissionSwitcher) {
+        if (state.showAbout) {
+          useSimulationStore.setState({ showAbout: false })
+        } else if (state.showMissionSwitcher) {
           useSimulationStore.setState({ showMissionSwitcher: false })
         } else if (state.showSources) {
           useSimulationStore.setState({ showSources: false })
@@ -88,6 +95,7 @@ function useGlobalShortcuts() {
 
 function useUrlMirror(missionId: string, workspace: Workspace, analysisTab: AnalysisTab) {
   useEffect(() => {
+    if (new URLSearchParams(window.location.search).has('report')) return
     const params = new URLSearchParams(window.location.search)
     params.set('mission', missionId)
     params.set('workspace', workspace)
@@ -104,29 +112,31 @@ function BootScreen({
   status,
   error,
   onRetry,
+  retryLabel = '重新加载',
 }: {
   status: 'idle' | 'loading' | 'error'
   error: string | null
   onRetry: () => void
+  retryLabel?: string
 }) {
   return (
     <div className="boot-screen" role="status" aria-live="polite">
       <div className="boot-mark">
         <span className="boot-mark-dot" />
-        SANDBOX · FLIGHT REPLAY
+        {APP_NAME} · {APP_SUBTITLE}
       </div>
       {status === 'error' ? (
         <>
-          <h1 className="serif">任务数据暂时不可用</h1>
+          <h1 className="serif">{error ?? '系统暂时不可用'}</h1>
           <p className="boot-error">{error}</p>
           <button className="btn btn--primary boot-retry" onClick={onRetry}>
-            重新加载
+            {retryLabel}
           </button>
-          <p className="boot-foot mono">检查内网 API 服务（默认 127.0.0.1:8787）与 /api/v1/health</p>
+          <p className="boot-foot mono">检查内网 API 服务与 /api/v1/health/live</p>
         </>
       ) : (
         <>
-          <h1 className="serif">正在载入飞行推演</h1>
+          <h1 className="serif">正在载入任务推演</h1>
           <p className="boot-foot mono">MODEL SERVICE · /api/v1/missions/:id/model</p>
         </>
       )}
@@ -141,13 +151,16 @@ function AppReady() {
   const showSources = useSimulationStore((s) => s.showSources)
   const showStations = useSimulationStore((s) => s.showStations)
   const showMissionSwitcher = useSimulationStore((s) => s.showMissionSwitcher)
+  const showAbout = useSimulationStore((s) => s.showAbout)
 
   useEffect(() => {
     readInitialLocation()
-    // Expose the store for deep-link debugging and e2e visual checks.
-    ;(window as unknown as { __sandbox?: unknown }).__sandbox = {
-      store: useSimulationStore,
-      getMissionModel,
+    if (import.meta.env.DEV) {
+      // Development-only hook for Playwright visual/state checks; stripped from production builds.
+      ;(window as unknown as { __sandbox?: unknown }).__sandbox = {
+        store: useSimulationStore,
+        getMissionModel,
+      }
     }
   }, [])
 
@@ -155,14 +168,16 @@ function AppReady() {
   useUrlMirror(missionId, workspace, analysisTab)
 
   useEffect(() => {
-    const mission = MISSIONS.find((m) => m.id === missionId)
+    const mission = useMissionData.getState().missions.find((item) => item.id === missionId)
     const label =
       workspace === 'overview'
-        ? '飞行推演'
+        ? '态势总览'
         : workspace === 'replay'
           ? '任务推演'
-          : '分析评估'
-    document.title = `${label} · ${mission?.name ?? 'SandBox'} — SandBox`
+          : workspace === 'analysis'
+            ? '分析评估'
+            : '系统管理'
+    document.title = `${label} · ${mission?.name ?? APP_NAME} — ${APP_NAME}`
   }, [workspace, missionId, analysisTab])
 
   return (
@@ -174,28 +189,71 @@ function AppReady() {
         {workspace === 'overview' && <Overview />}
         {workspace === 'replay' && <Replay />}
         {workspace === 'analysis' && <Analysis />}
+        {workspace === 'admin' && <AdminWorkspace />}
       </main>
       {showMissionSwitcher && <MissionSwitcher />}
       {showSources && <SourcesDrawer />}
       {showStations && <StationDrawer />}
+      {showAbout && <AboutPanel />}
     </div>
   )
 }
 
 export default function App() {
-  const status = useMissionData((s) => s.status)
-  const error = useMissionData((s) => s.error)
-  const load = useMissionData((s) => s.load)
+  const authStatus = useAuthStore((state) => state.status)
+  const authError = useAuthStore((state) => state.error)
+  const dataStatus = useMissionData((state) => state.status)
+  const dataError = useMissionData((state) => state.error)
+  const missions = useMissionData((state) => state.missions)
+  const load = useMissionData((state) => state.load)
+  const [reportId] = useState(() => new URLSearchParams(window.location.search).get('report'))
 
   useEffect(() => {
-    void load()
-  }, [load])
+    void useAuthStore.getState().init()
+  }, [])
 
-  if (status !== 'ready') {
+  useEffect(() => {
+    if (authStatus !== 'authenticated' || reportId) return
+    if (useMissionData.getState().status === 'idle') void load()
+  }, [authStatus, reportId, load])
+
+  useEffect(() => {
+    if (authStatus !== 'authenticated' || dataStatus !== 'ready' || !missions.length) return
+    const state = useSimulationStore.getState()
+    if (!missions.some((mission) => mission.id === state.missionId)) {
+      state.setMission(missions.find((mission) => mission.primary)?.id ?? missions[0].id)
+    }
+  }, [authStatus, dataStatus, missions])
+
+  if (authStatus === 'idle' || authStatus === 'loading') {
+    return <BootScreen status="loading" error={null} onRetry={() => void useAuthStore.getState().init()} />
+  }
+  if (authStatus === 'anonymous') return <LoginScreen />
+  if (authStatus === 'error') {
     return (
       <BootScreen
-        status={status === 'error' ? 'error' : status === 'idle' ? 'idle' : 'loading'}
-        error={error}
+        status="error"
+        error={authError ?? '认证服务不可用'}
+        onRetry={() => void useAuthStore.getState().init()}
+        retryLabel="重试"
+      />
+    )
+  }
+  if (reportId) return <ReportView reportId={reportId} />
+  if (dataStatus !== 'ready') {
+    return (
+      <BootScreen
+        status={dataStatus === 'error' ? 'error' : 'loading'}
+        error={dataError}
+        onRetry={() => void load(true)}
+      />
+    )
+  }
+  if (!missions.length) {
+    return (
+      <BootScreen
+        status="error"
+        error="当前没有已发布且未过期的任务数据，请联系数据管理员"
         onRetry={() => void load(true)}
       />
     )

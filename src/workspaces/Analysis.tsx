@@ -141,7 +141,7 @@ function LiveStage({ model }: { model: ReturnType<typeof getMissionModel> }) {
 
       <div className="live-risk-card">
         <div className="live-risk-head">
-          <span className="eyebrow">DEMO SCORECARD</span>
+            <span className="eyebrow">DEMO SCORECARD</span>
           <span className="live-risk-grade mono">{model.evaluation.grade}</span>
         </div>
         <div className="live-risk-row">
@@ -245,7 +245,7 @@ export function Analysis() {
           <button className="an-source-btn" onClick={() => setShowSources(true)}>
             <BadgeCheck size={13} /> 公开资料 + 合成推演
           </button>
-          <span className="eyebrow">SANDBOX · FLIGHT REPLAY 02</span>
+          <span className="eyebrow">MISSION REPLAY &amp; EVALUATION</span>
         </div>
       </aside>
 

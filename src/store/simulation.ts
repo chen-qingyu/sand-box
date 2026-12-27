@@ -8,7 +8,7 @@ import {
   FOLLOW_MAX_PITCH,
 } from '../scene/adaptiveCamera'
 
-export type Workspace = 'overview' | 'replay' | 'analysis'
+export type Workspace = 'overview' | 'replay' | 'analysis' | 'admin'
 export type AnalysisTab = 'compare' | 'telemetry' | 'link' | 'risk' | 'evaluation'
 export type LayerKey = 'trajectory' | 'orbit' | 'links' | 'risks' | 'labels'
 
@@ -52,6 +52,7 @@ interface SimulationState {
   showSources: boolean
   showStations: boolean
   showMissionSwitcher: boolean
+  showAbout: boolean
 
   setMission: (missionId: string) => void
   setWorkspace: (workspace: Workspace) => void
@@ -75,6 +76,7 @@ interface SimulationState {
   setShowSources: (open: boolean) => void
   setShowStations: (open: boolean) => void
   setShowMissionSwitcher: (open: boolean) => void
+  setShowAbout: (open: boolean) => void
   toggleLayersPanel: boolean
   setLayersPanel: (open: boolean) => void
 }
@@ -99,6 +101,7 @@ export const useSimulationStore = create<SimulationState>((set, get) => ({
   showSources: false,
   showStations: false,
   showMissionSwitcher: false,
+  showAbout: false,
   toggleLayersPanel: false,
 
   setMission: (missionId) => {
@@ -230,5 +233,6 @@ export const useSimulationStore = create<SimulationState>((set, get) => ({
   setShowSources: (showSources) => set({ showSources }),
   setShowStations: (showStations) => set({ showStations }),
   setShowMissionSwitcher: (showMissionSwitcher) => set({ showMissionSwitcher }),
+  setShowAbout: (showAbout) => set({ showAbout }),
   setLayersPanel: (toggleLayersPanel) => set({ toggleLayersPanel }),
 }))

@@ -18,7 +18,8 @@
 }
 
 .topbar--replay,
-.topbar--analysis {
+.topbar--analysis,
+.topbar--admin {
   background: rgba(4, 8, 14, 0.84);
   border-bottom-color: var(--line);
   backdrop-filter: blur(18px);
@@ -47,11 +48,12 @@
 }
 
 .brand-name {
-  font-family: var(--mono);
-  font-size: 16px;
-  font-weight: 500;
-  letter-spacing: 0.23em;
+  font-family: var(--serif);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
   line-height: 1.1;
+  white-space: nowrap;
 }
 
 .brand-sub {

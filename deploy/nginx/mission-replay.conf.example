@@ -1,4 +1,4 @@
-# HTTPS reverse proxy for 任务推演评估系统 0.2.0.
+# HTTPS reverse proxy for 任务推演评估系统 0.3.0.
 # Adjust server_name, certificate paths, and the auth identity headers for your centre.
 
 server {
@@ -16,7 +16,7 @@ server {
     index index.html;
 
     # The Node process also sets these headers; Nginx repeats them for directly served static files.
-    add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'" always;
+    add_header Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'" always;
     add_header X-Content-Type-Options "nosniff" always;
     add_header Referrer-Policy "same-origin" always;
     add_header X-Frame-Options "DENY" always;

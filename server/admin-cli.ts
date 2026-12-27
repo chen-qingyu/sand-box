@@ -1,6 +1,7 @@
 import { loadConfig } from './config'
 import { createDb } from './db/client'
 import { migrate, pendingMigrations } from './db/migrations'
+import { APP_VERSION } from './meta'
 import { recordAudit } from './audit'
 import { seedBuiltinMissions } from './missions'
 import { createUserRecord, listUsers } from './users'
@@ -12,7 +13,7 @@ function option(args: string[], name: string): string | undefined {
 }
 
 function usage(): void {
-  console.log(`任务推演评估系统 0.2 管理命令
+  console.log(`任务推演评估系统 ${APP_VERSION} 管理命令
 
   node dist-server/index.js migrate                 执行数据库迁移
   node dist-server/index.js seed                    写入三条内置任务数据（幂等）

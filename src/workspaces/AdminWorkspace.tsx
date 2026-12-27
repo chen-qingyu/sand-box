@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { apiGet, apiPatch, apiPost, ApiError } from '../api/client'
 import { useAuthStore } from '../store/auth'
+import { APP_VERSION } from '../appMeta'
 import type { AdminRevision } from '../../server/missions'
 import type { UserView } from '../../server/users'
 import './AdminWorkspace.css'
@@ -77,7 +78,7 @@ export function AdminWorkspace() {
     <section className="admin-root">
       <header className="admin-head">
         <div>
-          <p className="eyebrow">SYSTEM ADMINISTRATION · 0.2.0</p>
+          <p className="eyebrow">SYSTEM ADMINISTRATION · {APP_VERSION}</p>
           <h1 className="serif">系统管理</h1>
           <p>任务数据包、账号与权限、审计追溯与系统自检。</p>
         </div>

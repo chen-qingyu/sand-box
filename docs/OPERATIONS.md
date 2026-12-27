@@ -1,10 +1,10 @@
-# 运维手册 · 任务推演评估系统 0.3.0
+# 运维手册 · 任务推演评估系统 0.4.0
 
 ## 1. 日常检查
 
 | 检查项 | 方式 | 期望 |
 |---|---|---|
-| 存活 | `GET /api/v1/health/live` | 200；`data.status=ok`、`data.app.version=0.3.0` |
+| 存活 | `GET /api/v1/health/live` | 200；`data.status=ok`、`data.app.version` 等于 `package.json` 的 `version`（当前 0.4.0） |
 | 就绪 | `GET /api/v1/health/ready` | 200 `data.status=ready`；否则看 `data.checks.database` / `data.checks.migrations` |
 | 服务状态 | sys_admin 登录 → 系统管理 → 系统状态 | 迁移计数 `applied = expected`、审计链完整、计数合理 |
 | 审计链 | `node dist-server/index.js admin audit-verify` 或管理页审计 | 退出码 0，`chain.ok = true` |
@@ -82,4 +82,4 @@ node dist-server/index.js admin audit-verify
 - [ ] 1920×1080 实机完成 3 轮汇报导播无异常；4K 记录字体与帧率
 - [ ] 备份 → 隔离库恢复 → 审计链与旧报告可读；完成一次版本回滚演练
 - [ ] 数据修订、模型版本与校验和在页面 / 报告可见，模型限制已向使用人说明
-- [ ] 签署：部署人 / 验收人 / 日期 / 版本号 0.3.0
+- [ ] 签署：部署人 / 验收人 / 日期 / 版本号 0.4.0

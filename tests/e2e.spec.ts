@@ -1,4 +1,7 @@
 import { test, expect, type Page } from '@playwright/test'
+import { createRequire } from 'node:module'
+
+const pkg = createRequire(import.meta.url)('../package.json') as { version: string }
 
 declare global {
   interface Window {
@@ -47,7 +50,7 @@ async function stageSnapshot(page: Page) {
   return page.evaluate(() => window.__sandbox.cesium.getSnapshot())
 }
 
-test.describe('任务推演评估系统 0.3 WGS84/Cesium main flows', () => {
+test.describe('任务推演评估系统 WGS84/Cesium main flows', () => {
   test('entry is launch-task selection; choosing a task opens the WGS84 overview', async ({ page }) => {
     const errors = captureErrors(page)
     const requests: string[] = []
@@ -420,14 +423,14 @@ test.describe('任务推演评估系统 0.3 WGS84/Cesium main flows', () => {
     expect(errors).toEqual([])
   })
 
-  test('about panel shows 0.3.0 WGS84 identity, data revision and service status', async ({ page }) => {
+  test('about panel shows package version, WGS84 identity, data revision and service status', async ({ page }) => {
     const errors = captureErrors(page)
     await load(page, 'mission=cz2d-y90&workspace=overview')
     await page.getByRole('button', { name: /打开关于系统/ }).click()
     const panel = page.locator('.about-panel')
     await expect(panel).toBeVisible()
     await expect(panel).toContainText('任务推演评估系统')
-    await expect(panel).toContainText('0.3.0')
+    await expect(panel).toContainText(pkg.version)
     await expect(panel).toContainText('当前任务数据')
     await expect(panel).toContainText('修订')
     await expect(panel).toContainText('lm2d-wgs84-3dof-2026.12')
@@ -477,7 +480,7 @@ test.describe('任务推演评估系统 0.3 WGS84/Cesium main flows', () => {
     await expect(page.locator('.admin-panel-head')).toContainText('完整')
 
     await page.getByRole('button', { name: '系统状态' }).click()
-    await expect(page.locator('.admin-system-grid')).toContainText('0.3.0')
+    await expect(page.locator('.admin-system-grid')).toContainText(pkg.version)
     await expect(page.locator('.admin-system-grid')).toContainText('lm2d-wgs84-3dof-2026.12')
     expect(errors).toEqual([])
   })

@@ -1,12 +1,12 @@
-# 任务推演评估系统 0.3.0
+# 任务推演评估系统 0.4.0
 
 面向指挥中心内网的飞行任务数字孪生推演、分析与汇报系统。内置三次长征二号丁发射任务、四个发射场与七个测控站；领域坐标、Cesium 场景与离线地形 / 影像统一使用 WGS84 椭球。
 
 **进入系统后首先选择发射任务。** 每个任务对应一次火箭发射，以运载火箭与发射批次（遥号）标识；载荷只是任务的一部分，不限于卫星。内置任务：长征二号丁 遥九十（`CZ2D-Y90`）、遥七十一（`CZ2D-Y71`）、遥八十八（`CZ2D-Y88`）。
 
-![选择发射任务](docs/screenshots/mission-select-0.3.png)
+![选择发射任务](docs/screenshots/mission-select.png)
 
-![态势总览](docs/screenshots/overview-0.3.png)
+![态势总览](docs/screenshots/overview.png)
 
 ## 功能
 

@@ -1,4 +1,4 @@
-# HTTPS reverse proxy for 任务推演评估系统 0.3.0.
+# HTTPS reverse proxy for 任务推演评估系统.
 # Adjust server_name, certificate paths, and the auth identity headers for your centre.
 
 server {

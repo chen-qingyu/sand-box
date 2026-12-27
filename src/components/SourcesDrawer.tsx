@@ -3,6 +3,7 @@ import { ACCESSED_AT, SOURCES, SOURCE_KIND_LABEL } from '../data/sources'
 import { VEHICLE } from '../data/catalog'
 import { LINK_MODEL } from '../domain/link'
 import { useSimulationStore } from '../store/simulation'
+import { APP_NAME, APP_VERSION, APP_VERSION_LABEL } from '../appMeta'
 import { DrawerShell } from './DrawerShell'
 import './SourcesDrawer.css'
 
@@ -44,7 +45,7 @@ export function SourcesDrawer() {
             <CircleCheck size={16} /> 先说清楚：这是什么数据
           </div>
           <p>
-            这是 0.3 开发预览中以<strong>公开资料为骨架</strong>的 WGS84 数字孪生推演。任务日期、型号、载荷与轨道来自
+            这是 {APP_VERSION} 开发预览中以<strong>公开资料为骨架</strong>的 WGS84 数字孪生推演。任务日期、型号、载荷与轨道来自
             公开来源；飞行剖面在公开 LM-2D 时序节点的约束下由 WGS84 椭球上的 3-DOF 模型计算；DEM、影像、站址与
             场址坐标为公开近似数据；遥测、链路与评估由模型按确定性规则计算。模型假设与适用范围见下方说明。
           </p>
@@ -192,7 +193,7 @@ margin   = SNR_pred − ${LINK_MODEL.requiredSnrDb} dB      告警 < ${LINK_MODE
         </section>
 
         <p className="sources-footnote">
-          任务推演评估系统 0.3.0 · 开发预览 · 模型假设与数据来源见上。
+          {APP_NAME} {APP_VERSION_LABEL} · 模型假设与数据来源见上。
         </p>
       </div>
     </DrawerShell>

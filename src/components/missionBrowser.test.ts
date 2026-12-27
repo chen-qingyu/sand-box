@@ -29,7 +29,7 @@ function mission(id: string, patch: Partial<MissionSummary> = {}): MissionSummar
     revision: '0000000000000000',
     revisionId: `rev-${id}`,
     approval: null,
-    appVersion: '0.3.0',
+    appVersion: 'test',
     ...patch,
   }
 }

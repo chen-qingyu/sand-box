@@ -1,4 +1,4 @@
-# 部署手册 · 任务推演评估系统 0.3.0
+# 部署手册 · 任务推演评估系统 0.4.0
 
 面向指挥中心内网的单机 / 虚拟机部署。运行期不能访问互联网、不能使用 CDN；应用依赖与静态资源随发布包交付。数据库、Node、Nginx 等内网软件按中心规范选用。
 
@@ -46,7 +46,7 @@ npm run build
 npm run release:pack
 ```
 
-生成 `release/mission-replay-0.3.0-<platform>-<arch>.tar.gz`，包内 `SHA256SUMS` 覆盖除自身外的全部文件。发布脚本复制 `dist / dist-server / config / deploy / docs / package.json / package-lock.json / README.md / CHANGELOG.md`，并按 `npm ls --omit=dev` 的生产依赖闭包复制 `node_modules`；前端构建依赖不打入包。构建机可访问内网 npm 镜像，目标机不要求。
+生成 `release/mission-replay-<version>-<platform>-<arch>.tar.gz`（`<version>` 取 `package.json` 的 `version`，当前为 0.4.0），包内 `SHA256SUMS` 覆盖除自身外的全部文件。发布脚本复制 `dist / dist-server / config / deploy / docs / package.json / package-lock.json / README.md / CHANGELOG.md`，并按 `npm ls --omit=dev` 的生产依赖闭包复制 `node_modules`；前端构建依赖不打入包。构建机可访问内网 npm 镜像，目标机不要求。
 
 校验：`sha256sum -c SHA256SUMS`（Windows 用 `Get-FileHash` 对照）。也可手工复制 `dist/ dist-server/ node_modules/ package.json config/ deploy/ docs/`。
 
@@ -54,15 +54,15 @@ npm run release:pack
 
 ```text
 /opt/mission-replay/
-  current -> releases/0.3.0        # 应用与 dist（只读）
-  releases/0.3.0/
+  current -> releases/0.4.0        # 应用与 dist（只读）
+  releases/0.4.0/
 /etc/mission-replay/
   config.json                      # 由 config/sandbox.example.json 复制修改，权限 0640
   mission-replay.env               # 内容：APP_CONFIG=/etc/mission-replay/config.json
 /var/log/mission-replay/           # 可选：由日志代理采集
 ```
 
-1. 解压发布包到 `/opt/mission-replay/releases/0.3.0`，创建 `current` 链接。
+1. 解压发布包到 `/opt/mission-replay/releases/0.4.0`，创建 `current` 链接。
 2. 复制 `config/sandbox.example.json` → `/etc/mission-replay/config.json`，修改 `databaseUrl`、`staticRoot`、`secureCookies: true`。环境变量可覆盖配置。
 3. 创建系统用户：`useradd --system --home /opt/mission-replay --shell /usr/sbin/nologin mission-replay`，应用目录只读授权。
 4. 初始化数据库与管理员：
@@ -101,7 +101,7 @@ Invoke-RestMethod http://127.0.0.1:8787/api/v1/health/live
 Invoke-RestMethod http://127.0.0.1:8787/api/v1/health/ready
 ```
 
-- `live` → HTTP 200，`data.status = ok`，`data.app.version = 0.3.0`。
+- `live` → HTTP 200，`data.status = ok`，`data.app.version = 0.4.0`。
 - `ready` → HTTP 200，`data.status = ready`，`data.checks = { database: ok, migrations: ok }`；DB 不通或迁移未应用 → 503，`data.status = not_ready`。
 - 浏览器打开对外 HTTPS 地址 → 登录页；sys_admin 登录后在「系统管理」建 data_admin / operator / viewer 账号。
 - 用 operator 走一次「分析评估 › 综合评估 › 生成汇报摘要」并检查打印预览。

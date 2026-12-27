@@ -1,7 +1,7 @@
 {
   "name": "mission-replay",
   "private": true,
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "任务推演评估系统 — 基于 WGS84 椭球、真实 DEM 与 CesiumJS 的内网飞行任务数字孪生推演、分析与汇报系统。",
   "type": "module",
   "scripts": {

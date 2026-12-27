@@ -80,7 +80,7 @@ export function AboutPanel() {
         </div>
 
         <div className="about-notes">
-          <p><strong>模型说明：</strong>0.3 以 CesiumJS 与 WGS84 椭球为地理底座；3-DOF 弹道在地固旋转系中计入 WGS84 引力、J2 与离心/科里奥利项，仍为公开资料约束下的推演模型。DEM、影像与站址为公开近似数据，模型假设与适用范围见系统说明。</p>
+          <p><strong>模型说明：</strong>系统以 CesiumJS 与 WGS84 椭球为地理底座；3-DOF 弹道在地固旋转系中计入 WGS84 引力、J2 与离心/科里奥利项，仍为公开资料约束下的推演模型。DEM、影像与站址为公开近似数据，模型假设与适用范围见系统说明。</p>
           <p><strong>离线运行：</strong>页面字体、Cesium 运行时、DEM 高度栅格、影像瓦片、场址模型与 API 全部同源自托管，不访问 Cesium ion、CDN 或外部网络。</p>
           <p><strong>资产归属：</strong>CesiumJS（Apache-2.0）；NASA GIBS Blue Marble（公有领域）；Solar System Scope 夜景（CC BY 4.0）；AWS Open Data Terrain Tiles / Mapzen（公开 DEM）；Noto Sans / Serif SC 与 IBM Plex Mono（SIL OFL）；Lucide（ISC）。</p>
         </div>
